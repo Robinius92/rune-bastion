@@ -49,7 +49,7 @@ function basePressure(g,w){
  const [a,x]=curve20[i-1],[b,y]=curve20[i]
  const curve=x+(y-x)*(w-a)/(b-a)
  const ramp=Math.min(1,Math.max(0,(w-3)/10))
- const zone=[.75,.75,.9,1.54,1.08,1.09,1.09,1.09][g.map||0]
+ const zone=[.75,.75,.9,1.54,.85,1.09,1.09,1.09][g.map||0]
  const normal=1+(curve-1)*(g.adventure?1:.86)*zone*(1+ramp*Math.max(0,w-16)*.013)
  const late=Math.max(0,w-16)/23
  return normal*(1+ramp*(.19+late*.26)+.10*Math.max(0,1-Math.abs(w-9)/6))*(g.veteran?1.09-.045*ramp+.015*late:1)
@@ -253,12 +253,12 @@ const relics=[
 const spells={
  Steel:['Arrow Rain','Hits all enemies for 24% of their maximum health.'],
  Light:['Solar Judgment','Marks all enemies for 10s and reveals cloaked units.'],
- Arcane:['Time Warp','Pushes all enemies back four tiles.'],
+ Arcane:['Time Warp','Pushes all enemies back four tiles and slows them for 6s.'],
  Stone:['Earthsplitter','Stuns ground units for 4s.'],
  Frost:['Ice Age','Slows all enemies for 10s.'],
  Fire:['Inferno','Ignites the ground beneath every enemy.'],
  Storm:['Storm Verdict','Hits the five strongest enemies for 45%.'],
- Venom:['Spore Flood','Poisons all enemies for 6s, dealing 6% per second.'],
+ Venom:['Spore Flood','Poisons all enemies for 6s, dealing 4% per second.'],
  Wind:['Wind Wall','Pushes enemies back and hits flyers for 65%.'],
  Shadow:['Soul Reaper','Kills regular enemies below 60% health and hits bosses for 12%.'],
  Water:['The Great Flood','Washes all ground troops back three tiles and soaks everyone for 10s.'],
@@ -310,18 +310,18 @@ const roster={
   {name:'Bog Thorn',cost:55,damage:5,rate:.75,range:2.6,type:'Pierce',hits:'b',tox:3.2},
   {name:'Spore Bed',model:'Spore Bed',cost:100,damage:3,rate:1.2,range:1.7,type:'Pierce',hits:'b',mode:'pulse',tox:4},
   {name:'Catalyst',model:'Catalyst',cost:95,damage:19,rate:.9,range:2.5,type:'Siege',hits:'b',vsTox:2,blight:4},
-  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,1],tox:3.4,plague:[3,1.9,.6]},
+  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,.7],tox:2.8,plague:[2,1.9,.4]},
   {name:'Wyrm Nest',model:'Plague Cart',cost:390,damage:34,rate:.8,range:3.1,type:'Pierce',hits:'b',tox:2.8,slow:1.6},
   {name:'Serpent Pit',model:'Serpent Pit',cost:380,damage:22,rate:.9,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'a giant snake',tox:3.4},
-  {name:'Acid Spitter',model:'Acid Spitter',cost:360,damage:78,rate:1.1,range:3,type:'Siege',hits:'b',splash:[.9,.6],crack:[.35,4]}],
+  {name:'Acid Spitter',model:'Acid Spitter',cost:360,damage:56,rate:1.1,range:3,type:'Siege',hits:'b',splash:[.9,.6],crack:[.25,4]}],
  Arcane:[
-  {name:'Rune Eye',cost:70,damage:18,rate:.75,range:2.8,type:'Magic',hits:'b',ramp:[.2,1.4]},
+  {name:'Rune Eye',cost:70,damage:22,rate:.75,range:2.8,type:'Magic',hits:'b',ramp:[.2,1.4]},
   {name:'Mana Well',model:'Mana Well',cost:100,damage:16,rate:1,range:2.5,type:'Magic',hits:'b',mana:5},
   {name:'Hexing Prism',model:'Null Prism',cost:110,rate:7,range:2.8,hits:'b',mode:'cast',spell:'hex',n:1,last:4},
   {name:'Void Prism',cost:370,damage:52,rate:8,range:3.2,type:'Chaos',hits:'b',mode:'cast',spell:'hole',hole:[2.2,3]},
   {name:'Time Gate',model:'Chrono Gate',cost:340,rate:8,range:3.2,hits:'b',mode:'cast',spell:'rewind',n:4,last:3},
-  {name:'Arcane Barrage',model:'Barrage',cost:360,damage:34,rate:.9,range:3,type:'Magic',hits:'b',multi:5},
-  {name:'Leyline Obelisk',model:'Leyline',cost:370,damage:88,rate:1,range:3.2,type:'Magic',hits:'b',ley:1}],
+  {name:'Arcane Barrage',model:'Barrage',cost:360,damage:40,rate:.9,range:3,type:'Magic',hits:'b',multi:5},
+  {name:'Leyline Obelisk',model:'Leyline',cost:370,damage:100,rate:1,range:3.2,type:'Magic',hits:'b',ley:1}],
  Stone:[
   {name:'Boulder Thrower',cost:60,damage:27,rate:1.35,range:2.5,type:'Siege',hits:'g',splash:[.7,.5]},
   {name:'Gold Mine',model:'Gold Mine',cost:160,mode:'gold',gold:20,max:2,range:0},
@@ -347,12 +347,12 @@ const roster={
   {name:'Crypt',model:'Crypt',cost:350,damage:52,rate:.9,range:3.2,type:'Chaos',hits:'b',mode:'thrall',thralls:3,last:9},
   {name:'Death Bell',model:'Death Bell',cost:380,damage:36,rate:1,range:2,type:'Chaos',hits:'b',mode:'pulse',exec:.13}],
  Wind:[
-  {name:'Wind Harp',cost:60,damage:11,rate:.36,range:3.1,type:'Pierce',hits:'b',airX:2},
+  {name:'Wind Harp',cost:60,damage:13,rate:.36,range:3.1,type:'Pierce',hits:'b',airX:2},
   {name:'Vortex',model:'Vortex',cost:100,damage:19,rate:1.2,range:1.8,type:'Magic',hits:'b',mode:'pulse',back:[4,1]},
   {name:'Sky Net',model:'Sky Net',cost:85,damage:37,rate:1.3,range:3.2,type:'Pierce',hits:'a',splash:[1.1,.8],stun:[1,.5]},
   {name:'Cyclone',cost:350,damage:100,rate:7,range:3.4,type:'Pierce',hits:'b',mode:'cast',spell:'twister',lift:[1.4,2.4]},
   {name:'Slipstream',model:'Slipstream',cost:330,range:2.1,mode:'aura',aura:{range:.2,rate:.15}},
-  {name:'Gale Cannon',model:'Gale Cannon',cost:340,damage:98,rate:1.1,range:2.9,type:'Siege',hits:'b',splash:[1,.6],back:[4,1]},
+  {name:'Gale Cannon',model:'Gale Cannon',cost:340,damage:112,rate:1.1,range:2.9,type:'Siege',hits:'b',splash:[1,.6],back:[4,1]},
   {name:'Eagle Aerie',model:'Eagle Aerie',cost:390,damage:56,rate:.6,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'an eagle',airX:1.6}],
  Water:[
   {name:'Water Jet',cost:60,damage:28,rate:.85,range:2.8,type:'Siege',hits:'b',pierce:[2,.6]},
@@ -383,7 +383,7 @@ const shoots=t=>t.damage>0,natures={
  Stone:{plus:'25% more damage, every sixth hit stuns',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
  Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
  Shadow:{plus:'grows with every death in range, past any armor',minus:'10% shorter range',shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
- Wind:{plus:'fast, 1.5× damage against flyers',minus:'20% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.8}},
+ Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
  Jade:{plus:'every wave a tower stands adds 5% damage, up to +60%',minus:'starts 10% weaker',shape(t){t.patina=[.05,.6]}}
 }
@@ -723,9 +723,9 @@ const ways={
   W('The Besieger','Combat towers for 300 gold or more deal 35% more and see 10% further.','Cheaper combat towers deal 30% less.',t=>{if(hit(t)){if(t.cost>=300){t.force*=1.35;t.range*=1.1}else t.force*=.7}},{},
    ['Wide blast','Every blast of a big tower reaches 0.5 tiles further. Those without one get a small blast.',t=>{if(hit(t)&&t.cost>=300&&t.mode==='shot')t.splash=t.splash?plus(t.splash,0,.5):[.8,.4]}],['Long barrels','Big towers see another 15% further.',t=>{if(hit(t)&&t.cost>=300)t.range*=1.15}],['Master gunners','Every fifth attack of a big tower stuns for 0.7 s.',t=>{if(hit(t)&&t.cost>=300&&!t.stun)t.stun=[5,.7]}])],
  Selyra:[
-  W('The Chronicler','Everything that throws enemies back throws them 60% further.','All towers deal 8% less.',t=>{t.force*=.92},{push:.6},
+  W('The Chronicler','Everything that throws enemies back throws them 60% further.','Arcane towers deal 8% less.',own('Arcane',t=>{t.force*=.92}),{push:.6},
    ['Torn time','Whoever is thrown back loses 4% of their health per tile, bosses a tenth of that.',null,{torn:.04}],['Echo','Every strike repeats itself after 1.5 s with 50% of its force.',null,{echo:.5}],['Borrowed hours','All towers attack 15% faster.',null,{haste:.15}]),
-  W('The Hoarder','You can hold 200 mana. Every mana you hold gives all towers +0.25% damage.','Strikes cost 50% more.',null,{manaCap:100,manaPower:.0025,strikeCost:.5},
+  W('The Hoarder','You can hold 200 mana. Every mana you hold gives all towers +0.35% damage.','Strikes cost 50% more.',null,{manaCap:100,manaPower:.0035,strikeCost:.5},
    ['Condensation','Every kill gives 0.4 mana.',null,{killMana:.4}],['Overcharge','Above 120 mana, all towers attack 20% faster.',null,{overcharge:.2}],['The abyss','Arcane towers deal Chaos damage: no armor and no ward stops it.',own('Arcane',t=>{if(hit(t))t.type='Chaos'})])],
  Vaelkor:[
   W('The Volcano','Burning ground lasts twice as long and burns 60% hotter.','Fire towers hit 12% weaker.',own('Fire',t=>{t.force*=.88}),{fireTime:1,fireHeat:.6},
@@ -743,9 +743,9 @@ const ways={
   W('The Thunderclap','Storm towers strike three times as hard.','They attack 2.5 times slower.',own('Storm',t=>{if(hit(t)&&t.mode!=='cast'){t.force*=3;t.rate*=2.5}}),{},
    ['Shock wave','Each strike blasts everyone within 1.1 tiles for half.',own('Storm',t=>{if(t.mode==='shot')t.splash=t.splash?plus(t.splash,0,.5):[1.1,.5]})],['Steady hand','Storm towers never roll below half of their damage.',own('Storm',t=>{if(t.wild===2)t.wild=3})],['Deafening','Each strike stuns for 0.6 s.',own('Storm',t=>{if(hit(t)&&t.mode!=='cast')t.stun=[1,.6]})])],
  Neressa:[
-  W('The Plague','When a poisoned enemy dies, 45% of the poison left jumps to each of the two nearest.','Venom towers hit 15% weaker.',own('Venom',t=>{t.force*=.85}),{contagion:2},
+  W('The Plague','When a poisoned enemy dies, 30% of the poison left jumps to each of the two nearest.','Venom towers hit 25% weaker.',own('Venom',t=>{t.force*=.75}),{contagion:2},
    ['Bad air','It jumps to four enemies.',null,{contagion:2}],['Lethargy','Poisoned enemies are slowed.',null,{lethargy:1}],['Rust','Machines can be poisoned.',null,{rust:1}]),
-  W('The Serpent','As soon as an enemy carries more poison than it has health, it bursts: half of that poison to all within 1.3 tiles.','Venom towers attack 10% slower.',own('Venom',t=>{t.rate*=1.1}),{burst:.5},
+  W('The Serpent','As soon as an enemy carries more poison than it has health, it bursts: 30% of that poison to all within 1.3 tiles.','Venom towers attack 40% slower.',own('Venom',t=>{t.rate*=1.4}),{burst:.3},
    ['Venom glands','All poison is 20% stronger.',t=>{if(t.tox)t.tox=+(t.tox*1.2).toFixed(1)}],['Open wounds','Poisoned enemies take 15% more from all towers.',null,{wounds:.15}],['Spatter','It bursts 0.7 tiles further.',null,{burstReach:.7}])],
  Morvane:[
   W('The Dead Host','Every seventh enemy that dies, anywhere, rises and fights for you for 10 s.','All towers deal 8% less.',t=>{t.force*=.92},{host:7},
@@ -763,9 +763,9 @@ const ways={
   W('The Mine Lord','Every 50 gold you hold give all towers +1% damage, up to +40%.','Upgrades cost 15% more.',null,{goldPower:.4,dear:.15},
    ['Deep shafts','Gold Mines pay 60% more.',t=>{if(t.gold)t.gold=Math.round(t.gold*1.6)}],['Interest','Each wave pays 6% of your gold, at most 90.',null,{interest:.06}],['Golden shells','The bonus goes up to +65%.',null,{goldPower:.25}])],
  Zephyra:[
-  W('The Hurricane','Every eighth attack of a Wind tower lifts its target off the ground for 1.4 s. Lifted enemies count as flyers.','All towers deal 8% less to ground enemies.',own('Wind',t=>{if(hit(t)&&t.mode!=='cast')t.toss=[8,1.4]}),{groundless:.08},
+  W('The Hurricane','Every eighth attack of a Wind tower lifts its target off the ground for 1.4 s. Lifted enemies count as flyers.','All towers deal 4% less to ground enemies.',own('Wind',t=>{if(hit(t)&&t.mode!=='cast')t.toss=[8,1.4]}),{groundless:.04},
    ['Long fall','Lifted enemies stay up 60% longer.',null,{aloft:.6}],['Eye of the storm','All towers deal 30% more to lifted enemies.',null,{eye:.3}],['Updraft','It happens on every fifth attack.',own('Wind',t=>{if(t.toss)t.toss=[5,t.toss[1]]})]),
-  W('The Tailwind','During a wave all towers speed up by 1.5% per second, up to +45%.','They start each wave 10% slower.',null,{tempo:.45},
+  W('The Tailwind','During a wave all towers speed up by 2% per second, up to +45%.','They start each wave 10% slower.',null,{tempo:.45},
    ['No limit','Up to +75%.',null,{tempo:.3}],['High wind','All towers see 12% further.',t=>{t.range*=1.12}],['Second wind','An early call keeps the speed you have built up.',null,{carryTempo:1}])],
  Maris:[
   W('The Flood','Soaked enemies walk 35% slower instead of 15%, and stay soaked twice as long.','Water towers deal 8% less.',own('Water',t=>{t.force*=.92}),{wetSlow:.2,wetLong:1},
@@ -1064,7 +1064,7 @@ zeal(){
 }
 tempo(){
  if(this.way==='')return 1
- let k=1+this.trait('haste');const top=this.trait('tempo');if(top)k+=Math.min(top,this.clock*.015)-.1
+ let k=1+this.trait('haste');const top=this.trait('tempo');if(top)k+=Math.min(top,this.clock*.02)-.1
  if(this.mana>120)k+=this.trait('overcharge')
  return k
 }
@@ -1285,12 +1285,12 @@ cast(){
   switch(key){
   case 'Steel':hit(.24);break
   case 'Light':e.mark=10;e.revealed=true;break
-  case 'Arcane':back(e,boss?5:4);break
+  case 'Arcane':back(e,boss?5:4);chill(e,6);break
   case 'Stone':if(e.kind!=='air')stun(e,4);break
   case 'Frost':chill(e,10);break
   case 'Fire':this.fires.push({x:e.x,y:e.y,time:2,dps:e.max*(boss?.012:.045)});break
   case 'Storm':if(i<5)hit(.45);break
-  case 'Venom':infect(e,e.max*(boss?.09:.36));break
+  case 'Venom':infect(e,e.max*(boss?.06:.24));break
   case 'Water':this.soak(e,10);if(e.kind!=='air')back(e,3);break
   case 'Jade':hit(boss?.16:.15);e.gilded=8;break
   case 'Wind':if(e.kind==='air')hit(.65);else back(e,2);break
