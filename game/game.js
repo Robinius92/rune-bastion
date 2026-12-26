@@ -42,7 +42,7 @@ function swell(g,w){
  return 1+(g.veteran?.65:.42)*k
 }
 // 6.0: less gold late in a run, so the late waves are softer as well.
-const relief=w=>1-.46*Math.min(1,Math.max(0,(w-8)/18))
+const relief=w=>1-.5*Math.min(1,Math.max(0,(w-8)/18))
 function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
@@ -51,7 +51,7 @@ function basePressure(g,w){
  const [a,x]=curve20[i-1],[b,y]=curve20[i]
  const curve=x+(y-x)*(w-a)/(b-a)
  const ramp=Math.min(1,Math.max(0,(w-3)/10))
- const zone=[.75,.75,.9,1.54,.85,1.09,1.09,1.09][g.map||0]
+ const zone=[.75,.78,.8,1.5,.85,1.09,1.09,1.09][g.map||0]
  const normal=1+(curve-1)*(g.adventure?1:.86)*zone*(1+ramp*Math.max(0,w-16)*.013)
  const late=Math.max(0,w-16)/23
  return normal*(1+ramp*(.19+late*.26)+.10*Math.max(0,1-Math.abs(w-9)/6))*(g.veteran?1.09-.045*ramp+.015*late:1)
@@ -309,28 +309,28 @@ const roster={
   {name:'Thunderhead',model:'Thunderhead',cost:390,damage:370,rate:4,range:20,type:'Magic',hits:'b',wild:2,global:true},
   {name:'Capacitor',model:'Capacitor',cost:350,damage:165,rate:1.8,range:3.2,type:'Magic',hits:'b',charge:[.12,2],wild:2}],
  Venom:[
-  {name:'Bog Thorn',cost:55,damage:5,rate:.75,range:2.6,type:'Pierce',hits:'b',tox:3.2},
-  {name:'Spore Bed',model:'Spore Bed',cost:100,damage:3,rate:1.2,range:1.7,type:'Pierce',hits:'b',mode:'pulse',tox:3.2},
-  {name:'Catalyst',model:'Catalyst',cost:95,damage:19,rate:.9,range:2.5,type:'Siege',hits:'b',vsTox:2,blight:4},
-  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,.7],tox:2.2,plague:[2,1.9,.35]},
-  {name:'Wyrm Nest',model:'Plague Cart',cost:390,damage:34,rate:.8,range:3.1,type:'Pierce',hits:'b',tox:2.2,slow:1.6,gorge:[1.3,.2]},
-  {name:'Serpent Pit',model:'Serpent Pit',cost:380,damage:22,rate:.9,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'a giant snake',tox:2.7},
+  {name:'Bog Thorn',cost:55,damage:5,rate:.75,range:2.6,type:'Pierce',hits:'b',tox:2.8},
+  {name:'Spore Bed',model:'Spore Bed',cost:100,damage:3,rate:1.2,range:1.7,type:'Pierce',hits:'b',mode:'pulse',tox:2.8},
+  {name:'Catalyst',model:'Catalyst',cost:95,damage:16,rate:.9,range:2.5,type:'Siege',hits:'b',vsTox:2,blight:4},
+  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,.7],tox:1.9,plague:[2,1.9,.3]},
+  {name:'Wyrm Nest',model:'Plague Cart',cost:390,damage:34,rate:.8,range:3.1,type:'Pierce',hits:'b',tox:1.9,slow:1.6,gorge:[1.3,.2]},
+  {name:'Serpent Pit',model:'Serpent Pit',cost:380,damage:22,rate:.9,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'a giant snake',tox:2.3},
   {name:'Acid Spitter',model:'Acid Spitter',cost:360,damage:56,rate:1.1,range:3,type:'Siege',hits:'b',pierce:[3,.7],crack:[.25,4]}],
  Arcane:[
-  {name:'Rune Eye',cost:70,damage:22,rate:.75,range:2.8,type:'Magic',hits:'b',ramp:[.2,1.4]},
+  {name:'Rune Eye',cost:70,damage:34,rate:.75,range:2.8,type:'Magic',hits:'b',ramp:[.2,1.4]},
   {name:'Mana Well',model:'Mana Well',cost:100,damage:16,rate:1,range:2.5,type:'Magic',hits:'b',mana:5},
   {name:'Hexing Prism',model:'Null Prism',cost:110,rate:7,range:2.8,hits:'b',mode:'cast',spell:'hex',n:1,last:4},
   {name:'Void Prism',cost:370,damage:52,rate:8,range:3.2,type:'Chaos',hits:'b',mode:'cast',spell:'hole',hole:[2.2,3]},
   {name:'Time Gate',model:'Chrono Gate',cost:340,rate:8,range:3.2,hits:'b',mode:'cast',spell:'rewind',n:4,last:3},
-  {name:'Arcane Barrage',model:'Barrage',cost:360,damage:40,rate:.9,range:3,type:'Magic',hits:'b',multi:5},
-  {name:'Leyline Obelisk',model:'Leyline',cost:370,damage:100,rate:1,range:3.2,type:'Magic',hits:'b',ley:1}],
+  {name:'Arcane Barrage',model:'Barrage',cost:360,damage:52,rate:.9,range:3,type:'Magic',hits:'b',multi:5},
+  {name:'Leyline Obelisk',model:'Leyline',cost:370,damage:130,rate:1,range:3.2,type:'Magic',hits:'b',ley:1}],
  Stone:[
-  {name:'Boulder Thrower',cost:60,damage:27,rate:1.35,range:2.5,type:'Siege',hits:'g',splash:[.7,.5]},
+  {name:'Boulder Thrower',cost:60,damage:36,rate:1.35,range:2.5,type:'Siege',hits:'g',splash:[.7,.5]},
   {name:'Gold Mine',model:'Gold Mine',cost:160,mode:'gold',gold:20,max:2,range:0},
   {name:'Rampart',model:'Rampart',cost:100,range:1.5,mode:'hold',hits:'g',rate:4.5,hold:1.4},
-  {name:'Avalanche',cost:360,damage:215,rate:5,range:2.7,type:'Siege',hits:'g',mode:'cast',spell:'boulder',roll:8,crack:[.2,3]},
+  {name:'Avalanche',cost:360,damage:245,rate:5,range:2.7,type:'Siege',hits:'g',mode:'cast',spell:'boulder',roll:8,crack:[.2,3]},
   {name:'Golem Forge',model:'Golem Foundry',cost:400,damage:100,rate:1,range:0,type:'Siege',hits:'g',mode:'pet',stun:[1,.35]},
-  {name:'Trebuchet',model:'Sky Catapult',cost:330,damage:235,rate:3.2,range:6,near:2.4,type:'Siege',hits:'g',splash:[1.6,.8],crowds:true},
+  {name:'Trebuchet',model:'Sky Catapult',cost:330,damage:270,rate:3.2,range:6,near:2.4,type:'Siege',hits:'g',splash:[1.6,.8],crowds:true},
   {name:'Great Wall',model:'Great Wall',cost:340,rate:9,range:2,hits:'g',mode:'wall',stand:16}],
  Light:[
   {name:'Lightkeeper',cost:65,damage:17,rate:.8,range:2.7,type:'Holy',hits:'b',reveal:true},
@@ -365,11 +365,11 @@ const roster={
   {name:'Rainmaker',model:'Rainmaker',cost:340,damage:13,rate:13,range:20,global:true,type:'Magic',hits:'b',mode:'cast',spell:'downpour',down:7},
   {name:'Mirror Lake',model:'Mirror Lake',cost:380,range:1.7,mode:'mirror',mirror:.45}],
  Jade:[
-  {name:'Jade Idol',cost:65,damage:25,rate:.85,range:2.7,type:'Magic',hits:'b',coin:1},
+  {name:'Jade Idol',cost:65,damage:20,rate:.85,range:2.7,type:'Magic',hits:'b',coin:1},
   {name:'Temple Gong',model:'Temple Gong',cost:105,damage:20,rate:1.4,range:1.8,type:'Magic',hits:'b',mode:'pulse',daze:[4,1]},
   {name:'Bonsai Garden',model:'Bonsai Garden',cost:95,range:1.6,mode:'garden',garden:[.03,.45]},
   {name:'Dragon Shrine',cost:380,damage:100,rate:10,range:3.2,type:'Magic',hits:'b',mode:'cast',spell:'dragon'},
-  {name:'Scales of Fate',model:'Scales of Fate',cost:370,rate:5,range:3.3,hits:'b',mode:'cast',spell:'weigh',weigh:.24,n:2},
+  {name:'Scales of Fate',model:'Scales of Fate',cost:370,rate:5,range:3.3,hits:'b',mode:'cast',spell:'weigh',weigh:.2,n:2},
   {name:'Toll Gate',model:'Toll Gate',cost:300,range:1.7,mode:'toll',hits:'b',toll:2,max:1},
   {name:'The Old Master',model:'Old Master',cost:400,rate:7,range:3.6,hits:'b',mode:'cast',spell:'master',insight:.3}]
 }
@@ -380,25 +380,25 @@ const shoots=t=>t.damage>0,natures={
  Fire:{plus:'always hits an area, 25% more damage',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
  Frost:{plus:'every hit slows',minus:'10% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
  Storm:{plus:'longest range, every shot jumps to another enemy',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
- Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
+ Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
  Arcane:{plus:'every hit switches off abilities for a second',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
  Stone:{plus:'25% more damage, every sixth hit stuns. Stone towers that touch form a bastion: from 2 on, a stun by one makes the others fire at once, from 3 on they raise a barricade on the road, stronger with 4',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
  Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
  Shadow:{plus:'grows with every death in range, past any armor',minus:'10% shorter range',shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
  Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
- Jade:{plus:'every wave a tower stands adds 4% damage, up to +50%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.5]}}
+ Jade:{plus:'every wave a tower stands adds 4% damage, up to +40%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.4]}}
 }
 for(const el in roster)for(const t of roster[el])if(shoots(t))natures[el].shape(t)
 // Ultimates: one large thing per Governor that shapes the whole map. What it does stands in riteText,
 // how it does it in reign(), rite() and travel().
 const ultimateStats={
  Aldren:{damage:115,rate:.8,range:3.8,type:'Pierce',multi:4,crack:[.25,3],rite:['march',18],column:5},
- Selyra:{damage:105,rate:.25,range:20,global:true,type:'Chaos',focus:[.2,3]},
+ Selyra:{damage:130,rate:.25,range:20,global:true,type:'Chaos',focus:[.2,3]},
  Vaelkor:{damage:170,rate:1.1,range:3.4,type:'Siege',splash:[1.6,.6],burn:[.2,3],sun:.26},
  Ilyne:{damage:80,rate:1.1,range:3.3,type:'Magic',mode:'pulse',slow:2.5,glaciate:1.2},
  Torvak:{damage:140,rate:.8,range:4.5,type:'Magic',chain:[5,.6],sky:70},
- Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:2.7,vines:2},
+ Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:2.3,vines:2},
  Morvane:{damage:380,rate:1,range:3.4,type:'Chaos',bossX:1.6,moon:8},
  Aurelia:{damage:170,rate:.8,range:3.8,type:'Holy',splash:[1.6,.6],mark:3,reveal:true,dawn:4},
  Bramm:{damage:380,rate:1.4,range:3.2,type:'Siege',splash:[1.6,.6],stun:[3,.6],rite:['chasm',16],chasm:4},
@@ -445,7 +445,7 @@ const masteries={
  Fire:[['Burning oil',{burn:[.3,3]}],['Heat haze',{crack:[.2,2]}],['Creeping fire',{trail:3}],['Molten stone',{sticky:true,lava:[6,7,.32]}],['Firebirds',{multi:2,burn:[.2,2]}],['Bone spit',{spit:.4}],['Powder trail',{mines:9,minefire:true}]],
  Frost:[['Icicle',{pierce:[2,.7]}],['Deep toll',{stun:[4,.8]}],['Crush',{splash:[1.1,.6]}],['Permafrost',{icefloor:3}],['Whiteout',{stun:[1,.7]}],['Splinter storm',{shatter:[2.1,.28]}],['Absolute zero',{bite:.1}]],
  Storm:[['Forked spark',{chain2:[5,.6]}],['Skyfall',{critStun:1.5}],['Full grid',{pack:[.3,6]}],['Twin fronts',{twin:true}],['Paralysis',{stun:[5,.7]}],['Aftershock',{splash:[1.3,.6]}],['Discharge',{chain2:[3,.6]}]],
- Venom:[['Briar',{multi:3}],['Clinging spores',{slow:1.4}],['Boil over',{splash:[1.1,.7]}],['Pandemic',{plague:[5,2.6,.8]}],['Three heads',{multi:3}],['Constrict',{stun:[5,1.4]}],['Acid pools',{burn:[.35,4]}]],
+ Venom:[['Briar',{multi:3}],['Clinging spores',{slow:1.4}],['Boil over',{splash:[1.1,.7]}],['Pandemic',{plague:[5,2.6,.55]}],['Three heads',{multi:3}],['Constrict',{stun:[5,1.4]}],['Acid pools',{burn:[.35,4]}]],
  Arcane:[['Long memory',{carry:.7}],['Overflow',{mana:2}],['Frog pond',{n:2}],['Collapse',{collapse:4}],['Frozen clock',{pause:1}],['Star shower',{multi:9}],['Ley surge',{splash:[1.4,.6]}]],
  Stone:[['Concussion',{stun:[3,.6]}],['Assayer',{bounty:.08}],['Broad front',{many:3}],['Gathering mass',{mass:.2}],['Quarry heart',{quake:[5,1.2]}],['Earthshaker',{stun:[1,.8]}],['Murder holes',{thorns:.04}]],
  Light:[['Beacon light',{mark:2}],['Sanctuary',{shelter:true,range:2.4}],['Solar eye',{global:true,range:20}],['Endless ray',{pierce:[9,.9]}],['Pilgrims',{heal:3}],['Double sentence',{multi:2}],['Vengeance',{wrath:.12}]],
@@ -467,15 +467,15 @@ const agents={'Bog Thorn':'poison','Spore Bed':'spore','Catalyst':'acid','Plague
 // Jade towers awaken after 5 waves and once more after 12.
 const wakeAt=[5,12]
 const awakenings={
- 'Jade Idol':[{herald:1,repeat:5},{repeat:3},'Towers next to it awaken a wave earlier, and every 5th attack strikes twice','every 3rd'],
+ 'Jade Idol':[{herald:1,repeat:6},{repeat:4},'Towers next to it awaken a wave earlier, and every 6th attack strikes twice','every 4th'],
  'Temple Gong':[{resound:1},{resound:2},'Every stroke also rings from the nearest other tower of yours, at half force','from the two nearest'],
- 'Bonsai Garden':[{bloom:6},{bloom:4},'Towers in its range strike twice with every 6th attack, whatever their school','every 4th'],
+ 'Bonsai Garden':[{bloom:7},{bloom:5},'Towers in its range strike twice with every 7th attack, whatever their school','every 5th'],
  'Dragon Shrine':[{hover:1},{hover:2},'The dragon circles for a second over the thickest crowd','for two'],
  'Scales of Fate':[{hush:4},{hush:7},'Whoever is weighed loses its abilities for 4 s','for 7 s'],
  'Toll Gate':[{hire:8},{hire:5},'Every 8th payer hires a guard who holds the road for 8 s','every 5th'],
  'The Old Master':[{learn:2},{learn:3},'He learns from two neighbors, if he is a student','from three']
 }
-const awakening=t=>awakenings[t.name]||(shoots(t)||t.damage?[{repeat:6},{repeat:4},'Every 6th attack strikes twice','every 4th']:null)
+const awakening=t=>awakenings[t.name]||(shoots(t)||t.damage?[{repeat:7},{repeat:5},'Every 7th attack strikes twice','every 5th']:null)
 const jadeRule=t=>t.element==='Jade'&&!!awakening(t)
 // Three halls together open one unique tower. The key lists the schools in alphabetical order.
 // Each triple bends one rule of the game. What it does stands in riteText, how it does it in rites or at the place where the rule applies.
@@ -646,7 +646,7 @@ function describe(t){
  if(t.wild===3)s.push('Rolls between 50 and 200% of its damage.')
  if(t.toss)s.push('Every '+nth(t.toss[0])+' attack lifts its target off the ground for '+t.toss[1]+' s.')
  if(t.wild===10)s.push('Usually 44% of its damage, but one attack in ten strikes for 600%.')
- if(t.tox)s.push('Poisons for another '+pc(t.tox)+' of its damage. Poison adds up, ignores armor and stops healing.')
+ if(t.tox)s.push('Poisons for another '+pc(t.tox*.82)+' of its damage. Poison adds up, ignores armor and stops healing.')
  if(t.burn)s.push((t.element==='Venom'?'Leaves acid on the ground for ':'Sets the ground on fire for ')+t.burn[1]+' s.')
  if(t.slow)s.push((t.spell==='freeze'?'Then slows':'Slows')+' by 45% for '+t.slow+' s.')
  if(t.stun)s.push(t.stun[0]===1?'Stuns for '+t.stun[1]+' s.':'Every '+nth(t.stun[0])+' attack stuns for '+t.stun[1]+' s.')
@@ -851,8 +851,9 @@ const grit=e=>1/(1+.35*(e.grit||0))
 function stun(e,s){if(e.steady||e.hp<=0)return;const v=s*grit(e)*(1+(e.numb||0))*(e.kind==='boss'?.25:1);if(v<=(e.stun||0))return;e.stun=v;e.grit=(e.grit||0)+1}
 function back(e,n){if(e.steady)return;const v=Math.min(e.p,n*(1+(e.push||0))*grit(e)*(e.kind==='boss'?.2:1));e.p-=v;e.torn=(e.torn||0)+v;e.grit=(e.grit||0)+1}
 function chill(e,s){if(!e.steady)e.slow=Math.max(e.slow,s*(e.kind==='boss'?.5:1))}
+const potency=.82 // 6.0: reactions carry part of what poison alone used to do
 const poisoned=e=>e.tox>e.max*.003
-function infect(e,d,by){if(e.mech)return;e.tox=(e.tox||0)+d;if(by)e.toxBy=by}
+function infect(e,d,by){if(e.mech)return;e.tox=(e.tox||0)+d*potency;if(by)e.toxBy=by}
 // Position on a route that lies closest to a spot, searched near p.
 function nearest(route,x,y,p){let b=p,d=99;for(let q=Math.max(0,p-3.2);q<=Math.min(route.length-1.01,p+3.2);q+=.2){const i=Math.floor(q),f=q-i,[a,c]=route[i],[u,v]=route[i+1],n=Math.hypot(a+(u-a)*f-x,c+(v-c)*f-y);if(n<d){d=n;b=q}}return b}
 const spotOn=(route,p)=>{p=Math.max(0,Math.min(route.length-1.001,p));const i=Math.floor(p),f=p-i,[x,y]=route[i],[u,v]=route[i+1];return {x:x+(u-x)*f,y:y+(v-y)*f}}
@@ -1179,15 +1180,15 @@ brew(t,e,agent=t.agent){
  const had=e.agents||(e.agents={});had[agent]=6
  if(e.brewed>0)return
  const other=Object.keys(had).find(k=>k!==agent&&had[k]>0);if(!other)return
- e.agents={};e.brewed=2.5;const pair=[agent,other].sort().join('+');this.react(t,e,pair)
+ e.agents={};e.brewed=3.5;const pair=[agent,other].sort().join('+');this.react(t,e,pair)
  const twin=this.towers.find(b=>b.twinbrew&&!(b.blocked>0)&&distance(b,e)<=this.rangeOf(b));if(!twin)return
- const a=this.enemies.filter(a=>a!==e&&alive(a)&&!a.mech&&!(a.brewed>0)).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(a&&distance(a,e)<2.5){a.brewed=2.5;this.react(t,a,pair)}
+ const a=this.enemies.filter(a=>a!==e&&alive(a)&&!a.mech&&!(a.brewed>0)).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(a&&distance(a,e)<2.5){a.brewed=3.5;this.react(t,a,pair)}
 }
 react(t,e,pair){
  this.brews=(this.brews||0)+1
- if(pair==='poison+spore'){stun(e,1.3);this.casts.push({fx6:'root',el:'Venom',x:e.x,y:e.y,r:.6,age:0})}
- else if(pair==='acid+spore'){if(this.effects.filter(q=>q.brew).length<10)this.effects.push({kind:'gas',brew:true,cap:1.2,x:e.x,y:e.y,size:.7,left:4,age:0,next:.1,d:Math.max(this.power(t),(e.tox||0)*.25),from:t.x+13*t.y});this.casts.push({fx6:'cloud',el:'Venom',x:e.x,y:e.y,r:1.2,age:0})}
- else{if(e.kind!=='boss'&&e.armor)e.armor=0;else crack(e,[.25,4]);this.casts.push({fx6:'melt',el:'Venom',x:e.x,y:e.y,r:.6,age:0})}
+ if(pair==='poison+spore'){stun(e,.7);this.casts.push({fx6:'root',el:'Venom',x:e.x,y:e.y,r:.6,age:0})}
+ else if(pair==='acid+spore'){if(this.effects.filter(q=>q.brew).length<10)this.effects.push({kind:'gas',brew:true,cap:1.2,x:e.x,y:e.y,size:.7,left:4,age:0,next:.1,d:Math.max(this.power(t),(e.tox||0)*.1),from:t.x+13*t.y});this.casts.push({fx6:'cloud',el:'Venom',x:e.x,y:e.y,r:1.2,age:0})}
+ else{if(e.kind!=='boss'&&e.armor){e.plate=e.armor;e.armor=0;e.melted=5}else if(!(e.melted>0))crack(e,[.15,3]);this.casts.push({fx6:'melt',el:'Venom',x:e.x,y:e.y,r:.6,age:0})}
 }
 hire(t,e){
  const mine=t.x+13*t.y,c=e.route[Math.round(e.p)+1];if(e.kind==='air'||!c||e.p<1.5||e.p>e.route.length-4||this.blocks.some(b=>b.x===c[0]&&b.y===c[1])||this.blocks.filter(b=>b.from===mine).length>1)return
@@ -1201,6 +1202,7 @@ habits(dt){
   t.beat=this.elapsed+t.grab[0];stun(e,t.grab[1]);this.casts.push({fx6:'root',el:'Jade',x:e.x,y:e.y,r:.6,age:0})}
  if(this.caps?.length)this.caps=this.caps.filter(c=>{const t=this.towerAt(c.from);if(!t)return false;const e=this.enemies.find(a=>alive(a)&&a.kind!=='air'&&!a.mech&&a.id!==c.not&&distance(a,c)<.4);if(!e)return true;infect(e,c.d,c.from);this.brew(t,e,'spore');this.casts.push({burst:true,el:'Venom',x:c.x,y:c.y,r:.5,age:0});return false})
  for(const e of this.enemies){
+  if(e.melted>0&&(e.melted-=dt)<=0)e.armor=e.plate||0
   if(e.brewed>0)e.brewed-=dt;if(e.bait>0)e.bait-=dt
   if(e.agents)for(const k in e.agents)if((e.agents[k]-=dt)<=0)delete e.agents[k]
   if(e.panic>0&&e.fear>0)for(const a of this.enemies)if(a!==e&&alive(a)&&a.kind!=='boss'&&!a.steady&&!(a.fear>0)&&!a.panicked&&distance(a,e)<.5){a.panicked=true;a.fear=e.panic*grit(a);a.grit=(a.grit||0)+1}
@@ -1492,7 +1494,7 @@ spawn(){
 child(e){
  if(this.enemies.length>=70)return
  const hp=Math.max(1,Math.round(e.max*(e.kind==='boss'?.065:.28)))
- this.enemies.push({...e,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,agents:null,brewed:0,bait:0,panic:0,panicked:false,last:0,fallen:false,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
+ this.enemies.push({...e,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,agents:null,brewed:0,melted:0,plate:0,bait:0,panic:0,panicked:false,last:0,fallen:false,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
 }
 hurt(e,d){
  if(e.veiled)e.seen=1.5
@@ -1547,7 +1549,7 @@ strike(t,e,d,main=true){
  if(t.silence&&e.role&&!e.morph){if(e.rage)e.speed/=1.8;e.morph=t.silence}
  if(t.stun&&t.n%t.stun[0]===0){const had=e.stun||0;stun(e,t.stun[1]);if(e.stun>had&&main&&t.element==='Stone')this.salvo(t,e)}
  if(t.agent){this.brew(t,e);if(t.drip&&main)for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=t.drip)this.brew(t,a)}
- if(t.gorge&&main&&e.tox>0)for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=t.gorge[0])infect(a,Math.min(e.max*.3,e.tox)*t.gorge[1]*(t.multi>1?.5:1),1+t.x+13*t.y)
+ if(t.gorge&&main&&e.tox>0)for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=t.gorge[0])infect(a,Math.min(e.max*.3,e.tox)*t.gorge[1]*(t.multi>1?.33:1),1+t.x+13*t.y)
  if(t.omen&&this.elapsed>=(t.gilt||0)&&e.hp>0&&!e.minion){t.gilt=this.elapsed+t.omen;e.gilded=Math.max(e.gilded||0,4)}
  if(t.quake&&main&&t.n%t.quake[0]===0){for(const a of this.enemies)if(alive(a)&&a.kind!=='air'&&distance(a,e)<=t.quake[1])stun(a,.6);this.casts.push({burst:true,el:'Stone',x:e.x,y:e.y,r:t.quake[1],age:0})}
  if(t.menhir&&main&&t.n%t.menhir[0]===0&&e.kind!=='air'&&e.p>1.5){const c=e.route[Math.ceil(e.p)+1],mine=t.x+13*t.y;if(c&&Math.ceil(e.p)+1<e.route.length-2&&!this.blocks.some(b=>b.x===c[0]&&b.y===c[1])&&this.blocks.filter(b=>b.menhir&&b.from===mine).length<2){const hp=t.menhir[1]+t.level-2;this.blocks.push({from:mine,ice:true,menhir:true,x:c[0],y:c[1],guard:false,hp,max:hp,cd:0,age:0,held:0});this.casts.push({fx6:'barricade',el:'Stone',x:c[0],y:c[1],r:.5,age:0})}}
