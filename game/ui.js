@@ -7,6 +7,8 @@ $('normalMode').onclick=()=>mode(false);$('hardMode').onclick=()=>mode(true);
 function art(i,atlas='buildings'){return '<span aria-hidden="true" class="art '+atlas+'" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>';}
 // The first ten Governors share one sheet with the monsters, the later ones have their own.
 const face=i=>i<10?art(i,'portraits'):'<span aria-hidden="true" class="art portraits2" style="background-position:'+(i-10)*100+'% 0"></span>'
+// Text for a tooltip. Everything with data-tip shows one, see hud.js.
+const tip62=(head,text)=>' data-tip="'+(head+'\n'+text).replace(/<[^>]*>/g,'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"'
 function towerArt(t){
  const shot=typeof engine!=='undefined'&&engine?.thumb?.(t)
  return shot?'<img class="mini43" alt="" src="'+shot+'">':art(t.ultimate?11:Object.keys(elements).indexOf(t.element))
@@ -86,7 +88,7 @@ const reachText=t=>t.bless?'Strikes':t.damage||t.hold||t.spell||t.stand?({g:'Gro
 const triSteps=()=>Math.max(...g.types.filter(t=>t.triple).map(t=>t.chain.filter(el=>g.unlocked.includes(el)).length-1+Math.min(2,t.chain.filter(el=>g.halls.includes(el)).length)))
 function syncShop(){
  if(guildRoot!=='Triple'&&!g.unlocked.includes(guildRoot))guildRoot=g.unlocked[0]
- const tabs=g.unlocked.map(el=>'<button data-guild="'+el+'" aria-pressed="'+(guildRoot===el)+'" class="'+(guildRoot===el?'active':'')+'" style="--ink:'+elements[el].color+'">'+el+(g.halls.includes(el)?' ★':'')+'</button>').join('')+'<button data-guild="Triple" aria-pressed="'+(guildRoot==='Triple')+'" class="'+(guildRoot==='Triple'?'active':'')+'" style="--ink:#ffd86a">Triples '+triSteps()+'/4</button>'
+ const tabs=g.unlocked.map(el=>'<button data-guild="'+el+'" aria-pressed="'+(guildRoot===el)+'" class="'+(guildRoot===el?'active':'')+'" style="--ink:'+elements[el].color+'"'+tip62(el+' towers',Rune.traits[el]+'\n'+Rune.schoolRules[el])+'>'+el+(g.halls.includes(el)?' ★':'')+'</button>').join('')+'<button data-guild="Triple" aria-pressed="'+(guildRoot==='Triple')+'" class="'+(guildRoot==='Triple'?'active':'')+'" style="--ink:#ffd86a"'+tip62('Triples','Know three schools and raise two of their halls. The number shows how many of these four steps you have taken.')+'>Triples '+triSteps()+'/4</button>'
  if($('guildTabs').dataset.tabs!==tabs){$('guildTabs').dataset.tabs=tabs;$('guildTabs').innerHTML=tabs}
  const list=$('shop');if(list.dataset.mode!==guildRoot){list.innerHTML='';list.dataset.mode=guildRoot}
  // Until its hall stands, a school shows one card for the four towers to choose from.
@@ -96,7 +98,7 @@ function syncShop(){
   let row=[...list.children].find(x=>x.dataset.id===t.id)
   if(!row){
    row=document.createElement('div');row.className='shopRow'+(t.triple?' ult50 tri53':t.ultimate?' ult50':t.hybrid?' hyb50':t.hall?' hall50':'');row.dataset.id=t.id;row.style.setProperty('--ink',t.color)
-   row.innerHTML='<button class="buy" data-id="'+t.id+'"><span class="symbol">'+towerArt(t)+'</span><b>'+t.name+'</b><span class="cost">'+t.cost+' G</span><span class="reach50 r'+t.hits+(t.damage?'':'n')+'">'+(t.spell?'✦ ':'')+reachText(t)+'</span><small>'+card(t)+'</small><span class="why"></span></button><button class="inspect" aria-label="About '+t.name+'">ⓘ</button>'
+   row.innerHTML='<button class="buy" data-id="'+t.id+'"><span class="symbol">'+towerArt(t)+'</span><b>'+t.name+'</b><span class="cost">'+t.cost+' G</span><span class="reach50 r'+t.hits+(t.damage?'':'n')+'">'+(t.spell?'✦ ':'')+reachText(t)+'</span><small>'+card(t)+'<em></em></small><span class="why"></span></button><button class="inspect" aria-label="About '+t.name+'">ⓘ</button>'
    row.lastChild.onclick=()=>{selected=null;buy=null;g.preview=t;showPanel('detail');update()}
    row.firstChild.onclick=()=>{if(g.purchaseError(t)){if(g.lockReason(t).startsWith('Needs'))navigate('research');return}g.preview=null;buy=t;selected=null;if(deck.pick())return;note(t.name+' selected.');update()}
    list.append(row)
@@ -105,19 +107,21 @@ function syncShop(){
   const b=row.firstChild,reason=g.purchaseError(t),lock=g.lockReason(t),why=b.querySelector('.why')
   b.classList.toggle('off50',!!reason);b.setAttribute('aria-disabled',String(!!reason));b.classList.toggle('lock50',!!lock);b.classList.toggle('active',buy===t);b.classList.toggle('poor43',/^Need /.test(reason))
   if(why.textContent!==lock)why.textContent=lock
-  const cost=b.querySelector('.cost'),price=g.priceOf(t)+' G'+(g.surcharge(t)?' ↑':'');if(cost.textContent!==price){cost.textContent=price;cost.title=g.surcharge(t)?'Beyond 12 towers every further one costs 8% more. Upgrades, hybrids, triples and ultimates do not.':''}
+  const cost=b.querySelector('.cost'),price=g.priceOf(t)+' G'+(g.surcharge(t)?' ↑':'');if(cost.textContent!==price){cost.textContent=price;b.querySelector('small em').textContent=g.surcharge(t)?'+'+Math.round(g.surcharge(t)*100)+'% price: beyond 12 towers each one makes the next 8% dearer.':''}
  }
 }
 const numbers=(t,o={})=>{
  if(!t.damage)return ''
- const p=o.damage??t.damage,rate=o.rate??t.rate,range=o.range??t.range
- return '<div class="numbers"><span><b>'+fmt(Math.round(p))+'</b><small>'+(t.type||'')+'</small></span><span><b>'+fmt(rate)+' s</b><small>per attack</small></span>'+(t.mode==='pet'?'':'<span><b>'+(t.global?'All':fmt(range))+'</b><small>range</small></span>')+'<span><b>'+fmt(p/rate)+'</b><small>per second</small></span></div>'
+ // Spells and mines hit several times or not at all, so damage per second would mislead.
+ const p=o.damage??t.damage,rate=o.rate??t.rate,range=o.range??t.range,rare=t.mode==='cast'||t.mode==='mine'
+ return '<div class="numbers"><span><b>'+fmt(Math.round(p))+'</b><small>'+(t.type||'')+'</small></span><span><b>'+fmt(rate)+' s</b><small>'+(rare?t.mode==='mine'?'per mine':'per cast':'per attack')+'</small></span>'+(t.mode==='pet'?'':'<span><b>'+(t.global?'All':fmt(range))+'</b><small>range</small></span>')+(rare?'':'<span><b>'+fmt(p/rate)+'</b><small>per second</small></span>')+'</div>'
 }
 const card=t=>(t.damage?'<i>'+t.damage+' '+t.type+' · every '+fmt(t.rate)+' s'+(t.global?' · whole map':t.range?' · range '+fmt(t.range):'')+'</i>':'')+t.text.join(' ')
 const mastery56=t=>t.master&&(t.level||1)<3?'<p class="master56"><b>Level III · '+t.master.name+'</b><br>'+t.master.text.join(' ')+'</p>':t.master?'<p class="master56"><b>'+t.master.name+'</b> mastered</p>':''
 const adept60=t=>t.adept?(t.level||1)<2?'<p class="master56 adept60"><b>Level II · '+t.adept.name+'</b><br>'+t.adept.text.join(' ')+'</p>':'<p class="master56 adept60"><b>'+t.adept.name+'</b> learned</p>':''
-const state60=t=>{const s=[];if(t.bastion>1)s.push('Bastion of '+(t.bastion>3?'4 or more':t.bastion)+(t.bastion>2?', keeps a barricade':', one more touching Stone tower raises a barricade'));if(t.awake!==undefined&&/Awakens after/.test(t.text.join(' ')))s.push(t.awake>1?'Fully awake':(t.awake?'Awake, fully':'Awakens')+' after '+(t.awake?12:5)+' waves · stood '+g.age(t));if(t.element==='Light'){const k=1+t.x+13*t.y,n=(g.beams||[]).filter(b=>b.ka===k||b.kb===k).length;s.push(n?n+(n===1?' beam':' beams')+' across the road':'No beam yet: build another Light tower in the same row or column, across the road')}if(t.element==='Shadow'&&g.graves){const c=[0,0,0,0];for(const k in g.graves){const [x,y]=k.split(',').map(Number);if(Math.hypot(x-t.x,y-t.y)<=g.rangeOf(t))c[g.curse(x,y)]++}s.push('Cursed ground in range: '+(c[1]+c[2]+c[3])+(c[1]+c[2]+c[3]===1?' tile':' tiles')+(c[2]+c[3]?', '+(c[2]+c[3])+' with hands':'')+(c[3]?', '+c[3]+' with a ghost':''))}return s.length?'<p class="boost50">'+s.join(' · ')+'</p>':''}
-const nature56=t=>!t.hybrid&&!t.ultimate&&t.damage&&Rune.traits[t.element]?'<p class="nature56"><b>All '+t.element+' towers</b> '+Rune.traits[t.element]+'</p>':''
+const state60=t=>{const s=[];if(t.bastion>1)s.push('Bastion of '+(t.bastion>3?'4 or more':t.bastion)+(t.bastion>2?', keeps a barricade':', one more touching Stone tower raises a barricade'));if(t.awake!==undefined&&/Awakens after/.test(t.text.join(' ')))s.push(t.awake>1?'Fully awake':(t.awake?'Awake, fully':'Awakens')+' after '+(t.awake?12:5)+' waves, has stood '+g.age(t));if(t.element==='Light'){const k=1+t.x+13*t.y,n=(g.beams||[]).filter(b=>b.ka===k||b.kb===k).length;s.push(n?n+(n===1?' beam':' beams')+' across the road':'No beam yet: build another Light tower in the same row, column or diagonal, across the road')}if(t.element==='Shadow'&&g.graves){const c=[0,0,0,0];for(const k in g.graves){const [x,y]=k.split(',').map(Number);if(Math.hypot(x-t.x,y-t.y)<=g.rangeOf(t))c[g.curse(x,y)]++}s.push('Cursed ground in range: '+(c[1]+c[2]+c[3])+(c[1]+c[2]+c[3]===1?' tile':' tiles')+(c[2]+c[3]?', '+(c[2]+c[3])+' with hands':'')+(c[3]?', '+c[3]+' with a ghost':''))}return s.length?'<p class="boost50">'+s.join(' · ')+'</p>':''}
+// Plus and minus hold for school towers that fight, the school's rule for everything built from that main school.
+const nature56=t=>{const plain=!t.hybrid&&!t.ultimate&&t.damage,line=Rune.traits[t.element].replace(t.element==='Fire'&&t.hits!=='g'?', cannot hit flyers':'\n','');return '<p class="nature56">'+(plain?'<b>All '+t.element+' towers</b> '+line+'<br>':'')+Rune.schoolRules[t.element]+'</p>'}
 const chips=t=>'<div class="tags50">'+t.tags.map(k=>'<span>'+k+'</span>').join('')+'</div>'
 const badge50=t=>'<div class="ribbon50">'+towerArt(t)+'<div><b>'+(t.triple?t.chain.join(' + '):t.hybrid?t.chain.join(' + ')+' hybrid':t.ultimate?'Ultimate':t.hall?t.element+' · '+Rune.halls[t.element]:t.element)+'</b><small>'+(t.level?'Level '+['I','II','III'][t.level-1]+' · dealt '+Math.round(t.dealt||0).toLocaleString('en-US'):(g&&g.priceOf?g.priceOf(t):t.cost)+' gold'+(g&&g.surcharge&&g.surcharge(t)?' · '+t.cost+' + '+Math.round(g.surcharge(t)*100)+'% because you own '+g.towers.length+' towers':''))+'</small></div></div>'
 // Upgrade many towers at once. The button for all towers asks once more, because it can spend all the gold.
@@ -129,6 +133,8 @@ function many58(t){
  const one=row('growSame','All '+t.name,same58(t)),all=g.towers.some(a=>a.id!==t.id)?row('growAll','All towers',g.towers):''
  return one||all?'<div class="many58">'+one+all+'</div>':''
 }
+// Towers that reach the whole map aim at the strongest enemy unless told otherwise.
+const aim62=t=>t.priority||(t.global?'strong':'first')
 function detail(){
  const box=$('detail'),t=selected
  let html='Tap a tower to see it.'
@@ -137,7 +143,7 @@ function detail(){
   const next=t.level<3?(t.damage?'Damage '+t.damage+' → <b>'+g.grown(t).damage+'</b>':t.aura?'Every bonus <b>+5 points</b>':t.mode==='mirror'?'Reflects <b>'+Math.round((t.mirror+.1*t.level)*100)+'%</b>':t.mode==='garden'?'<b>+'+Math.round((t.garden[0]+.01*t.level)*100)+'%</b> per wave':t.mode==='flood'?'Wading <b>'+Math.round((t.flood+.08*t.level)*100)+'% slower</b>':t.mode==='toll'?'Toll <b>'+(t.toll+t.level)+' gold</b>':t.weigh?'Takes <b>'+Math.round((t.weigh+.06*t.level)*100)+'%</b>':t.insight?'Strikes with <b>'+Math.round((t.insight+.1*t.level)*100)+'%</b>':t.ward?'Covers <b>'+(t.level+1)+' breaches</b>':t.spell?({hex:'Frog for <b>'+(t.last+t.level)+' s</b>',flare:'Marks <b>'+(t.n+t.level)+'</b> enemies',rewind:'Throws back <b>'+fmt(t.last+.5*t.level)+' tiles</b>'})[t.spell]:t.bless?'Blesses <b>'+(t.level+1)+' strikes</b> per wave':t.stand?'Wall lasts '+fmt(t.stand*[1,1.6,2.4][t.level-1])+' → <b>'+fmt(t.stand*[1,1.6,2.4][t.level])+' s</b>':t.gold?'Income '+t.gold+' → <b>'+Math.round(g.blueprint(t.id).gold*Rune.growth[t.level])+'</b> gold':'Stops for <b>'+fmt(t.hold+.4)+' s</b>'):''
   html=badge50(t)+numbers(t,o)+(boost.length?'<p class="boost50">'+boost.join(' · ')+'</p>':'')+state60(t)+'<p>'+t.text.join(' ')+'</p>'+adept60(t)+mastery56(t)+nature56(t)+(t.aura||t.uplift||t.dynamo||t.garden||t.mode==='mirror'?'<p class="boost50">'+(t.mode==='mirror'?'Reflects ':'Helps ')+help.length+(help.length===1?' tower':' towers')+' right now.</p>':'')+chips(t)
    +(t.level<3?'<button class="commit19" id="grow" '+(why?'disabled':'')+'><span>Upgrade · '+price+' G</span><small>'+next+(t.level===1&&t.adept?' and <b>'+t.adept.name+'</b>':'')+(t.level===2&&t.master?' and <b>'+t.master.name+'</b>':'')+'</small></button>'+(why?'<div class="missing19">'+why+'</div>':''):'<p class="boost50">Fully upgraded</p>')
-   +many58(t)+'<div class="tools19">'+(t.mode==='shot'&&t.damage?'<button id="target">Target · '+({first:'First',last:'Last',strong:'Strongest',weak:'Weakest'}[t.priority||'first'])+' ↻</button>':'')+'<button id="sell">Sell · '+g.refund(t)+' G</button></div>'
+   +many58(t)+'<div class="tools19">'+(t.mode==='shot'&&t.damage?'<button id="target"'+tip62('Target','Whom the tower aims at first. Once you change it, the tower no longer follows its own preferences, such as flyers or bosses first.')+'>Target · '+({first:'First',last:'Last',strong:'Strongest',weak:'Weakest'}[aim62(t)])+' ↻</button>':'')+'<button id="sell"'+tip62('Sell',g.refund(t)>=t.spent?'You get everything back.':'You get '+Math.round(g.refund(t)/t.spent*100)+'% of what you spent. New towers pay everything back until the next wave starts.')+'>Sell · '+g.refund(t)+' G</button></div>'
  }else if(g.preview||buy){const p=g.preview||buy;html=badge50(p)+numbers(p)+'<p>'+p.text.join(' ')+'</p>'+adept60(p)+mastery56(p)+nature56(p)+chips(p)+(g.purchaseError(p)?'<div class="missing19">'+g.purchaseError(p)+'</div>':'')}
  if(box.dataset.content===html)return
  box.dataset.content=html;box.innerHTML='<div class="work19" style="--school:'+(t||g.preview||buy||{color:'#c87542'}).color+'">'+html+'</div>'
@@ -147,7 +153,7 @@ function detail(){
  const lift=(list,name)=>{const n=g.upgradeMany(list);sure58=0;note(n+(n===1?' tower':' towers')+' upgraded'+name+'.');update()}
  on('growSame',()=>lift(same58(t),': '+t.name))
  on('growAll',()=>{if(sure58>Date.now())return lift(g.towers,'');sure58=Date.now()+3000;update();setTimeout(()=>{if(g&&sure58&&sure58<=Date.now()+20){sure58=0;update()}},3050)})
- on('target',()=>{t.priority=({first:'strong',strong:'weak',weak:'last',last:'first'})[t.priority||'first'];update()})
+ on('target',()=>{t.priority=({first:'strong',strong:'weak',weak:'last',last:'first'})[aim62(t)];update()})
  on('sell',()=>{if(g.sell(t)){selected=null;showPanel('shop');deck.close();note('Tower sold.');update()}})
 }
 
@@ -160,13 +166,13 @@ function hallCard(w,why,main){
 }
 function council50(){
  const list=g.wishList(),left=Math.max(0,7-Math.floor((g.wave-(g.active?1:0))/5)),a=g.gov[1]
- const pic=t=>'<span class="peek50" title="'+t.name+'">'+towerArt(t)+'</span>',names=l=>l.map(t=>t.name).join(' · ')
+ const pic=t=>'<span class="peek50"'+tip62(t.name,card(t).replace('</i>','.\n'))+'>'+towerArt(t)+'</span>',names=l=>l.map(t=>t.name).join(' · ')
  const body=w=>{
   const own=g.types.filter(t=>t.element===w.el&&!t.hybrid&&!t.ultimate)
-  if(w.kind==='school'){const h=g.types.find(t=>t.hybrid===w.el&&!t.triple),l=own.filter(t=>!t.hall);return [l,Rune.traits[w.el]+' <b>3 towers:</b> '+names(l)+'. <b>Strike:</b> '+Rune.strikes[w.el].name+'. With '+Rune.halls[a]+' <b>and</b> '+Rune.halls[w.el]+' it opens the hybrid <b>'+h.name+'</b>.']}
+  if(w.kind==='school'){const h=g.types.find(t=>t.hybrid===w.el&&!t.triple),l=own.filter(t=>!t.hall);return [l,Rune.traits[w.el]+' '+Rune.schoolRules[w.el]+' <b>Towers:</b> '+names(l)+'. <b>Strike:</b> <i class="word62"'+tip62(Rune.strikes[w.el].name,Rune.strikes[w.el].desc)+'>'+Rune.strikes[w.el].name+'</i>. With '+Rune.halls[a]+' <b>and</b> '+Rune.halls[w.el]+' it opens the hybrid <b>'+h.name+'</b>.']}
   if(w.kind==='hall'){const l=g.types.filter(t=>g.picks[w.el]?.includes(t.id));return [l,'You chose <b>'+names(l)+'</b>. '+w.el+' strike +40%.']}
   if(w.kind==='ultimate'){const t=g.blueprint('ultimate');return [[t],t.text.join(' ')+' Costs '+t.cost+' gold to build, one only.']}
-  if(w.kind==='champion')return [[],'A companion that hunts whoever is closest to the castle, in every wave. Grows with the waves.']
+  if(w.kind==='champion')return [[],'A companion that hunts whoever is closest to the castle, in every wave. Grows with the waves.'+({Frost:' It slows.',Light:' It marks.',Venom:' It poisons.',Stone:' It stuns.'}[a]||'')]
   return [[],'Both lanes get two tiles longer for the rest of the run.']
  }
  const title={school:'New school',hall:'Hall',ultimate:'Ultimate',champion:'Champion',path:'Terrain'}
@@ -207,6 +213,9 @@ function update(){
 $('next').onclick=()=>{if(g?.active){if(g.rush()){note('Wave '+g.wave+' called early.');update()}return}if(g?.training&&!g.active)livePlan=Rune.copyPlan(g);if(g?.start()){deck.close();note('Wave '+g.wave+' started.');paused=false;update()}}
 $('pause').onclick=()=>{if(g){paused=!paused;council()}}
 $('speed').onclick=()=>{speed=({1:2,2:3,3:5})[speed]||1;$('speed').textContent=speed+'×'}
+$('speed').dataset.tip='Speed\nSwitches between 1×, 2×, 3× and 5×.'
+$('pause').dataset.tip='Pause\nYou can build and upgrade while paused.'
+$('rehearse').dataset.tip='Test run\nPlays the next wave with your current towers, without strikes or your spell. Costs nothing.'
 const px=x=>((x+.5)/13*100).toFixed(3)+'%',py=y=>((y+.5)/9*100).toFixed(3)+'%';
 const crests=[
  ['#976c49','M6 22L2 12 9 5 15 8 22 5 30 12 26 22 22 20 21 28 11 28 10 20Z','M12 16L16 11 20 16 16 22Z'],

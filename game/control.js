@@ -1,7 +1,7 @@
 let cameraDirty=false,engine,visible=false,want=true,loading=false,clock=0,mutedAudio=false
 const maps=Rune.regions.map(r=>r[0])
-const bossSkills=['','Heavy armor','Summons hatchlings','Freezes three towers','Heals when enemies die','Disables the strongest tower','Changes armor','Share a shield','Hatchlings, frost and armor changes · A breach ends the run']
-const skills=['Heals nearby units','Protects enemies behind it','5 s of invisibility without Light or Detection','Splits into two enemies','Resists magic','Summons reinforcements','Speeds up below 50% health','Resists one element','Drives nearby troops 45% faster','Carries gold. Costs no life if it escapes']
+const bossSkills=['','Heavy armor','Summons hatchlings','Freezes three towers','Heals when enemies die, unless poisoned','Disables the strongest tower','Changes armor','Share a shield','Hatchlings, frost and armor changes · A breach ends the run']
+const skills=['Heals nearby units','Protects enemies behind it','Invisible for its first 5 s unless revealed','Splits into two enemies','Takes 55% less magic damage','Summons reinforcements','Speeds up below 50% health','Takes 68% less from one school','Drives nearby troops 45% faster','Carries gold. Costs no life if it escapes']
 const key='bastion-v50',medalKey='bastion-v09-medals'
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -68,7 +68,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=651')
+ const lib=await import('./world.mjs?v=652')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -134,7 +134,7 @@ $('switchView').onclick=()=>{want=!visible;if(want)startWorld();else toggleView(
 $('world').addEventListener('webglcontextlost',()=>{want=false;toggleView(false);note('3D interrupted. Continue in 2D.')})
 $('camera').onclick=e=>{if(e.target.dataset.move){engine?.move(e.target.dataset.move);cameraDirty=true}}
 $('mute').onclick=()=>{mutedAudio=!mutedAudio;for(const id of ['music','ambient','fx']){const f=$(id);if(mutedAudio){f.dataset.vol=f.value;f.value=0}else f.value=f.dataset.vol||20;f.disabled=mutedAudio;f.oninput?.()}$('mute').textContent=mutedAudio?'Unmute':'Mute'}
-$('codex').innerHTML='<p>Damage by armor type (%)</p><table><tr><th>Type</th><th>Light</th><th>Heavy</th><th>Magic</th><th>Boss</th></tr>'+Object.entries(Rune.armorTable).map(([k,a])=>'<tr><td>'+k+'</td>'+a.map(n=>'<td>'+Math.round(n*100)+'</td>').join('')+'</tr>').join('')+'</table><p>Raiders and flyers wear light armor, armored troops heavy armor, Shadows magic armor. Each stun or throw back works less on the same enemy. Slows do not add up. Soaked enemies walk 15% slower and take 25% more from Storm and Frost. Poison adds up and ignores armor.</p>'+skills.map((s,i)=>'<p><b>'+Rune.roles[i]+'</b> · '+s+'</p>').join('')
+$('codex').innerHTML='<p>Damage by armor type (%)</p><table><tr><th>Type</th><th>Light</th><th>Heavy</th><th>Magic</th><th>Boss</th></tr>'+Object.entries(Rune.armorTable).map(([k,a])=>'<tr><td>'+k+'</td>'+a.map(n=>'<td>'+Math.round(n*100)+'</td>').join('')+'</tr>').join('')+'</table><p>Raiders and flyers wear light armor, armored troops heavy armor, Shadows magic armor. Each stun or throw back works less on the same enemy. Slows do not add up. Soaked enemies walk 15% slower and take 25% more from Storm and Frost. Poison adds up, ignores armor and stops healing.</p>'+skills.map((s,i)=>'<p><b>'+Rune.roles[i]+'</b> · '+s+'</p>').join('')
 function syncControls(){
  const wave=g.wave+(g.active?0:1)
  for(const [idx,r] of g.routes.entries()){
@@ -147,7 +147,7 @@ function syncControls(){
  cameraDirty=true;sound.sync(g)
  const w=g.wave+(g.active?0:1),r=g.classic?'':Rune.roleFor(w),boss=Rune.bossWave(g,w)?((w/5-1)%8)+1:0
  scout(w)
- $('threat').textContent=(boss?Rune.bosses[boss]+' · '+bossSkills[boss]+'   ':'')+(r?r+' · '+skills[Rune.roles.indexOf(r)]+(r==='Elemental'?' '+Object.keys(elements)[w%12]:''):'')
+ $('threat').textContent=(boss?Rune.bosses[boss]+' · '+bossSkills[boss]+'   ':'')+(r?r+' · '+skills[Rune.roles.indexOf(r)]+(r==='Elemental'?': '+Object.keys(elements)[w%12]:''):'')
 
  refreshBattle();if($('stats').parentElement.open)report()
 }
@@ -186,7 +186,7 @@ function atlas(){
  const [x,y]=convert(lanes[0].at(-1))
  fig+='<g transform="translate('+x+' '+y+')"><circle r="16" fill="#143350" stroke="#d1eeff" stroke-width="2"/><path d="M-9 8V-7H-5V-3H-2V-10H2V-3H5V-7H9V8H3V3Q0 -2 -3 3V8Z" fill="#fff5c9"/></g>'
  for(const f of Rune.fieldsOf(i)){const k=Rune.fieldKinds[f.kind],[u,v]=convert([f.x,f.y]);fig+='<g transform="translate('+u+' '+v+')"><circle r="10" fill="#1d1820" stroke="'+k.color+'" stroke-width="1.6"/><text y="4.6" text-anchor="middle" font-size="13" font-weight="700" fill="'+k.color+'">'+k.mark+'</text></g>'}
- $('atlas').innerHTML='<div class="chartmap">'+fig+'</svg></div><div class="mapinfo"><small>REGION 0'+(i+1)+' / 08 &nbsp; · &nbsp; '+(i>=3?'PATH EXTENSION':'CLASSIC')+'</small><h3>'+name+'</h3><div class="level61" data-rank="'+level.rank+'"><span aria-hidden="true">'+[1,2,3].map(n=>'<i'+(n<=level.rank?' class="on"':'')+'></i>').join('')+'</span><b>'+level.name+'</b> compared to the other maps</div><p>'+desc+'</p><div class="mapkey">'+Object.values(Rune.fieldKinds).map(k=>'<span style="color:'+k.color+'">'+k.mark+' '+k.name+'</span>').join('')+'<span>'+both.size+' shared tiles</span></div></div>'
+ $('atlas').innerHTML='<div class="chartmap">'+fig+'</svg></div><div class="mapinfo"><small>REGION 0'+(i+1)+' / 08 &nbsp; · &nbsp; '+(i>=3?'PATH EXTENSION':'CLASSIC')+'</small><h3>'+name+'</h3><div class="level61" data-rank="'+level.rank+'"><span aria-hidden="true">'+[1,2,3].map(n=>'<i'+(n<=level.rank?' class="on"':'')+'></i>').join('')+'</span><b>'+level.name+'</b> compared to the other maps</div><p>'+desc+'</p><div class="mapkey">'+Object.values(Rune.fieldKinds).map(k=>'<span style="color:'+k.color+'"'+tip62(k.name,k===Rune.fieldKinds.rune?'Towers of one of your schools deal 30% more damage here. Which school changes with every run.':k.text)+'>'+k.mark+' '+k.name+'</span>').join('')+'<span>'+both.size+' shared tiles</span></div></div>'
 }
 $('mapPick').onchange=atlas
 for(const [id,d] of [['prevMap',-1],['nextMap',1]])$(id).onclick=()=>{$('mapPick').selectedIndex=(($('mapPick').selectedIndex??3)+d+8)%8;atlas()}

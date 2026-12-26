@@ -97,3 +97,8 @@
 .level61{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:15px;line-height:1.4;color:var(--mute)}.level61 span{display:flex;gap:5px;margin:0 5px 0 3px}.level61 i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #ffffff59}
 .level61 b{color:var(--ink61)}.level61 i.on{background:var(--ink61);border-color:var(--ink61)}
 .level61[data-rank="1"]{--ink61:#a9e08c}.level61[data-rank="2"]{--ink61:#ffd86a}.level61[data-rank="3"]{--ink61:#ff9a6b}
+/* tooltips */
+#tip62{position:fixed;z-index:200;max-width:min(300px,calc(100vw - 16px));padding:10px 13px;background:#1b141bf5;border:1px solid var(--line2);border-radius:10px;font:500 15px/1.35 var(--text);color:var(--fg);pointer-events:none;visibility:hidden}
+#tip62.on62{visibility:visible}#tip62 b{display:block;color:var(--gold)}#tip62 span{white-space:pre-line}
+#game #shop .buy small em,#spells44 button>span em{display:block;font-style:normal;color:var(--mute);margin-top:4px}#game #shop .buy small em:empty{display:none}
+.trait43>span{display:block;margin-top:6px}.trait43 [data-tip],.word62{font-style:normal;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
