@@ -375,17 +375,18 @@ const roster={
 }
 // What a school is good at, all of its towers are good at, and all of them pay for it.
 // Hybrids, triples and ultimates are free of both: they are the reward for combining.
+const voltsAt=5,runesAt=8
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target',minus:'25% less damage to bosses',shape(t){t.crack??=[.1,2];t.bossX??=.75}},
  Fire:{plus:'always hits an area, 25% more damage',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
  Frost:{plus:'every hit slows',minus:'10% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
- Storm:{plus:'longest range, every shot jumps to another enemy',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
+ Storm:{plus:'longest range, every shot jumps to another enemy. Every hit leaves a charge, at '+voltsAt+' charges the enemy discharges into everyone near it. What the dice deny a hit is not lost, it waits in the charge',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
  Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
- Arcane:{plus:'every hit switches off abilities for a second',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
+ Arcane:{plus:'every hit switches off abilities for a second and writes a rune, '+runesAt+' runes throw the enemy back a tile. Whoever walks a stretch of road again takes 10% more from all towers there for each tile it was thrown, up to 40%',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
  Stone:{plus:'25% more damage, every sixth hit stuns. Stone towers that touch form a bastion: from 2 on, a stun by one makes the others fire at once, from 3 on they raise a barricade on the road, stronger with 4',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
  Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
  Shadow:{plus:'grows with every death in range, past any armor',minus:'10% shorter range',shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
- Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
+ Wind:{plus:'fast, 1.5× damage against flyers. Three different Wind towers on one enemy within 3 s lift it off the ground, its fall hurts everyone beside it',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
  Jade:{plus:'every wave a tower stands adds 4% damage, up to +40%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.4]}}
 }
@@ -446,19 +447,22 @@ const masteries={
  Frost:[['Icicle',{pierce:[2,.7]}],['Deep toll',{stun:[4,.8]}],['Crush',{splash:[1.1,.6]}],['Permafrost',{icefloor:3}],['Whiteout',{stun:[1,.7]}],['Splinter storm',{shatter:[2.1,.28]}],['Absolute zero',{bite:.1}]],
  Storm:[['Forked spark',{chain2:[5,.6]}],['Skyfall',{critStun:1.5}],['Full grid',{pack:[.3,6]}],['Twin fronts',{twin:true}],['Paralysis',{stun:[5,.7]}],['Aftershock',{splash:[1.3,.6]}],['Discharge',{chain2:[3,.6]}]],
  Venom:[['Briar',{multi:3}],['Clinging spores',{slow:1.4}],['Boil over',{splash:[1.1,.7]}],['Pandemic',{plague:[5,2.6,.55]}],['Three heads',{multi:3}],['Constrict',{stun:[5,1.4]}],['Acid pools',{burn:[.35,4]}]],
- Arcane:[['Long memory',{carry:.7}],['Overflow',{mana:2}],['Frog pond',{n:2}],['Collapse',{collapse:4}],['Frozen clock',{pause:1}],['Star shower',{multi:9}],['Ley surge',{splash:[1.4,.6]}]],
+ Arcane:[['Long memory',{carry:.7}],['Overflow',{mana:2}],['Frog pond',{n:2}],['Collapse',{collapse:4}],['Frozen clock',{pause:1}],['Star shower',{multi:9}],['Ley surge',{leysurge:.6}]],
  Stone:[['Concussion',{stun:[3,.6]}],['Assayer',{bounty:.08}],['Broad front',{many:3}],['Gathering mass',{mass:.2}],['Quarry heart',{quake:[5,1.2]}],['Earthshaker',{stun:[1,.8]}],['Murder holes',{thorns:.04}]],
  Light:[['Beacon light',{mark:2}],['Sanctuary',{shelter:true,range:2.4}],['Solar eye',{global:true,range:20}],['Endless ray',{pierce:[9,.9]}],['Pilgrims',{heal:3}],['Double sentence',{multi:2}],['Vengeance',{wrath:.12}]],
  Shadow:[['Night hunt',{again:true}],['Mass grave',{cap:5}],['Blood tithe',{tithe:2}],['Hunger',{feast:[.025,1.6]}],['Long shadow',{mark:3}],['Last breath',{lastBreath:1.5}],['Dread',{back:[5,1]}]],
- Wind:[['Chord',{multi:2}],['Undertow',{back:[2,1]}],['Wide net',{splash:[1.9,.9],stun:[1,.9]}],['Second eye',{twin:true}],['Jet stream',{range:3.1}],['Broadside',{splash:[1.8,.8]}],['Nesting pair',{brood:2}]],
+ Wind:[['Chord',{multi:2}],['Undertow',{back:[2,1]}],['Wide net',{splash:[1.9,.9],stun:[1,.9]}],['Second eye',{twin:true}],['Jet stream',{rush:.2}],['Domino',{rebound:true}],['Nesting pair',{brood:2}]],
  Water:[['High pressure',{back:[4,1]}],['Hot spring',{geyser:[1.5,1.8]}],['Deep water',{drown:.03}],['Second breaker',{twin:true}],['Ten arms',{arms:6}],['Monsoon',{down:12}],['Still water',{twice:true}]],
  Jade:[['Blessing of the house',{multi:2,coin:2}],['Long echo',{daze:[3,1.7]}],['Old roots',{garden:[.04,.8]}],['Pair of dragons',{twin:true}],['Heavy pan',{n:5}],['Customs',{customs:4}],['Perfect form',{again:true}]]
 }
 /* ---------- 6.0: level II teaches a habit, and three schools have a rule of their own ---------- */
 // Stone: towers that touch form a bastion.  Venom: two different agents on one enemy react.  Jade: towers awaken with age.
+// Wind: three towers on one enemy lift it.  Arcane: runes throw back, road walked twice hurts more.  Storm: charges build up and discharge.
 const adepts={
  Stone:[['Rolling stone',{tumble:.6}],['Ore carts',{ore:1}],['Challenge',{bait:4}],['Scree',{scree:4}],['Standing stone',{menhir:[10,4]}],['Quick reload',{glut:3}],['Falling masonry',{collapse6:1.6}]],
  Venom:[['Fresh blood',{seek:true}],['Toadstools',{toadstool:5}],['Chain reaction',{twinbrew:true}],['Carriers',{carriers:true}],['Tunnels',{tunnel:true}],['Scent',{seek:true}],['Dripping acid',{drip:.9}]],
+ Wind:[['Chime in',{tuning:true}],['Pile-up',{collide:.6}],['Snare',{snare:1}],['Wandering eye',{wander:true}],['Headwind',{headwind:true}],['Long throw',{fling:1}],['Stoop',{swoop:2}]],
+ Arcane:[['Recognition',{known:.5}],['Interest',{interest:3}],['Leapfrog',{hop:1}],['Event horizon',{horizon:4}],['Once more',{relive:.25}],['Focused fire',{focusfire:.5}],['Aftertone',{aftertone:2}]],
  Jade:[['Lucky omen',{omen:9}],['Panic',{panic:.7}],['Grasping roots',{grab:[6,1.2]}],['Keen eye',{keen:true}],['Tipping point',{pour:.5}],['Empty pockets',{broke:[5,2.2]}],['Student',{learn:1}]]
 }
 // What two agents do to each other. Every Venom tower carries one of them.
@@ -466,6 +470,7 @@ const agentNames={poison:'poison',spore:'spores',acid:'acid'}
 const agents={'Bog Thorn':'poison','Spore Bed':'spore','Catalyst':'acid','Plague Cauldron':'spore','Wyrm Nest':'poison','Serpent Pit':'poison','Acid Spitter':'acid','Sporeheart':'spore','Rot Throne':'poison','Rotfrost Mire':'spore','Quagmire':'acid','Hexing Vat':'acid','Deathfrost Maw':'spore','Grave Colossus':'acid','Bog Glacier':'poison'}
 // Jade towers awaken after 5 waves and once more after 12.
 const wakeAt=[5,12]
+const updraftForce=.8,voltForce=.7
 const awakenings={
  'Jade Idol':[{herald:1,repeat:6},{repeat:4},'Towers next to it awaken a wave earlier, and every 6th attack strikes twice','every 4th'],
  'Temple Gong':[{resound:1},{resound:2},'Every stroke also rings from the nearest other tower of yours, at half force','from the two nearest'],
@@ -754,6 +759,23 @@ function describe(t){
  if(t.carriers)s.push('Whatever its victims carry jumps along with the plague.')
  if(t.tunnel)s.push('Reaches every enemy that carries spores, anywhere on the map.')
  say('drip',v=>'Acid drips from its victims onto everyone within '+v+' tiles.')
+ if(t.tuning)s.push('Goes first for enemies that only lack its own hit to take off.')
+ say('collide',v=>'Whoever it throws back crashes into the next one in line: '+pc(v)+' damage to both.')
+ say('snare',v=>'Whoever lands within its range stays tied down for '+v+' s.')
+ if(t.wander)s.push('The whirlwind travels back up the road and picks up more enemies on its way.')
+ if(t.headwind)s.push('Within its range two Wind towers are enough to lift an enemy.')
+ say('fling',v=>'Whoever it hits in the air lands '+v+' tile further back.')
+ say('swoop',v=>'The eagle goes first for lifted enemies and hits them '+v+'× as hard.')
+ say('rush',v=>'Whenever a lifted enemy lands within its range, all towers there attack '+pc(v)+' faster for 3 s.')
+ if(t.rebound)s.push('Whenever a lifted enemy lands within its range, the impact lifts the nearest other one.')
+ say('known',v=>'Against enemies on a road they have walked before it starts with '+pc(v)+' of its full bonus.')
+ say('interest',v=>'Every '+nth(v)+' enemy thrown back within its range gives 1 mana.')
+ say('hop',v=>'When the spell ends, the frog hops '+v+' tile back.')
+ say('horizon',v=>'Whoever gets out of the hole takes 20% more from all towers for '+v+' s.')
+ say('relive',v=>'Whoever it throws back suffers '+pc(v)+' of the damage of the last 3 s again.')
+ say('focusfire',v=>'With fewer targets than missiles, the spare ones strike the same enemies again at '+pc(v)+' force.')
+ say('aftertone',v=>'After every throw within its range, its next shot hits '+v+'× as hard.')
+ say('leysurge',v=>'Each shot also hits every enemy in range that walks its road again, for '+pc(v)+'.')
  say('omen',v=>'Every '+v+' s one of its victims is gilded for 4 s: if it dies in that time it pays double.')
  say('panic',v=>'Dazed enemies run into others and take them along for '+v+' s.')
  say('grab',v=>'Every '+v[0]+' s its roots hold the first ground enemy within its range for '+v[1]+' s.')
@@ -849,7 +871,7 @@ const prizeText=p=>[p.gold?'+'+p.gold+' gold':'',p.mana?'+'+p.mana+' mana':'',p.
 const l1=t=>(t.level||1)-1
 const grit=e=>1/(1+.35*(e.grit||0))
 function stun(e,s){if(e.steady||e.hp<=0)return;const v=s*grit(e)*(1+(e.numb||0))*(e.kind==='boss'?.25:1);if(v<=(e.stun||0))return;e.stun=v;e.grit=(e.grit||0)+1}
-function back(e,n){if(e.steady)return;const v=Math.min(e.p,n*(1+(e.push||0))*grit(e)*(e.kind==='boss'?.2:1));e.p-=v;e.torn=(e.torn||0)+v;e.grit=(e.grit||0)+1}
+function back(e,n){if(e.steady)return;const v=Math.min(e.p,n*(1+(e.push||0))*grit(e)*(e.kind==='boss'?.2:1));if(!(e.again>e.p))e.thrown=0;e.again=Math.max(e.again||0,e.p);e.thrown+=v;e.tossed=(e.tossed||0)+v;e.p-=v;e.torn=(e.torn||0)+v;e.grit=(e.grit||0)+1}
 function chill(e,s){if(!e.steady)e.slow=Math.max(e.slow,s*(e.kind==='boss'?.5:1))}
 const potency=.82 // 6.0: reactions carry part of what poison alone used to do
 const poisoned=e=>e.tox>e.max*.003
@@ -887,7 +909,7 @@ function lineDistance(e,a,b){
  return Math.hypot(e.x-a.x-u*dx,e.y-a.y-u*dy)
 }
 const alive=e=>e.hp>0&&!e.escaped
-const reach=(t,e)=>t.hits==='b'||t.boost?.uplift||(e.kind==='air'?t.hits==='a':t.hits==='g')
+const reach=(t,e)=>t.hits==='b'||t.boost?.uplift||(e.kind==='air'?t.hits==='a'||e.buoy&&t.hits==='g':t.hits==='g')
 
 function special(g,e,dt){
  const b=e.kind==='boss',w=((e.w||g.wave)-1)%40+1,r=e.role
@@ -1088,6 +1110,7 @@ layout(){
   for(const t of stone){if(seen.has(t))continue;const g=[t];seen.add(t);for(const a of g)for(const b of stone)if(!seen.has(b)&&distance(a,b)<1.6){seen.add(b);g.push(b)}
    for(const a of g){a.bastion=g.length>1?Math.min(4,g.length):0;a.keep=1+t.x+13*t.y}}
   this.blocks=this.blocks.filter(b=>!b.rock||this.towers.some(t=>t.bastion>2&&t.keep===b.from+1))}
+ this.deja=this.towers.some(t=>t.element==='Arcane'&&t.damage);this.reliving=this.towers.some(t=>t.relive)
  const ever=this.towers.find(t=>t.evergreen);this.evergreen=ever?1+ever.x+13*ever.y:0
  for(const m of this.towers)if(m.mode==='mirror'){const l=this.towers.filter(t=>t!==m&&t.damage&&['shot','pulse','cast'].includes(t.mode)&&!t.global&&distance(t,m)<=m.range).sort((a,b)=>b.damage*(b.force||1)/b.rate-a.damage*(a.force||1)/a.rate).slice(0,m.twice?2:1);m.image=l.map(t=>1+t.x+13*t.y)}
  for(const t of this.towers){
@@ -1153,7 +1176,7 @@ drive(t){
  if(this.decree>0)k+=this.emperor
  return k
 }
-rateOf(t){return t.rate/this.drive(t)/(1+(t.boost?.rate||0)+(t.cheer2>0?.4:0))/(this.active?this.tempo():1)/(t.quick?1+t.quick*((t.level||1)-1):1)}
+rateOf(t){return t.rate/this.drive(t)/(1+(t.boost?.rate||0)+(t.cheer2>0?.4:0)+(t.rushed>0?t.rushBy:0))/(this.active?this.tempo():1)/(t.quick?1+t.quick*((t.level||1)-1):1)}
 
 /* ---------- 6.0: bastions, reactions, awakenings ---------- */
 get rocks(){return this.blocks.filter(b=>b.rock||b.menhir)}
@@ -1203,10 +1226,87 @@ habits(dt){
  if(this.caps?.length)this.caps=this.caps.filter(c=>{const t=this.towerAt(c.from);if(!t)return false;const e=this.enemies.find(a=>alive(a)&&a.kind!=='air'&&!a.mech&&a.id!==c.not&&distance(a,c)<.4);if(!e)return true;infect(e,c.d,c.from);this.brew(t,e,'spore');this.casts.push({burst:true,el:'Venom',x:c.x,y:c.y,r:.5,age:0});return false})
  for(const e of this.enemies){
   if(e.melted>0&&(e.melted-=dt)<=0)e.armor=e.plate||0
+  this.traces(e,dt)
   if(e.brewed>0)e.brewed-=dt;if(e.bait>0)e.bait-=dt
   if(e.agents)for(const k in e.agents)if((e.agents[k]-=dt)<=0)delete e.agents[k]
   if(e.panic>0&&e.fear>0)for(const a of this.enemies)if(a!==e&&alive(a)&&a.kind!=='boss'&&!a.steady&&!(a.fear>0)&&!a.panicked&&distance(a,e)<.5){a.panicked=true;a.fear=e.panic*grit(a);a.grit=(a.grit||0)+1}
  }
+}
+/* ---------- 6.0: updrafts, runes, charges ---------- */
+// How many Wind towers it takes to lift an enemy at this spot.
+liftAt(e){return this.towers.some(b=>b.headwind&&!(b.blocked>0)&&distance(b,e)<=b.range)?2:3}
+nearlyUp(t,e){const g=e.gusts;if(!g||e.gustRest>0||e.lift>0)return false;const k=Object.keys(g);return !(1+t.x+13*t.y in g)&&k.length===this.liftAt(e)-1}
+// Wind: different towers on one enemy add up until it takes off.
+gust(t,e){
+ if(e.hp<=0||e.gustRest>0||e.lift>0||e.flew>0||t.x===undefined)return
+ const g=e.gusts||(e.gusts={});g[1+t.x+13*t.y]=3
+ if(Object.keys(g).length>=this.liftAt(e))this.updraft(t,e)
+}
+// The fall is as hard as the towers that caused it.
+updraft(t,e){
+ let d=0;for(const k in e.gusts||{}){const b=this.towerAt(+k);if(b)d+=this.power(b)/Math.max(.5,b.rate)}
+ d=Math.max(d,this.power(t))*updraftForce;e.gusts=null;e.gustRest=6;this.lifts=(this.lifts||0)+1
+ this.casts.push({fx6:'updraft',el:'Wind',x:e.x,y:e.y,r:.8,age:0})
+ // Bosses, Thaw riders and real flyers stay where they are and take the blow at once.
+ if(e.kind==='boss'||e.steady||e.kind==='air'){this.strike(t,e,d);this.landed(t,e,true,d);return}
+ this.raiseUp(e,1.2,d,t.x+13*t.y);e.buoy=true
+}
+landed(t,e,rode,d=e.drop){
+ if(rode&&t){
+  this.casts.push({fx6:'impact',el:'Wind',x:e.x,y:e.y,r:.9,age:0});const had=this.source;this.source=t
+  for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=.9)this.strike(t,a,d*.6,false);this.source=had
+ }
+ const stays=e.kind==='boss'||e.steady
+ for(const b of this.towers){
+  if(b.blocked>0||!(b.snare||b.rush||b.rebound)||distance(b,e)>this.rangeOf(b))continue
+  if(b.snare&&e.hp>0&&e.kind!=='air')stun(e,b.snare)
+  if(b.rush)for(const a of this.towers)if(a.damage&&distance(a,b)<=b.range){a.rushed=3;a.rushBy=b.rush}
+  if(b.rebound){const a=this.enemies.filter(a=>a!==e&&alive(a)&&a.kind!=='boss'&&a.kind!=='air'&&!a.steady&&!(a.gustRest>0)&&!(a.flew>0)&&distance(a,e)<=1.6).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(a)this.updraft(b,a)}
+ }
+ if(e.flung){if(!stays&&e.hp>0)back(e,e.flung);e.flung=0}
+}
+pileUp(t,e,d){
+ const at=spotOn(e.route,e.p),a=this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,at)<.7).sort((a,b)=>distance(a,at)-distance(b,at))[0];if(!a)return
+ this.hurt(e,d*t.collide*this.factor(t,e));this.hurt(a,d*t.collide*this.factor(t,a));this.casts.push({fx6:'crash',el:'Wind',x:at.x,y:at.y,r:.5,age:0})
+}
+// Arcane: runes add up, the last one throws the enemy back.
+rune(t,e){
+ if(e.hp<=0||e.runeRest>0)return
+ e.runeTime=6;if((e.runes=(e.runes||0)+1)<runesAt)return
+ e.runes=0;e.runeRest=6;this.jumps=(this.jumps||0)+1;this.casts.push({fx6:'dejavu',el:'Arcane',x:e.x,y:e.y,r:.8,age:0})
+ if(e.kind==='boss'||e.steady)e.deja2=Math.max(e.deja2||0,3);else back(e,1)
+}
+// Towers that listen for enemies thrown back.
+threw(e){
+ for(const t of this.towers)if((t.interest||t.aftertone)&&!(t.blocked>0)&&distance(t,e)<=this.rangeOf(t)){
+  if(t.interest&&(t.due=(t.due||0)+1)%t.interest===0)this.mana=Math.min(this.cap,this.mana+1)
+  if(t.aftertone)t.toned=true}
+}
+// Storm: every hit charges, full enemies discharge. What the dice took away comes back here.
+charge(t,e,main){
+ if(e.hp<=0||e.voltRest>0||t.x===undefined)return
+ const d=this.power(t);e.voltTime=4;e.volts=(e.volts||0)+1
+ if(t.wild&&t.roll<1&&!this.arcing)e.voltPool=(e.voltPool||0)+(1-t.roll)*d*(main?1:.5)
+ if(e.volts>=voltsAt)this.discharge(t,e)
+}
+discharge(t,e){
+ const d=this.power(t)/Math.max(.8,Math.min(2,t.rate))*voltForce+(e.voltPool||0),{x,y}=e,had=this.source,was=this.arcing
+ e.volts=0;e.voltPool=0;e.voltRest=3;this.arcs=(this.arcs||0)+1;this.source=t;this.arcing=true
+ this.casts.push({fx6:'discharge',el:'Storm',x,y,r:1.3,age:0});this.strike(t,e,d,false)
+ for(const a of this.enemies)if(a!==e&&alive(a)&&Math.hypot(a.x-x,a.y-y)<=1.3)this.strike(t,a,d*.6,false)
+ this.source=had;this.arcing=was
+}
+// What all of this leaves on an enemy fades.
+traces(e,dt){
+ if(e.gustRest>0)e.gustRest-=dt
+ if(e.gusts)for(const k in e.gusts)if((e.gusts[k]-=dt)<=0)delete e.gusts[k]
+ if(e.runeRest>0)e.runeRest-=dt
+ if(e.runes&&(e.runeTime-=dt)<=0)e.runes=0
+ if(e.deja2>0)e.deja2-=dt
+ if(e.recent)e.recent*=Math.exp(-dt/3)
+ if(e.tossed>0){if(e.tossed>=.3&&e.hp>0)this.threw(e);e.tossed=0}
+ if(e.voltRest>0)e.voltRest-=dt
+ if(e.volts&&(e.voltTime-=dt)<=0){e.volts=0;e.voltPool=0}
 }
 // What the Old Master has picked up from the towers around him.
 lesson(t,e,blow){
@@ -1274,7 +1374,7 @@ travel(dt){
   }else if(q.kind==='cloud'){
    let e=null,d=99;if(q.second){e=this.enemies.filter(alive).sort((a,b)=>b.hp-a.hp)[0];if(e)d=distance(e,q)}else for(const a of this.enemies)if(alive(a)&&distance(a,q)<d){d=distance(a,q);e=a}
    if(e&&d>.15){const f=Math.min(1,dt*2.8/d);q.x+=(e.x-q.x)*f;q.y+=(e.y-q.y)*f}
-   if(q.age>=q.next){q.next+=.5;for(const a of this.enemies.filter(a=>alive(a)&&distance(a,q)<=t.cloud[0]).sort((a,b)=>b.hp-a.hp).slice(0,t.cloud[2])){this.strike(t,a,q.d*this.luck(t));this.casts.push({bolt:true,el:'Storm',x:a.x,y:a.y,r:.5,age:0})}}
+   if(q.age>=q.next){q.next+=.5;for(const a of this.enemies.filter(a=>alive(a)&&distance(a,q)<=t.cloud[0]).sort((a,b)=>b.hp-a.hp).slice(0,t.cloud[2])){t.roll=this.luck(t);this.strike(t,a,q.d*t.roll);this.casts.push({bolt:true,el:'Storm',x:a.x,y:a.y,r:.5,age:0})}}
   }else if(q.kind==='hole'){
    const beat=q.age>=q.next;if(beat)q.next+=.5
    for(const a of this.enemies)if(alive(a)&&distance(a,q)<=t.hole[0]){
@@ -1284,7 +1384,15 @@ travel(dt){
     if((a.grip-=dt)<=0)continue
     const v=nearest(a.route,q.x,q.y,a.p)-a.p,m=dt*(a.kind==='boss'?.25:2.6);a.p+=Math.max(-m,Math.min(m,v));if(a.kind!=='boss')a.caught=.12
    }
+   if(t.horizon&&q.left<=0){for(const a of this.enemies)if(alive(a)&&distance(a,q)<=t.hole[0])a.deja2=Math.max(a.deja2||0,t.horizon)}
    if(t.collapse&&q.left<=0){for(const a of this.enemies)if(alive(a)&&distance(a,q)<=t.hole[0])this.strike(t,a,q.d*t.collapse);this.casts.push({burst:true,el:'Arcane',x:q.x,y:q.y,r:2,age:0})}
+  }else if(q.kind==='twister'&&q.route){
+   const n=Math.min(q.p,dt*.9);q.p-=n;Object.assign(q,spotOn(q.route,q.p))
+   for(const a of this.enemies)if(alive(a)&&distance(a,q)<=t.lift[0]*.8){
+    if(a.lift>0&&a.dropBy===q.from){a.p=Math.max(0,a.p-n);continue}
+    if(q.hit.includes(a.id)||q.left<.6||a.lift>0)continue
+    q.hit.push(a.id);if(a.spun===t.n)continue
+    this.strike(t,a,q.d);if(a.hp>0&&a.kind!=='boss'&&!a.steady&&!(a.flew>0))this.raiseUp(a,q.left,q.d,q.from)}
   }else if(q.kind==='creep'){
    while(q.age>=q.next&&q.shells>0){const at=spotOn(q.route,q.p);q.next+=.32;q.shells--;q.p-=1;q.x=at.x;q.y=at.y
     for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,at)<=t.creep[1])this.strike(t,a,q.d)
@@ -1471,7 +1579,7 @@ start(){
  this.blocks=this.blocks.filter(b=>!b.ice)
  for(const t of this.towers)if(jadeRule(t)&&this.wakeOf(t)>(t.awake||0)){this.shape(t);this.casts.push({fx6:'awaken',el:'Jade',x:t.x,y:t.y,r:1,age:0})}
  this.caps=[]
- for(const t of this.towers){t.salvo=0;t.rampart=0;t.gilt=0;t.payers=0}
+ for(const t of this.towers){t.salvo=0;t.rampart=0;t.gilt=0;t.payers=0;t.rushed=0;t.toned=false;t.due=0}
  this.leaks={};this.dawnLeft=this.towers.some(t=>t.dawn)?1:0;this.stasis=0;this.tide=0;this.decree=0;this.returns=this.towers.reduce((n,t)=>n+(t.returns?t.returns+2*(t.level-1):0),0);this.wardLeft=this.trait('ward')+this.towers.reduce((n,t)=>n+(t.ward?t.level:0),0);this.blessing=this.trait('bless')+this.towers.reduce((n,t)=>n+(t.bless?t.level:0),0);this.echoes=[];this.deaths=0;this.clock=this.rushing&&this.trait('carryTempo')?this.clock:0;this.rushing=false;this.dice=0;this.storms=[];this.effects=[];this.casted=false;this.active=true
  const th=themeFor(this,this.wave);this.pact=bossWave(this,this.wave)?'':this.next;this.next=''
  this.total=Math.max(4,Math.round((bossWave(this,this.wave)?8+Math.floor(this.wave/3):10+Math.floor(this.wave*.55))*(th.n||1)*(this.pact==='horde'?1.5:1)*(this.rule(7)?1.15:1)))
@@ -1494,12 +1602,13 @@ spawn(){
 child(e){
  if(this.enemies.length>=70)return
  const hp=Math.max(1,Math.round(e.max*(e.kind==='boss'?.065:.28)))
- this.enemies.push({...e,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,agents:null,brewed:0,melted:0,plate:0,bait:0,panic:0,panicked:false,last:0,fallen:false,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
+ this.enemies.push({...e,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,agents:null,gusts:null,gustRest:0,buoy:false,flung:0,runes:0,runeRest:0,again:0,thrown:0,tossed:0,deja2:0,recent:0,volts:0,voltTime:0,voltPool:0,voltRest:0,brewed:0,melted:0,plate:0,bait:0,panic:0,panicked:false,last:0,fallen:false,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
 }
 hurt(e,d){
  if(e.veiled)e.seen=1.5
  const before=e.hp,n=Math.max(0,d)*(e.mark>0?1.3+this.trait('markPower'):1);e.hp-=n
  if(this.source?.x!==undefined&&this.source.level&&before>0&&e.hp<=0)e.last=1+this.source.x+13*this.source.y
+ if(this.reliving)e.recent=(e.recent||0)+Math.min(n,Math.max(0,before))
  if(e.verdict>0)e.tally+=Math.min(n,Math.max(0,before))
  if(e.linked&&!this.shared&&n>0){this.shared=true;for(const a of this.enemies)if(a!==e&&a.linked===e.linked&&alive(a))this.hurt(a,Math.min(n,before)*(e.share||.3)/(e.mark>0?1.3:1));this.shared=false}
  if(this.source){const n=Math.max(0,before-Math.max(0,e.hp));this.source.dealt=(this.source.dealt||0)+n;this.source.waveDamage=(this.source.waveDamage||0)+n}
@@ -1508,6 +1617,7 @@ hurt(e,d){
 factor(t,e){
  let k=armorTable[t.type]?.[e.armor??0]??1;const open=e.bare>0;if(open)k=Math.max(1,k)
  if(e.fracture>0)k*=1+e.exposure
+ if(this.deja)k*=1+this.dejaOf(e)
  if(t.airX&&e.kind==='air')k*=t.airX
  if(t.groundX&&e.kind!=='air')k*=t.groundX
  if(t.bossX&&e.kind==='boss')k*=t.bossX
@@ -1534,9 +1644,11 @@ factor(t,e){
  if(r.length){if(r.includes(2))k*=1.2;if(r.includes(11))k*=1.1;if(r.includes(5)&&e.kind==='air')k*=1.35;if(r.includes(6)&&e.kind==='boss')k*=1.25;if(r.includes(8)&&e.kind==='armor')k*=1.15;if(r.includes(10)&&t.type==='Chaos')k*=1.12}
  return k
 }
+dejaOf(e){return this.deja?Math.max(e.again>e.p?Math.min(.4,.1*e.thrown):0,e.deja2>0?.2:0):0}
 night(t){return Math.floor(this.clock/t.dusk)%2===1}
 strike(t,e,d,main=true){
  if(!alive(e))return
+ if(t.swoop&&e.lift>0)d*=t.swoop
  const n=d*this.factor(t,e)*(t.opener&&e.hp>e.max*t.opener[0]?t.opener[1]:1)
  this.hurt(e,n)
  if(t.detonate&&t.n%t.detonate[0]===0&&e.tox>0){const n=e.tox*t.detonate[1];e.tox=0;this.hurt(e,n);this.casts.push({burst:true,el:'Venom',x:e.x,y:e.y,r:.7,age:0})}
@@ -1555,7 +1667,7 @@ strike(t,e,d,main=true){
  if(t.menhir&&main&&t.n%t.menhir[0]===0&&e.kind!=='air'&&e.p>1.5){const c=e.route[Math.ceil(e.p)+1],mine=t.x+13*t.y;if(c&&Math.ceil(e.p)+1<e.route.length-2&&!this.blocks.some(b=>b.x===c[0]&&b.y===c[1])&&this.blocks.filter(b=>b.menhir&&b.from===mine).length<2){const hp=t.menhir[1]+t.level-2;this.blocks.push({from:mine,ice:true,menhir:true,x:c[0],y:c[1],guard:false,hp,max:hp,cd:0,age:0,held:0});this.casts.push({fx6:'barricade',el:'Stone',x:c[0],y:c[1],r:.5,age:0})}}
  if(t.plague&&!e.mech)e.plague=1+t.x+13*t.y
  if(t.drag&&main&&!e.steady&&e.hp>0){e.drag=(t.drag+.4*(t.level-1))*grit(e)*(e.kind==='boss'?.15:1);e.grit=(e.grit||0)+1;e.hook={x:t.x,y:t.y}}
- if(t.back&&t.n%t.back[0]===0)back(e,t.back[1])
+ if(t.back&&t.n%t.back[0]===0){back(e,t.back[1]);if(t.collide&&e.hp>0)this.pileUp(t,e,d)}
  if(t.exec&&e.kind!=='boss'&&e.hp>0&&e.hp<e.max*t.exec){this.hurt(e,e.hp*2);this.gold+=this.trait('execGold')}
  if(t.flash&&e.wet>0&&e.hp>0){e.wet=0;stun(e,t.flash+.5*(t.level-1));if(e.stun>0)e.ice=true}
  else if(t.wet)this.soak(e,t.wet)
@@ -1577,10 +1689,14 @@ strike(t,e,d,main=true){
  if(t.ground&&e.kind==='air'&&!(e.lift>0)&&e.hp>0){e.kind='normal';e.ground='air';e.flew=t.ground+(t.level-1)}
  if(t.toss&&main&&t.n%t.toss[0]===0&&e.kind!=='boss'&&!e.steady&&!(e.lift>0)&&!(e.flew>0)&&e.hp>0)this.raiseUp(e,t.toss[1],0,key-1)
  if(t.critStun&&t.lucky)stun(e,t.critStun)
+ if(t.fling&&main&&e.lift>0)e.flung=t.fling
+ if(t.element==='Wind')this.gust(t,e)
+ else if(t.element==='Arcane')this.rune(t,e)
+ else if(t.element==='Storm')this.charge(t,e,main)
 }
 // Slow, wading and wet do not multiply: the strongest counts, being soaked comes on top.
 pace(e){return Math.min(e.slow?.55-this.trait('slowDeep'):1,e.wading>0?1-e.wade:1)*(e.wet>0&&!e.steady?.85-this.trait('wetSlow'):1)}
-raiseUp(e,time,d,by){e.ground=e.kind;e.kind='air';e.lift=time*(1+this.trait('aloft'))*grit(e);e.high=e.lift;e.grit=(e.grit||0)+1;e.drop=d;e.dropBy=by}
+raiseUp(e,time,d,by){e.ground=e.kind;e.kind='air';e.lift=time*(1+this.trait('aloft'))*grit(e);e.high=e.lift;e.grit=(e.grit||0)+1;e.drop=d;e.dropBy=by;e.buoy=false}
 sees(t,e){return e.bare>0||!(e.veiled&&!(e.revealed||e.seen>0)&&!t.reveal&&distance(t,e)>1.7)&&!(e.role==='Cloak'&&!e.revealed&&!e.morph&&e.age<5&&!t.reveal)}
 dragon(route,d,from,bites=1){const p=route.length-1.05;this.effects.push({kind:'dragon',route,p,left:60,age:0,next:.2,bites,hit:[],d,from,...spotOn(route,p)})}
 sunrise(t,first){
@@ -1656,7 +1772,7 @@ spell(t,list,d){
   for(const e of pick){e.mark=Math.max(e.mark||0,t.last);e.revealed=true;show(e)}
  }else if(t.spell==='rewind'){
   const pick=list.filter(e=>!e.steady&&e.p>2).sort((a,b)=>b.p-a.p).slice(0,t.n);if(!pick.length)return false
-  for(const e of pick){show(e);back(e,t.last+.5*(level-1));if(t.pause)stun(e,t.pause)}
+  for(const e of pick){show(e);back(e,t.last+.5*(level-1));if(t.pause)stun(e,t.pause);if(t.relive&&e.recent>0){const n=e.recent*t.relive;e.recent=0;this.hurt(e,n)}}
  }else if(t.spell==='devour'){
   const best=(a,b)=>b.hp-a.hp,e=list.filter(e=>e.kind!=='boss').sort(best)[0]||list.sort(best)[0]
   this.casts.push({maw:true,el:t.element,x:e.x,y:e.y,tx:t.x,ty:t.y,r:.6,age:0})
@@ -1683,7 +1799,7 @@ spell(t,list,d){
  }else if(t.spell==='twister'){
   for(let turn=t.twin?2:1;turn>0;turn--){
    let best=list[0],n=0;for(const a of list){const k=list.reduce((k,b)=>k+(distance(a,b)>t.lift[0]?0:b.steady||b.lift>0?.2:1),0);if(k>n){n=k;best=a}}
-   const time=(t.lift[1]+.4*(level-1))*(1+this.trait('aloft'));this.effects.push({kind:'twister',x:best.x,y:best.y,left:time,age:0,from:t.x+13*t.y})
+   const time=(t.lift[1]+.4*(level-1))*(1+this.trait('aloft'));this.effects.push({kind:'twister',x:best.x,y:best.y,left:time,age:0,from:t.x+13*t.y,...(t.wander?{route:best.route,p:best.p,d,hit:[]}:{})})
    for(const e of list)if(distance(e,best)<=t.lift[0]&&!(e.spun===t.n&&turn===1)){
     e.spun=t.n;if(e.kind!=='boss'&&!e.steady&&!(e.lift>0)&&!(e.flew>0))this.raiseUp(e,t.lift[1]+.4*(level-1),d,t.x+13*t.y)
     this.strike(t,e,d)
@@ -1733,8 +1849,9 @@ fire(t){
  }
  const list=this.enemies.filter(a=>alive(a)&&reach(t,a)&&(t.tunnel&&a.agents?.spore>0||this.sees(t,a)&&distance(t,a)<=range)&&!(t.near&&distance(t,a)<t.near))
  if(!list.length)return false
- t.n++;const luck=t.cloud?1:this.luck(t);t.lucky=luck>2;let d=this.power(t)*luck
+ t.n++;const luck=t.cloud?1:this.luck(t);t.roll=luck;t.lucky=luck>2;let d=this.power(t)*luck
  if(t.ley)d*=1+this.mana/100
+ if(t.aftertone&&t.toned){d*=t.aftertone;t.toned=false}
  if(t.tempered){d*=t.tempered;t.tempered=0;this.casts.push({bolt:true,el:'Storm',x:t.x,y:t.y,r:.6,age:0})}
  if(t.arsenal)d+=(t.arsenal+.1*(t.level-1))*this.towers.reduce((n,b)=>n+(b!==t&&b.damage?this.power(b):0),0)
  if(t.vigil)t.alarm=Math.min(1,Math.max(...this.enemies.map(e=>alive(e)?e.p/(e.route.length-1):0)))**2
@@ -1750,16 +1867,17 @@ fire(t){
   if(t.resound)for(const b of this.towers.filter(b=>b!==t&&distance(b,t)<=6).sort((a,b)=>distance(a,t)-distance(b,t)).slice(0,t.resound)){for(const e of this.enemies)if(alive(e)&&distance(e,b)<=range&&!list.includes(e))this.strike(t,e,d*.5,false);this.casts.push({fx6:'echo',el:'Jade',x:b.x,y:b.y,r:range,age:0})}
   return true}
  const q=t.priority||(t.global?'strong':'first'),rank=a=>q==='strong'?a.hp:q==='weak'?-a.hp:q==='last'?-a.p:a.p
- const pref=a=>t.aim===a.id?1e12:t.priority?0:(a.bait>0?1e10:0)+(t.airX&&a.kind==='air'||t.bossX>1&&a.kind==='boss'?1e9:0)+(t.seek&&!(a.agents?.[t.agent]>0)?1e8:0)+(t.gorge?1e6*Math.min(1,(a.tox||0)/a.max)+(a.tox>0?1e5:0):0)+(t.crowds?1e8*this.enemies.reduce((n,b)=>n+(alive(b)&&reach(t,b)&&distance(a,b)<=t.splash[0]?1:0),0):0)
+ const pref=a=>t.aim===a.id?1e12:t.priority?0:(a.bait>0?1e10:0)+(t.airX&&a.kind==='air'||t.bossX>1&&a.kind==='boss'?1e9:0)+(t.seek&&!(a.agents?.[t.agent]>0)?1e8:0)+(t.tuning&&this.nearlyUp(t,a)?1e8:0)+(t.gorge?1e6*Math.min(1,(a.tox||0)/a.max)+(a.tox>0?1e5:0):0)+(t.crowds?1e8*this.enemies.reduce((n,b)=>n+(alive(b)&&reach(t,b)&&distance(a,b)<=t.splash[0]?1:0),0):0)
  {const score=new Map(list.map(a=>[a,rank(a)+pref(a)]));list.sort((a,b)=>score.get(b)-score.get(a))}t.aim=0;t.hits6=0
  if(t.focus){
   const held=list.find(a=>a.id===t.lock)||(t.eye2?list.slice().sort((a,b)=>distance(a,t.eye2)-distance(b,t.eye2))[0]:list[0])
   list.splice(list.indexOf(held),1);list.unshift(held);t.lock=held.id;t.eye2={x:held.x,y:held.y};d*=1+Math.min(t.focus[1]+l1(t),(t.loaded||0)*t.focus[0])
  }
- const targets=list.slice(0,t.multi||1)
- for(const e of targets){
-  let n=d
-  if(t.ramp){t.ramped=t.lock===e.id?Math.min(t.ramp[1],t.ramped+t.ramp[0]):t.ramped*(t.carry||0);t.lock=e.id;n*=1+t.ramped}
+ const targets=list.slice(0,t.multi||1),own=targets.length;if(t.focusfire)for(let i=own;i<t.multi;i++)targets.push(targets[i%own])
+ for(const [i,e] of targets.entries()){
+  if(i>=own&&!alive(e))continue
+  let n=i<own?d:d*t.focusfire
+  if(t.ramp){t.ramped=t.lock===e.id?Math.min(t.ramp[1],t.ramped+t.ramp[0]):t.ramped*(t.carry||0);if(t.known&&this.dejaOf(e)>0)t.ramped=Math.max(t.ramped,t.known*t.ramp[1]);t.lock=e.id;n*=1+t.ramped}
   if(!t.focus)this.shots.push({x:t.x,y:t.y,tx:e.x,ty:e.y,age:0,color:t.color,kind:t.kind})
   const {x,y}=e
   const chilled=t.steam&&e.slow>0
@@ -1780,6 +1898,7 @@ fire(t){
   if(t.splash)for(const a of this.enemies)if(a!==e&&alive(a)&&reach(t,a)&&Math.hypot(a.x-x,a.y-y)<=t.splash[0]){t.hits6=(t.hits6||0)+1;this.strike(t,a,n*t.splash[1],false)}
   if(t.tumble&&e.kind!=='air'){const at=spotOn(e.route,e.p-1);for(const a of this.enemies)if(a!==e&&alive(a)&&reach(t,a)&&distance(a,at)<=.75)this.strike(t,a,n*t.tumble,false);this.shots.push({x,y,tx:at.x,ty:at.y,age:0,color:t.color,kind:t.kind,hop:true})}
   if(t.chain2)this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,e)<2.4).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,t.chain2[0]+(t.dusk&&!this.night(t)?2:0)).forEach(a=>{this.strike(t,a,n*t.chain2[1],false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})})
+  if(t.leysurge)for(const a of this.enemies)if(a!==e&&alive(a)&&this.dejaOf(a)>0&&distance(a,t)<=range){this.strike(t,a,n*t.leysurge,false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})}
   if(t.pierce){const dx=x-t.x,dy=y-t.y,len=Math.hypot(dx,dy)||1,far={x:t.x+dx/len*(range+.6),y:t.y+dy/len*(range+.6)}
    this.enemies.filter(a=>a!==e&&alive(a)&&reach(t,a)&&lineDistance(a,t,far)<.5).sort((a,b)=>distance(t,a)-distance(t,b)).slice(0,t.pierce[0]).forEach(a=>this.strike(t,a,n*t.pierce[1],false))}
  }
@@ -1790,7 +1909,7 @@ pets(dt){
   pet.time-=dt;pet.cd-=dt;const walks=pet.bones||pet.thrall;if(walks)pet.age+=dt
   const t=pet.owner<0?null:this.towers.find(a=>a.x+a.y*13===pet.owner)
   if(pet.owner>=0&&!t){pet.time=0;continue}
-  let e=null;const want=a=>t?.seek?(a.agents?.[t.agent]>0?0:Object.keys(a.agents||{}).length?200:100):0;for(const a of this.enemies)if(alive(a)&&(!t||reach(t,a))&&(!e||(pet.second?a.hp>e.hp:a.p+want(a)>e.p+want(e))))e=a
+  let e=null;const want=a=>t?.swoop?(a.lift>0?200:0):t?.seek?(a.agents?.[t.agent]>0?0:Object.keys(a.agents||{}).length?200:100):0;for(const a of this.enemies)if(alive(a)&&(!t||reach(t,a))&&(!e||(pet.second?a.hp>e.hp:a.p+want(a)>e.p+want(e))))e=a
   if(walks){let d=9;for(const a of this.enemies)if(alive(a)&&(!t||reach(t,a))&&distance(pet,a)<d){d=distance(pet,a);e=a}}
   if(!e)continue
   // Skeletons surround their victim, everything else flies straight at it.
@@ -1898,7 +2017,7 @@ tick(dt){
   if(a.fracture>0&&(a.fracture-=dt)<=0)a.exposure=0
   if(a.mark>0)a.mark-=this.trait('markLong')?dt/2:dt
   a.scorched=false;const from=new Set()
-  for(const f of this.fires)if(distance(a,f)<1.1&&a.kind!=='air'){
+  for(const f of this.fires)if(distance(a,f)<1.1&&(a.kind!=='air'||a.buoy)){
    if(f.wall||tar)chill(a,.35)
    if(f.frost||f.scree)continue
    if(f.from!==undefined){if(from.has(f.from))continue;from.add(f.from);this.source=this.towers.find(t=>t.x+13*t.y===f.from)||null}
@@ -1944,7 +2063,7 @@ tick(dt){
   if(e.gilded>0)e.gilded-=dt
   if(e.crush>0)e.crush-=dt
   if(e.mud>0)e.mud=Math.max(0,e.mud-.05*dt)
-  if(e.morph>0){e.morph=Math.max(0,e.morph-dt);if(!e.morph){e.hexed=false;if(e.rage)e.speed*=1.8}}else if(e.hp>0&&!(e.bare>0&&e.kind!=='boss'))special(this,e,dt)
+  if(e.morph>0){e.morph=Math.max(0,e.morph-dt);if(!e.morph){if(e.hexed&&e.hp>0){const h=Math.max(0,...this.towers.map(t=>t.hop||0));if(h)back(e,h)}e.hexed=false;if(e.rage)e.speed*=1.8}}else if(e.hp>0&&!(e.bare>0&&e.kind!=='boss'))special(this,e,dt)
   if(e.tox>0){const quick=e.hasty>0,part=e.tox*(1-Math.exp(-dt/(quick?1.1:2.2))),n=part*(quick?1.4:1);if(!(e.still>0))e.tox-=part;if(quick)e.hasty-=dt;this.source=e.toxBy?this.towers.find(t=>1+t.x+13*t.y===e.toxBy)||null:null;this.hurt(e,Math.min(n,Math.max(0,e.hp)));this.source=null}
   e.poisonTime=poisoned(e)?.3:0
   if(e.verdict>0&&(e.verdict-=dt)<=0&&e.hp>0){const t=this.towerAt(e.verdictBy);if(t){this.source=t;this.hurt(e,e.tally*(t.verdict[1]+.1*(t.level-1)));this.source=null;this.casts.push({burst:true,el:'Light',x:e.x,y:e.y,r:.8,age:0})}}
@@ -1969,8 +2088,9 @@ tick(dt){
   if(e.caught>0)e.caught-=dt
   if(e.lift>0&&(e.lift-=dt)<=0){
    e.kind=e.ground;e.lift=0;const t=this.towers.find(t=>t.x+13*t.y===e.dropBy)
+   const rode=e.buoy;e.buoy=false
    if(t){this.source=t;this.strike(t,e,e.drop);this.source=null;this.casts.push({soft:true,el:'Wind',x:e.x,y:e.y,r:.6,age:0})}
-   if(e.hp<=0)continue
+   this.landed(t,e,rode);if(e.hp<=0)continue
   }
   // Patience runs out: after 75 s on the field nothing holds an enemy any more, so no wave can stall.
   if(e.age>75&&!e.steady&&e.kind!=='boss'){e.steady=e.grim=true;e.stun=e.fear=e.caught=e.drag=0}
@@ -1996,6 +2116,7 @@ tick(dt){
  if(this.blocks.length)this.clearRubble()
  for(const t of this.towers){
   if(t.cheer2>0)t.cheer2-=dt
+  if(t.rushed>0)t.rushed-=dt
   if(t.boost?.safe)t.blocked=0
   if(t.feathers&&this.elapsed>=(t.beat||0)){t.beat=this.elapsed+t.feathers[0];const key=1+t.x+13*t.y;this.source=t;for(const e of this.enemies)if(e.quills&&e.quillBy===key&&alive(e)){const n=e.quills;e.quills=0;this.hurt(e,this.power(t)*t.feathers[1]*n*this.factor(t,e));this.shots.push({x:e.x,y:e.y,tx:t.x,ty:t.y,age:0,color:t.color,kind:t.kind,hop:true})}this.source=null}
   if(t.rally&&t.oath>=t.rally[0]){t.oath=0;t.n++;this.source=t;for(const e of this.enemies)if(alive(e)&&distance(t,e)<=this.rangeOf(t)){this.strike(t,e,this.power(t)*t.rally[1],false)}this.source=null;this.casts.push({soft:true,el:'Light',x:t.x,y:t.y,r:this.rangeOf(t),age:0})}
@@ -2036,7 +2157,7 @@ settle(){
 const plain=g=>({...g,types:null,shields:null,zones:null,source:null,rules:null,statues:null,pathSet:null,routes:null,preview:null,shots:[],casts:[]})
 // Rebuilds a run from saved data. Tower numbers always come from the current roster.
 // Only what happened to a tower is kept from a save. Its abilities always come from the current roster.
-const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim'.split(' '))
+const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim rushed rushBy toned due roll'.split(' '))
 function revive(data){
  const g=Object.assign(new Game(data.gov,data.veteran),data)
  g.types=catalogFor(data.gov);setupMap(g,data.map);g.shots=[];g.casts=[]
