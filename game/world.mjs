@@ -149,7 +149,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
    if(hover&&(!drag||!drag.moved)&&hover.x>=0&&hover.x<13&&hover.y>=0&&hover.y<9){
     const {x,y}=hover,ok=!g.buildError(buy.id,x,y)
     put('glow','ring',x,.07,y,.98,.98,.5,ok?'#8fffc8':'#ff5a48',{rx:PI/2,k:1.8})
-    if(ok){towers.structure({...buy,x,y,level:1,chain:buy.chain||[buy.element]});if(buy.range&&!buy.global)hoop(x,y,buy.range,'#ffe08a');if(buy.near)hoop(x,y,buy.near,'#ff6a50')
+    if(ok){towers.structure({...buy,x,y,level:1,ghost:true,chain:buy.chain||[buy.element]});if(buy.range&&!buy.global)hoop(x,y,buy.range,'#ffe08a');if(buy.near)hoop(x,y,buy.near,'#ff6a50')
      if(buy.aura)for(const b of g.towers)if(b.damage&&Math.hypot(b.x-x,b.y-y)<=buy.range)link({x,y},b,INK[buy.element][2])
      if(!buy.aura)for(const b of g.towers)if(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range)link(b,{x,y},INK[b.element][2])}
    }
