@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, live seit 26.12.2026. Der Code liegt auf dem Branch `claude/wonderful-shannon-07d1u5`, noch nicht auf `main`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, live seit 26.12.2026. Live ist 6.0 (Branch `claude/wonderful-shannon-07d1u5`), 6.1 entsteht auf `main`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -14,11 +14,11 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js` und `node sim/unit61.js`, am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js` und `node sim/unit62.js`, am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
-- Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane). Ausgabe in `out/`
+- Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane), `sim/s62.py <Governor-Nummer>` (2 Vaelkor, 3 Ilyne, 10 Maris: Türme und Kampf). Ausgabe in `out/`
 - `sim/unit.js`, `s54.py`, `s55.py` sind ältere Prüfungen und können nicht mehr passen
 
 ## Aufbau
@@ -48,15 +48,23 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Die übrigen neun Klassen sollen in einem Projekt mit Threads entstehen, gestartet aus einem normalen Chat mit Starttext
 
 - 6.1: Torvak bekommt Überspannung (nicht Stromkreis mit Leitungen), Zephyra Auftrieb, Selyra Déjà-vu. Alle Stufe-II- und Stufe-III-Ideen dazu hat er freigegeben
+- 6.1: Vaelkor bekommt Glutstraße, Ilyne Durchfrieren, Maris Strömung („Alle drei so bauen“)
+- Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
 ## Stand
-- 6.1 (nicht live, Branch `claude/project-thread-7txhdy`): Klassenregeln für Torvak (Storm), Zephyra (Wind), Selyra (Arcane), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/skies.py`), eigene Geschosse und Einschläge. Hybride und Ultimates behalten ihre alten Modelle
+- 6.1 (nicht live, über PR 1 in `main`): Klassenregeln für Torvak (Storm), Zephyra (Wind), Selyra (Arcane), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/skies.py`), eigene Geschosse und Einschläge. Hybride und Ultimates behalten ihre alten Modelle
   - Storm, Überspannung: Storm-Treffer laden den Gegner, bei 5 Ladungen (`voltsAt`) entlädt er sich auf seine Nachbarn
   - Wind, Auftrieb: Treffer von drei verschiedenen Wind-Türmen heben einen Gegner hoch, beim Aufprall gibt es Schaden im Umkreis. Solange er schwebt, treffen ihn alle Türme. Es zählen einzelne Türme, nicht Sorten
   - Arcane, Déjà-vu: Arcane-Treffer hinterlassen Runen. Bei 10 (`runesAt`) springt der Gegner zurück und nimmt auf dem schon gegangenen Weg mehr Schaden (10 % je Feld, höchstens 40 %)
   - Overload (Capacitor) behält seine Ladung von Schuss zu Schuss, weil er sonst fast nie voll wurde
 - Balance 6.1 auf Veteran, simuliert, gezielt / gemischt (je 64 Partien, rund ±12 Punkte): Selyra 50 / 84, Torvak 58 / 89, Zephyra 77 / 63 %. Zusammen rund 67, 73 und 70 %, also über dem Ziel von 60 %. Schwächere Werte änderten nichts messbar
 - Normal 6.1, gezielt, mit leicht schwächeren Werten als jetzt (je 32): Selyra 53, Torvak 53, Zephyra 88 %
+- 6.1 (nicht live): Klassenregeln für Vaelkor (Fire), Ilyne (Frost), Maris (Water), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/crowns2.py`), eigene Geschosse und Einschläge
+  - Fire, Glutstraße: jeder Angriff heizt die Straße unter den Opfern. Ab Hitze 4 (`burnAt`) brennt sie, ab 8 (`eruptAt`) bricht sie aus, wenn zwei verschiedene Fire-Türme geheizt haben. Flieger bleiben Vaelkors Schwäche
+  - Frost, Durchfrieren: 5 Kälte (`coldAt`, Champions 7) frieren einen Gegner kurz ein und geben Kälte an Nachbarn weiter. Bosse werden nur gebremst
+  - Water, Strömung: wo zwei Water-Türme dieselbe Straße erreichen, bremst eine Strömung nasse Bodentruppen (`drift`), ab drei zieht alle 10 s (`whirlEvery`) ein Strudel sie zusammen und zurück
+  - Phoenix Roost, Whiteout (Hail Dome) und Monsoon (Rainmaker) arbeiten anders als in 6.0. Grundwerte von Fire, Frost und Water sind unverändert
+- Balance auf Veteran, simuliert, Stand mit sechs neuen Klassen, gezielt / gemischt (je 48 Partien, zusammen rund ±10 Punkte): Vaelkor 44 / 69, Ilyne 88 / 75, Maris 90 / 85 %, zusammen 56, 81 und 88 %. Vor dem Zusammenführen (je 64): 39 / 59, 80 / 72, 83 / 70 %. Etwas niedrigere Grundwerte bei Frost und Water änderten nichts messbar, bei Maris zählen vor allem die Stufe-II-Fähigkeiten (ohne sie 65 %, 128 Partien). Normal ist nicht gemessen
 - 6.0, erstes Paket: Klassenregeln für Bramm (Stone), Neressa (Venom), Jinhai (Jade). Die anderen neun sind noch auf dem Stand von 5.9
   - Stone, Bastion: Stone-Türme, die sich berühren (auch über Eck). Ab 2 löst eine Betäubung eine Salve aus, ab 3 entsteht eine Barrikade auf der Straße, mit 4 eine stärkere
   - Venom, Reaktionen: Gift + Sporen wurzelt fest, Sporen + Säure macht eine Giftwolke, Säure + Gift löst 5 s die Rüstung auf. Danach 3,5 s Pause je Gegner
@@ -82,7 +90,9 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Ziel verfehlt: Der Bot, der alles gleichmäßig mischt, gewinnt öfter als der gezielt bauende (69 zu 56 %). Die Turmwahl zählt also noch zu wenig. Schärfere Rüstungstabelle brachte nichts (je 48 Partien). Nur eine Turmsorte bauen verliert dagegen klar (21 %, 48 Partien, vor den letzten Anpassungen)
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
-- Übrige sechs Klassen (Steel, Light, Shadow, Fire, Frost, Water, in anderen Threads) mit Klassenregeln, Stufe-II-Fähigkeiten und eigenen Modellen
+- 6.1: Ilyne und Maris liegen klar über dem Ziel von 60 %. Angeglichen wird, wenn alle Klassen zusammengeführt sind (Balance-Thread)
+- `game/models.mjs` wächst mit jeder Klasse (jetzt 12 MB), das Laden dauert entsprechend länger
+- Übrige drei Klassen (Steel, Light, Shadow, in einem anderen Thread) mit Klassenregeln, Stufe-II-Fähigkeiten und eigenen Modellen
 - Schwierigkeit bei der Kartenwahl anzeigen (gewünscht, erst wenn die Werte endgültig sind)
 - Auf Veteran: Thorn Spiral ist jetzt die schwerste Karte. Aldren und Neressa zu stark, Selyra und Bramm zu schwach
 - Echtes Handy und echte Grafikkarte sind ungetestet
