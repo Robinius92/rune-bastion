@@ -68,7 +68,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=650')
+ const lib=await import('./world.mjs?v=651')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -159,7 +159,7 @@ $('surpriseMode').onclick=()=>waveMode(false);$('classicMode').onclick=()=>waveM
 $('play').addEventListener('click',()=>write('bastion-classic',classic))
 
 function atlas(){
- const i=Math.max(0,$('mapPick').selectedIndex??3),[name,desc,grass,road,tree]=Rune.regions[i]
+ const i=Math.max(0,$('mapPick').selectedIndex??3),[name,desc,grass,road,tree]=Rune.regions[i],level=Rune.mapLevel(i)
  const lanes=Rune.maps[i],points=lanes.flat()
  const tiles=new Set(points.map(p=>p.join()))
  const both=new Set(lanes[0].map(p=>p.join()).filter(k=>lanes[1].some(p=>p.join()===k)))
@@ -186,7 +186,7 @@ function atlas(){
  const [x,y]=convert(lanes[0].at(-1))
  fig+='<g transform="translate('+x+' '+y+')"><circle r="16" fill="#143350" stroke="#d1eeff" stroke-width="2"/><path d="M-9 8V-7H-5V-3H-2V-10H2V-3H5V-7H9V8H3V3Q0 -2 -3 3V8Z" fill="#fff5c9"/></g>'
  for(const f of Rune.fieldsOf(i)){const k=Rune.fieldKinds[f.kind],[u,v]=convert([f.x,f.y]);fig+='<g transform="translate('+u+' '+v+')"><circle r="10" fill="#1d1820" stroke="'+k.color+'" stroke-width="1.6"/><text y="4.6" text-anchor="middle" font-size="13" font-weight="700" fill="'+k.color+'">'+k.mark+'</text></g>'}
- $('atlas').innerHTML='<div class="chartmap">'+fig+'</svg></div><div class="mapinfo"><small>REGION 0'+(i+1)+' / 08 &nbsp; · &nbsp; '+(i>=3?'PATH EXTENSION':'CLASSIC')+'</small><h3>'+name+'</h3><p>'+desc+'</p><div class="mapkey">'+Object.values(Rune.fieldKinds).map(k=>'<span style="color:'+k.color+'">'+k.mark+' '+k.name+'</span>').join('')+'<span>'+both.size+' shared tiles</span></div></div>'
+ $('atlas').innerHTML='<div class="chartmap">'+fig+'</svg></div><div class="mapinfo"><small>REGION 0'+(i+1)+' / 08 &nbsp; · &nbsp; '+(i>=3?'PATH EXTENSION':'CLASSIC')+'</small><h3>'+name+'</h3><div class="level61" data-rank="'+level.rank+'"><span aria-hidden="true">'+[1,2,3].map(n=>'<i'+(n<=level.rank?' class="on"':'')+'></i>').join('')+'</span><b>'+level.name+'</b> compared to the other maps</div><p>'+desc+'</p><div class="mapkey">'+Object.values(Rune.fieldKinds).map(k=>'<span style="color:'+k.color+'">'+k.mark+' '+k.name+'</span>').join('')+'<span>'+both.size+' shared tiles</span></div></div>'
 }
 $('mapPick').onchange=atlas
 for(const [id,d] of [['prevMap',-1],['nextMap',1]])$(id).onclick=()=>{$('mapPick').selectedIndex=(($('mapPick').selectedIndex??3)+d+8)%8;atlas()}
