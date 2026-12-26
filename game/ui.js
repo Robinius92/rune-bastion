@@ -103,6 +103,7 @@ function syncShop(){
   const b=row.firstChild,reason=g.purchaseError(t),lock=g.lockReason(t),why=b.querySelector('.why')
   b.classList.toggle('off50',!!reason);b.setAttribute('aria-disabled',String(!!reason));b.classList.toggle('lock50',!!lock);b.classList.toggle('active',buy===t);b.classList.toggle('poor43',/^Need /.test(reason))
   if(why.textContent!==lock)why.textContent=lock
+  const cost=b.querySelector('.cost'),price=g.priceOf(t)+' G'+(g.crowding()?' ↑':'');if(cost.textContent!==price){cost.textContent=price;cost.title=g.crowding()?'Beyond 12 towers every further one costs 8% more. Upgrades do not.':''}
  }
 }
 const numbers=(t,o={})=>{
@@ -116,7 +117,7 @@ const adept60=t=>t.adept?(t.level||1)<2?'<p class="master56 adept60"><b>Level II
 const state60=t=>{const s=[];if(t.bastion>1)s.push('Bastion of '+(t.bastion>3?'4 or more':t.bastion)+(t.bastion>2?', keeps a barricade':', one more touching Stone tower raises a barricade'));if(t.awake!==undefined&&/Awakens after/.test(t.text.join(' ')))s.push(t.awake>1?'Fully awake':(t.awake?'Awake, fully':'Awakens')+' after '+(t.awake?12:5)+' waves · stood '+g.age(t));return s.length?'<p class="boost50">'+s.join(' · ')+'</p>':''}
 const nature56=t=>!t.hybrid&&!t.ultimate&&t.damage&&Rune.traits[t.element]?'<p class="nature56"><b>All '+t.element+' towers</b> '+Rune.traits[t.element]+'</p>':''
 const chips=t=>'<div class="tags50">'+t.tags.map(k=>'<span>'+k+'</span>').join('')+'</div>'
-const badge50=t=>'<div class="ribbon50">'+towerArt(t)+'<div><b>'+(t.triple?t.chain.join(' + '):t.hybrid?t.chain.join(' + ')+' hybrid':t.ultimate?'Ultimate':t.hall?t.element+' · '+Rune.halls[t.element]:t.element)+'</b><small>'+(t.level?'Level '+['I','II','III'][t.level-1]+' · dealt '+Math.round(t.dealt||0).toLocaleString('en-US'):t.cost+' gold')+'</small></div></div>'
+const badge50=t=>'<div class="ribbon50">'+towerArt(t)+'<div><b>'+(t.triple?t.chain.join(' + '):t.hybrid?t.chain.join(' + ')+' hybrid':t.ultimate?'Ultimate':t.hall?t.element+' · '+Rune.halls[t.element]:t.element)+'</b><small>'+(t.level?'Level '+['I','II','III'][t.level-1]+' · dealt '+Math.round(t.dealt||0).toLocaleString('en-US'):(g&&g.priceOf?g.priceOf(t):t.cost)+' gold'+(g&&g.crowding&&g.crowding()?' · '+t.cost+' + '+Math.round(g.crowding()*100)+'% because you own '+g.towers.length+' towers':''))+'</small></div></div>'
 // Upgrade many towers at once. The button for all towers asks once more, because it can spend all the gold.
 let sure58=0
 const same58=t=>g.towers.filter(a=>a.id===t.id)

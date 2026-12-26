@@ -6,7 +6,7 @@ const cov={}
 function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].join();if(k in cov)return cov[k];let s=0;for(const p of g.pathSet){const [a,b]=p.split(',').map(Number),d=Math.hypot(a-x,b-y);if(d<=r&&d>=near)s++}return cov[k]=s}
 function spot(g,t){let best=null,bs=-1;for(let x=0;x<13;x++)for(let y=0;y<9;y++){if(g.pathSet.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
  let s;if(t.aura||t.garden||t.mode==='mirror'||t.insight)s=g.towers.filter(a=>a.damage&&Math.hypot(a.x-x,a.y-y)<=(t.insight?2.2:t.range)).reduce((n,a)=>n+a.spent,0);else if(t.gold||t.ward||t.bless||t.global||t.mode==='pet')s=10-cover(g,x,y,2);else{s=cover(g,x,y,t.range,t.near||0);if(smart)s*=1+.8*g.towers.reduce((n,b)=>n+(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range?.2:0),0)+(t.pack?.25*g.towers.filter(b=>b.id===t.id&&Math.hypot(b.x-x,b.y-y)<1.6).length:0)}
- if(smart&&Rune.adepts&&t.element==='Stone'){const n=g.towers.filter(b=>b.element==='Stone'&&Math.hypot(b.x-x,b.y-y)<1.6);if(n.length)s=s*(Math.max(...n.map(b=>b.bastion||1))<4?1.3:1.1)+.5}
+ if(smart&&Rune.adepts&&t.element==='Stone'){const n=g.towers.filter(b=>b.element==='Stone'&&Math.hypot(b.x-x,b.y-y)<1.6);if(n.length)s=s*(Math.max(...n.map(b=>b.bastion||1))<4?1.3:1.1)+.5;if(process.env.AVOID&&n.length)s*=.3}
  if(s>bs){bs=s;best=[x,y,s]}}return best}
 // expected value of a tower against the coming waves
 function worth(g,t,lvl=1){
@@ -23,7 +23,7 @@ function worth(g,t,lvl=1){
  if(t.spell==='devour')return g.towers.filter(a=>a.id===t.id).length<2?.6:.1
  if(t.spell&&!t.damage)return g.towers.some(a=>a.id===t.id)?0:.5
  if(t.rain)return t.damage*8*2.2/t.rate/t.cost
- const fresh=smart&&t.agent&&!g.towers.some(a=>a.agent===t.agent)&&g.towers.some(a=>a.agent)?1.4:1
+ const fresh=smart&&t.agent&&!g.towers.some(a=>a.agent===t.agent)&&g.towers.some(a=>a.agent)?(process.env.AVOID?.2:1.4):1
  let v=0;for(let w=g.wave+1;w<=g.wave+4;w++){const th=Rune.themeFor(g,w),kinds=th.kind?[th.kind]:['normal','armor','normal','air','shadow'];let k=0
   for(const kd of kinds){const ar=({normal:0,armor:1,air:0,shadow:2})[kd],ok=t.hits==='b'||(kd==='air'?t.hits==='a':t.hits==='g');k+=ok?Rune.armorTable[t.type][ar]*(kd==='air'&&t.airX||1):0}
   k/=kinds.length;if(th.warded&&t.type==='Magic')k*=.33;k+=(t.tox||0)*.8;const dense=th.n>1.5?1.6:1
@@ -44,7 +44,7 @@ function spend(g,used){
  for(let k=0;k<80;k++){
   const opts=[]
   for(const t of g.types){if(g.lockReason(t))continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+.12*same);const dear=g.priceOf?g.priceOf(t)/t.cost:1;opts.push({t,cost:t.cost*dear,v:v/dear})}
-  for(const t of g.towers)if(t.level<3){const b=g.blueprint(t.id),gain=[.9,1.3][t.level-1]/[1.1,1.9][t.level-1];let v=(smart?worth(g,b):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
+  for(const t of g.towers)if(t.level<3){const b=g.blueprint(t.id),gain=[.9,1.3][t.level-1]/[1.1,1.9][t.level-1];let v=(smart?worth(g,b)*+(process.env.UP||1):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
   opts.sort((a,b)=>b.v-a.v);const o=opts[0];if(!o||o.cost>g.gold){const c=opts.find(o=>o.cost<=g.gold);if(!c||(o&&o.cost<g.gold*2.2&&g.wave>3&&c.v<o.v*.6))break;if(c.up){g.upgrade(c.up);used[c.up.name+'↑']=(used[c.up.name+'↑']||0)+1}else{const p=spot(g,c.t);if(!p||!g.build(c.t.id,p[0],p[1]))break;used[c.t.name]=(used[c.t.name]||0)+1}continue}
   if(o.up){g.upgrade(o.up);used[o.up.name+'↑']=(used[o.up.name+'↑']||0)+1}else{const p=spot(g,o.t);if(!p||!g.build(o.t.id,p[0],p[1]))break;used[o.t.name]=(used[o.t.name]||0)+1}
  }}
@@ -58,5 +58,5 @@ for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.en
   if(g.active)throw Error('endless wave '+w)
   waves.push({w,lost:b-g.lives,th:Rune.themeFor(g,w).id,time:g.elapsed-t0,dead:g.result==='lost',gold:g.gold,pact})}
  for(const t of g.towers)dmg[t.name]=(dmg[t.name]||[0,0]).map((v,i)=>v+(i?t.spent:t.dealt||0))
- runs.push({log:g.log,way:g.gov[0]+g.way,deeds:(g.deeds||[]).map(i=>g.gov[0]+g.way+i),hyb:Object.fromEntries(g.towers.filter(t=>t.hybrid&&!t.triple).map(t=>[t.name,Math.round((t.dealt||0)/t.spent)])),tri:g.towers.filter(t=>t.triple).length,ult:g.towers.some(t=>t.ultimate),triD:g.towers.filter(t=>t.triple).map(t=>[t.name,Math.round(t.dealt/t.spent)]),first:g.gov[1+g.plan%4],picks:Object.values(g.picks).map(p=>p.map(x=>g.blueprint(x).name)),gi,m,w:g.wave,won:g.result==='won',lives:g.lives,plan:g.plan,n:g.towers.length})}
+ runs.push({log:g.log,leaks:g.result==='lost'?g.leaks:null,way:g.gov[0]+g.way,deeds:(g.deeds||[]).map(i=>g.gov[0]+g.way+i),hyb:Object.fromEntries(g.towers.filter(t=>t.hybrid&&!t.triple).map(t=>[t.name,Math.round((t.dealt||0)/t.spent)])),tri:g.towers.filter(t=>t.triple).length,ult:g.towers.some(t=>t.ultimate),triD:g.towers.filter(t=>t.triple).map(t=>[t.name,Math.round(t.dealt/t.spent)]),first:g.gov[1+g.plan%4],picks:Object.values(g.picks).map(p=>p.map(x=>g.blueprint(x).name)),gi,m,w:g.wave,won:g.result==='won',lives:g.lives,plan:g.plan,n:g.towers.length})}
 require('fs').writeFileSync(process.argv[6],JSON.stringify(runs))

@@ -41,7 +41,9 @@ function swell(g,w){
  if(i>0){const [a,x]=swellPoints[i-1],[b,y]=swellPoints[i];k=x+(y-x)*(w-a)/(b-a)}
  return 1+(g.veteran?.65:.42)*k
 }
-function pressure20(g,w){return basePressure(g,w)*swell(g,w)}
+// 6.0: less gold late in a run, so the late waves are softer as well.
+const relief=w=>1-.4*Math.min(1,Math.max(0,(w-8)/22))
+function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
  if(i<0)return basePressure(g,39)
@@ -308,11 +310,11 @@ const roster={
   {name:'Capacitor',model:'Capacitor',cost:350,damage:165,rate:1.8,range:3.2,type:'Magic',hits:'b',charge:[.12,2],wild:2}],
  Venom:[
   {name:'Bog Thorn',cost:55,damage:5,rate:.75,range:2.6,type:'Pierce',hits:'b',tox:3.2},
-  {name:'Spore Bed',model:'Spore Bed',cost:100,damage:3,rate:1.2,range:1.7,type:'Pierce',hits:'b',mode:'pulse',tox:4},
+  {name:'Spore Bed',model:'Spore Bed',cost:100,damage:3,rate:1.2,range:1.7,type:'Pierce',hits:'b',mode:'pulse',tox:3.2},
   {name:'Catalyst',model:'Catalyst',cost:95,damage:19,rate:.9,range:2.5,type:'Siege',hits:'b',vsTox:2,blight:4},
-  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,.7],tox:2.8,plague:[2,1.9,.4]},
-  {name:'Wyrm Nest',model:'Plague Cart',cost:390,damage:34,rate:.8,range:3.1,type:'Pierce',hits:'b',tox:2.8,slow:1.6,gorge:[1.3,.3]},
-  {name:'Serpent Pit',model:'Serpent Pit',cost:380,damage:22,rate:.9,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'a giant snake',tox:3.4},
+  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,.7],tox:2.2,plague:[2,1.9,.35]},
+  {name:'Wyrm Nest',model:'Plague Cart',cost:390,damage:34,rate:.8,range:3.1,type:'Pierce',hits:'b',tox:2.2,slow:1.6,gorge:[1.3,.2]},
+  {name:'Serpent Pit',model:'Serpent Pit',cost:380,damage:22,rate:.9,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'a giant snake',tox:2.7},
   {name:'Acid Spitter',model:'Acid Spitter',cost:360,damage:56,rate:1.1,range:3,type:'Siege',hits:'b',pierce:[3,.7],crack:[.25,4]}],
  Arcane:[
   {name:'Rune Eye',cost:70,damage:22,rate:.75,range:2.8,type:'Magic',hits:'b',ramp:[.2,1.4]},
@@ -385,7 +387,7 @@ const shoots=t=>t.damage>0,natures={
  Shadow:{plus:'grows with every death in range, past any armor',minus:'10% shorter range',shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
  Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
- Jade:{plus:'every wave a tower stands adds 5% damage, up to +60%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.05,.6]}}
+ Jade:{plus:'every wave a tower stands adds 4% damage, up to +50%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.5]}}
 }
 for(const el in roster)for(const t of roster[el])if(shoots(t))natures[el].shape(t)
 // Ultimates: one large thing per Governor that shapes the whole map. What it does stands in riteText,
@@ -396,7 +398,7 @@ const ultimateStats={
  Vaelkor:{damage:170,rate:1.1,range:3.4,type:'Siege',splash:[1.6,.6],burn:[.2,3],sun:.26},
  Ilyne:{damage:80,rate:1.1,range:3.3,type:'Magic',mode:'pulse',slow:2.5,glaciate:1.2},
  Torvak:{damage:140,rate:.8,range:4.5,type:'Magic',chain:[5,.6],sky:70},
- Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:3.4,vines:2},
+ Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:2.7,vines:2},
  Morvane:{damage:380,rate:1,range:3.4,type:'Chaos',bossX:1.6,moon:8},
  Aurelia:{damage:170,rate:.8,range:3.8,type:'Holy',splash:[1.6,.6],mark:3,reveal:true,dawn:4},
  Bramm:{damage:380,rate:1.4,range:3.2,type:'Siege',splash:[1.6,.6],stun:[3,.6],rite:['chasm',16],chasm:4},
@@ -566,7 +568,7 @@ const hybridKey=(a,b)=>[a,b].sort().join(' ')
 const halls={Steel:'Workshop',Fire:'Foundry',Frost:'Ice Vault',Storm:'Generator',Venom:'Hothouse',Arcane:'Library',Stone:'Quarry',Light:'Cathedral',Shadow:'Necropolis',Wind:'Aviary',Water:'Tidehouse',Jade:'Monastery'}
 const champions={Steel:'Steel Falcon',Arcane:'Astral Spirit',Fire:'Fire Drake',Frost:'Ice Wolf',Storm:'Storm Petrel',Venom:'Spore Beast',Shadow:'Shadow Hunter',Light:'Sun Guardian',Stone:'Rock Golem',Wind:'Griffin',Water:'Sea Serpent',Jade:'Jade Lion'}
 // Towers with a mastery gain less damage at level III.
-const crowd6=.05
+const crowd6=.08
 const growth=[1,1.9,3.2],calm=[1,1.9,2.6],growthOf=t=>t.master&&!t.gold?calm:growth,raise=[0,1.1,1.9]
 // Wood has to pay off: towers behind a wood decision give more damage per gold.
 const worth={hall:1.7,hybrid:2.6,triple:3.8,ultimate:2.4}
@@ -1158,7 +1160,7 @@ get rocks(){return this.blocks.filter(b=>b.rock||b.menhir)}
 salvo(t,e){
  if(!t.bastion||e.hp<=0)return
  let any=false
- for(const a of this.towers)if(a!==t&&a.keep===t.keep&&a.damage&&(a.mode==='shot'||a.mode==='pulse')&&!(a.blocked>0)&&this.elapsed>=(a.salvo||0)&&reach(a,e)&&distance(a,e)<=this.rangeOf(a)&&!(a.near&&distance(a,e)<a.near)){a.salvo=this.elapsed+Math.max(3,a.rate*2);a.cd=0;a.aim=e.id;any=true}
+ for(const a of this.towers)if(a!==t&&a.keep===t.keep&&a.damage&&(a.mode==='shot'||a.mode==='pulse')&&!(a.blocked>0)&&this.elapsed>=(a.salvo||0)&&reach(a,e)&&distance(a,e)<=this.rangeOf(a)&&!(a.near&&distance(a,e)<a.near)){a.salvo=this.elapsed+Math.max(1.6,a.rate*1.2);a.cd=0;a.aim=e.id;any=true}
  if(any)this.casts.push({fx6:'bastion',el:'Stone',x:t.x,y:t.y,r:1,age:0})
 }
 // Three or more touching Stone towers keep a barricade standing on the closest stretch of road.
@@ -1168,7 +1170,7 @@ raiseRocks(){
   for(const k of this.pathSet){const [x,y]=k.split(',').map(Number);if(this.blocks.some(b=>b.x===x&&b.y===y)||this.routes.some(r=>{const i=r.findIndex(p=>p[0]===x&&p[1]===y);return i>=0&&(i<2||i>r.length-3)}))continue
    const d=crew.reduce((n,a)=>n+Math.hypot(a.x-x,a.y-y),0);if(d<top&&crew.some(a=>Math.hypot(a.x-x,a.y-y)<2.3)){top=d;best=[x,y]}}
   if(!best){t.rampart=this.elapsed+5;continue}
-  const hp=(t.bastion>3?9:6)*(1+this.wave*.02);this.blocks.push({from:t.keep-1,ice:true,rock:true,x:best[0],y:best[1],guard:false,hp,max:hp,cd:0,age:0,held:0});this.casts.push({fx6:'barricade',el:'Stone',x:best[0],y:best[1],r:.7,age:0})
+  const hp=(t.bastion>3?16:10)*(1+this.wave*.03);this.blocks.push({from:t.keep-1,ice:true,rock:true,x:best[0],y:best[1],guard:false,hp,max:hp,cd:0,age:0,held:0});this.casts.push({fx6:'barricade',el:'Stone',x:best[0],y:best[1],r:.7,age:0})
  }
 }
 // Venom: an agent settles on an enemy. If it meets another one, they react and are used up.
@@ -1245,7 +1247,7 @@ clearRubble(){
  for(const b of this.blocks)if(b.hp<=0){
   const t=b.ice?null:this.towers.find(t=>t.x+13*t.y===b.from);if(t)t.cd=t.squad?Math.max(t.cd,t.muster):t.rate
   this.casts.push({burst:true,el:t?.nova?'Frost':b.guard?'Steel':b.crater?'Stone':b.ice?'Frost':'Stone',x:b.x,y:b.y,r:t?.nova?t.nova[0]:b.guard?.5:1.1,age:0})
-  if(b.rock){const k=this.towers.find(t=>t.x+13*t.y===b.from);if(k)k.rampart=this.elapsed+14}
+  if(b.rock){const k=this.towers.find(t=>t.x+13*t.y===b.from);if(k)k.rampart=this.elapsed+9}
   if(!b.ice&&!b.guard&&t?.collapse6){for(const a of this.enemies)if(alive(a)&&a.kind!=='air'&&distance(a,b)<=1.5){stun(a,t.collapse6+.4*(t.level-2));this.salvo(t,a)}this.casts.push({fx6:'collapse',el:'Stone',x:b.x,y:b.y,r:1.5,age:0})}
   if(t?.nova&&b.guard){this.source=t;for(const a of this.enemies)if(alive(a)&&distance(a,b)<=t.nova[0]){this.strike(t,a,this.power(t)*t.nova[1],false);stun(a,1.5+.5*(t.level-1));if(a.stun>0)a.ice=true}this.source=null}
   if(!b.guard&&!b.ice&&this.trait('rubble'))for(const a of this.enemies)if(alive(a)&&distance(a,b)<=1.4)this.hurt(a,a.max*(a.kind==='boss'?.01:.12))
@@ -1483,7 +1485,7 @@ spawn(){
  const role=extra||(boss?'':champion&&w%40===0?'Shield':champion&&w>=6?['Shield','Berserker','Ward','Healer','Elemental'][w%5]:!th.pure&&(i%5===2||this.veteran&&w>=18&&i%5===4)?roleFor(w===28&&this.veteran&&i%5===4?29:w):'')
  const speed=((boss?.68:kind==='air'?1.65:1.23)+w*.011)*(this.map===5?1.22:1)*(this.relics.includes(7)?.92:1)*(extra==='Carrier'?.8:th.speed||1)*(pact==='haste'?1.35:1)*(this.rule(4)?1.06:1)
  if(extra==='Carrier')hp=Math.round(hp*2.6)
- this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,armor:boss?(w%40===5?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.44)*(th.gold||1)*(extra==='Carrier'?4:1)))})
+ this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,armor:boss?(w%40===5?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.2)*(th.gold||1)*(extra==='Carrier'?4:1)))})
  this.spawnCount++
  if(boss&&w%40===35){const twin=this.enemies.at(-1);twin.hp=twin.max=Math.round(hp*.62);const r=this.routes.find(r=>r!==route);this.enemies.push({...twin,id:++this.id,route:r,x:r[0][0],y:r[0][1]})}
 }
@@ -1862,7 +1864,7 @@ fell(e){
  }
  if(regular&&!e.minion)for(const t of this.towers)if(t.moon&&!(t.blocked>0)&&(t.loaded=(t.loaded||0)+1)%2===0){
   const own=t.x+13*t.y;if(this.allies.filter(a=>a.owner===own).length<t.moon+3*(t.level-1))this.allies.push({owner:own,kind:t.element,thrall:e.ground||e.kind,champ:!!e.champion,age:0,seat:t.seat=((t.seat||0)+1)%3,x:e.x,y:e.y,cd:.4,time:10*(1+this.trait('restless'))})}
- if(e.agents?.spore>0&&e.kind!=='air'&&!e.minion){const t=this.towers.find(t=>t.toadstool&&!(t.blocked>0)&&this.caps.filter(c=>c.from===1+t.x+13*t.y).length<t.toadstool);if(t)(this.caps??=[]).push({x:e.x,y:e.y,from:1+t.x+13*t.y,d:this.power(t)*t.tox*1.5})}
+ if(e.agents?.spore>0&&e.kind!=='air'&&!e.minion){const t=this.towers.find(t=>t.toadstool&&!(t.blocked>0)&&this.caps.filter(c=>c.from===1+t.x+13*t.y).length<t.toadstool);if(t)(this.caps??=[]).push({x:e.x,y:e.y,from:1+t.x+13*t.y,d:this.power(t)*t.tox})}
  this.wake(e)
  for(const t of this.towers){
   if(t.blocked>0||!(t.feast||t.souls!==undefined&&t.mode==='grave')||distance(t,e)>this.rangeOf(t)&&!(t.mode==='grave'&&e.by===t.x+t.y*13))continue
@@ -2022,7 +2024,7 @@ settle(){
  const boss=this.wave%5===0
  if(boss)this.wood++
  for(const t of this.towers)if(t.koi){const leak=Object.keys(this.leaks||{}).length;t.feed=Math.max(0,Math.min(t.koi[1],(t.feed||0)+(leak?-3*t.koi[0]:t.since<this.wave?t.koi[0]:0)))}
- this.reward();const won=this.closePact(),pay=45+this.wave*3
+ this.reward();const won=this.closePact(),pay=Math.round(45+this.wave*1.5)
  this.gold+=pay
  this.message='Wave '+this.wave+' cleared! +'+(pay+(this.income||0))+' gold.'+(boss?' +1 wood.':'')+(heal?' +1 life.':'')+won
  if(this.wave>5&&this.wave<20&&this.towers.length&&!this.towers.some(t=>t.damage&&t.hits!=='g'))this.message+=this.wave<9?' Flyers come from wave 10, and none of your towers can hit them yet.':' None of your towers can hit flyers!'
