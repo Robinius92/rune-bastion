@@ -25,10 +25,11 @@ const hud43=(()=>{
  function show(){
   if(!selectedGov)return
   const i=govs.indexOf(selectedGov),e=selectedGov[1],s=Rune.spells[e],more=selectedGov.slice(2,5)
+  const types=new Rune.Game(selectedGov).types,word=(name,text)=>'<i tabindex="0"'+tip62(name,text)+'>'+name+'</i>',list=f=>types.filter(f).map(t=>word(t.name,(t.ultimate?'':t.chain.join(' + ')+'\n')+t.text.join(' '))).join(', ')
   document.documentElement.style.setProperty('--school',elements[e].color)
   q('.big43').innerHTML=q('.face43').innerHTML=face(i)
   q('.lore43 small').textContent=e+' · '+elements[e].desc;q('.lore43 h2').textContent=selectedGov[0]
-  q('.trait43').innerHTML='<b>'+Rune.traits[e]+'</b>Can learn '+more.join(', ')+'. Hybrids: '+more.map(k=>Rune.hybrids[[e,k].sort().join(' ')].name).join(', ')+'. Ultimate: '+Rune.ultimateNames[selectedGov[0]]+'. Triples: '+[[0,1],[0,2],[1,2]].map(([a,b])=>Rune.triples[[e,more[a],more[b]].sort().join(' ')].name).join(', ')+'. After wave 10: '+Rune.ways[selectedGov[0]].map(w=>'<i>'+w.name+'</i>').join(' or ')+'.';q('.spell43').innerHTML='<b>'+s[0]+'</b> '+s[1]
+  q('.trait43').innerHTML='<b>'+Rune.traits[e]+'</b><span>'+Rune.schoolRules[e]+'</span><span>Can learn '+more.map(k=>word(k,Rune.traits[k]+'\n'+Rune.schoolRules[k])).join(', ')+'. Hybrids: '+list(t=>t.hybrid&&!t.triple)+'. Ultimate: '+list(t=>t.ultimate)+'. Triples: '+list(t=>t.triple)+'. After wave 10: '+Rune.ways[selectedGov[0]].map(w=>word(w.name,w.text+'\n− '+w.price)).join(' or ')+'.</span>';q('.spell43').innerHTML='<b>'+s[0]+'</b> '+s[1]
  }
  $('govs').addEventListener('click',show)
  $('resume').addEventListener('click',show)
@@ -63,6 +64,7 @@ const hud43=(()=>{
  const notice=$('notice');let toast=0
  new MutationObserver(()=>{if(!notice.textContent)return;notice.classList.add('show43');clearTimeout(toast);toast=setTimeout(()=>notice.classList.remove('show43'),4200)}).observe(notice,{childList:true,characterData:true,subtree:true})
  const set=(n,v)=>{if(n.textContent!==v)n.textContent=v}
+ const about=(n,v)=>{if(n.dataset.tip!==v)n.dataset.tip=v}
  let beat=0,shown=null
  function tick(now){
   requestAnimationFrame(tick)
@@ -76,11 +78,38 @@ const hud43=(()=>{
   $('invoke').disabled=!ready
   hero.classList.toggle('ready43',ready)
   set(q('b',hero),Rune.spells[g.gov[1]][0]);set(q('small',hero),g.casted&&g.active?'Used this wave':ready?'Tap to cast':g.mana<50?Math.floor(g.mana)+' / 50 mana':'Ready in battle')
+  about(hero,Rune.spells[g.gov[1]][0]+'\n'+Rune.spells[g.gov[1]][1]+'\n50 mana, once per wave')
   set($('next43'),Rune.waveInfo(g.wave+(g.active?0:1),g))
   $('pause').dataset.paused=paused;$('next').classList.toggle('busy43',g.active)
   stats[2].classList.toggle('low43',g.lives<=5)
  }
  requestAnimationFrame(tick)
+
+ /* ---------- tooltips: anything with data-tip, first line is the heading ---------- */
+ for(const [n,text] of [
+  [stats[0],'Gold\nBuilds and upgrades towers. Comes from kills and cleared waves.'],[stats[1],'Wood\nOpens schools, halls, the ultimate and more. One after every fifth wave.'],
+  [stats[2],'Lives\nEvery enemy that gets through costs one, a boss five. The last boss ends the run.'],[wave,'Wave\nTap to see what is coming.'],
+  [$('researchTab'),'Wood\nSpend it on schools, halls, your ultimate or a champion.'],[$('overviewTab'),'Overview\nYour way and relics, armor table, enemies and battle report.'],[$('prefs'),'Settings\nSound, view, save and restart.'],
+  [$('hardMode'),'Veteran\nEnemies have more health, up to 35% extra from wave 20 on.'],[$('train'),'Training\nTry towers with 20 wood and plenty of gold. Your save stays untouched.'],
+  [$('trial').parentElement,'Challenge\nAn extra limit for this run: 12 combat towers at most, or a single life.'],[$('adventure').parentElement,'Boss relics\nAfter every boss you choose one of three relics. Enemies are a little tougher.'],[$('infinite').parentElement,'Endless\nThe run goes on after wave 40.']
+ ])n.dataset.tip=text
+ const bubble=el('div','tip62','<b></b><span></span>');bubble.setAttribute('role','tooltip');document.body.append(bubble)
+ let owner=null,said='',wait=0
+ function hush(){clearTimeout(wait);owner=null;said='';bubble.classList.remove('on62')}
+ function speak(){
+  const text=owner?.isConnected?owner.dataset.tip:'';if(!text)return hush()
+  if(said!==text){said=text;const [head,...rest]=text.split('\n');bubble.firstChild.textContent=head;bubble.lastChild.textContent=rest.join('\n')}
+  const a=owner.getBoundingClientRect(),w=bubble.offsetWidth,h=bubble.offsetHeight,above=a.top-h-10
+  bubble.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,a.left+a.width/2-w/2)))+'px';bubble.style.top=Math.round(above>8?above:Math.min(innerHeight-h-8,a.bottom+10))+'px'
+  bubble.classList.add('on62')
+ }
+ const listen=(e,ms)=>{const n=e.target.closest?.('[data-tip]');if(n===owner)return;hush();if(n?.dataset.tip){owner=n;wait=setTimeout(speak,ms)}}
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')listen(e,250)})
+ document.addEventListener('focusin',e=>{if(e.target.matches?.(':focus-visible'))listen(e,0)})
+ document.addEventListener('focusout',hush);document.addEventListener('pointerdown',hush);document.addEventListener('scroll',hush,true)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hush()})
+ document.documentElement.addEventListener('pointerleave',hush)
+ setInterval(()=>{if(said)speak()},300)
  // Number keys pick from the dock.
  addEventListener('keydown',e=>{
   if(!g||g.done||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select'))return

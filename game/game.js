@@ -61,8 +61,8 @@ function basePressure(g,w){
 /* ---------- 4.4: every wave has an idea, a wager and an answer ---------- */
 // n troops, hp and speed multipliers, gap between spawns, gold per kill, good = schools that answer it.
 const themes={
- raid:{name:'Raiding party',tip:'Mixed troops. Cover the north gate.',good:[]},
- swarm:{name:'Goblin flood',tip:'Twice the troops, half the health. Splash and chain hits clear them.',n:1.9,hp:.6,gap:.52,gold:.55,kind:'normal',good:['Area','Chain']},
+ raid:{name:'Raiding party',tip:'Mixed troops.',good:[]},
+ swarm:{name:'Goblin flood',tip:'Almost twice the troops, each with 40% less health. Area and chain hits clear them.',n:1.9,hp:.6,gap:.52,gold:.55,kind:'normal',good:['Area','Chain']},
  iron:{name:'Iron column',tip:'Heavy armor, slow march. Pierce does a third. Use siege and magic.',n:.7,hp:1.5,speed:.86,gap:1.25,gold:1.4,kind:'armor',good:['Siege','Magic']},
  sky:{name:'Sky raid',tip:'Almost only flyers. Ground-only towers cannot touch them.',n:1,hp:1.2,kind:'air',good:['Hits air','Anti-air']},
  night:{name:'Night march',tip:'Shadows halve siege and magic. Holy light and Chaos hurt them.',n:.95,hp:1.05,kind:'shadow',good:['Chaos','Holy']},
@@ -70,7 +70,7 @@ const themes={
  blitz:{name:'Forced march',tip:'Very fast, less health. Slow them before the last bend.',n:1,hp:.88,speed:1.42,good:['Slow','Stop']},
  drums:{name:'War drums',tip:'Drummers make everyone near them 45% faster. Kill the drummers first.',n:1,hp:1.08,role:'Drummer',every:5,good:['Single target','Long range']},
  trolls:{name:'Troll blood',tip:'Wounds close by themselves. Poison, burning ground and marks stop it.',n:.8,hp:1.2,gap:1.15,gold:1.25,regen:.035,good:['Poison','Single target']},
- caravan:{name:'Treasure caravan',tip:'Four carriers haul gold. They cost no life if they escape, but the gold is gone.',n:.95,hp:1.05,role:'Carrier',good:['Single target','Execute']},
+ caravan:{name:'Treasure caravan',tip:'Carriers haul gold. If they escape, they cost no life, but the gold is gone.',n:.95,hp:1.05,role:'Carrier',good:['Single target','Execute']},
  waves:{name:'Three assaults',tip:'Three tight packs with a pause between them. Save a strike for each.',n:1.15,hp:1.08,packs:3,gap:.5,good:['Area','Chain']},
  riders:{name:'Thaw riders',tip:'Nothing slows, stuns or pushes them. Only damage counts.',n:.9,hp:.95,speed:1.12,steady:true,good:['Single target','Area']},
  hunters:{name:'Witch hunters',tip:'Magic does a third. Pierce, siege, poison and Chaos work.',n:.95,hp:1.05,warded:true,good:['Pierce','Siege','Poison','Chaos']},
@@ -95,25 +95,25 @@ const classicWaves=[
  {name:'Red Whelps',icon:'sky',tip:'Flyers.',n:1.05,hp:1.36,speed:1.03,kind:'air',good:['Hits air','Anti-air']},
  {name:'Iron Shredders',icon:'iron',tip:'Heavy armor. Machines: poison has no effect.',n:0.8,hp:0.86,speed:0.78,kind:'armor',mech:true,good:['Siege','Magic']},
  {name:'Giant Rats',icon:'iron',tip:'Heavy armor. Fast.',n:1.05,hp:0.80,speed:1.14,kind:'armor',good:['Siege','Magic','Slow']},
- {name:'Ghosts',icon:'night',tip:'Magic armor. Invisible beyond 1.7 tiles until something hits or reveals them.',n:1.05,hp:0.80,speed:0.92,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals']},
+ {name:'Ghosts',icon:'night',tip:'Magic armor. Invisible from afar until hit or revealed.',n:1.05,hp:0.80,speed:0.92,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals']},
  {name:'Gargoyles',icon:'sky',tip:'Flyers.',n:0.8,hp:1.27,speed:0.90,kind:'air',good:['Hits air','Anti-air']},
  {name:'Wolf Riders',icon:'raid',tip:'Fast.',n:0.8,hp:1.01,speed:1.14,kind:'normal',good:['Slow']},
  {name:'Water Spirits',icon:'raid',tip:'Tough.',n:1.05,hp:1.38,speed:0.86,kind:'normal',good:['Single target']},
  {name:'Bronze Whelps',icon:'sky',tip:'Flyers.',n:1.05,hp:1.39,speed:1.03,kind:'air',good:['Hits air','Anti-air']},
  {name:'Frost Revenants',icon:'raid',tip:'Fast.',n:1.05,hp:1.12,speed:1.20,kind:'normal',good:['Slow']},
- {name:'Blood Shamans',icon:'raid',tip:'In a blood rage, very fast. Fast.',n:0.8,hp:1.06,speed:1.46,kind:'normal',good:['Slow']},
+ {name:'Blood Shamans',icon:'raid',tip:'Very fast.',n:0.8,hp:1.06,speed:1.46,kind:'normal',good:['Slow']},
  {name:'Wyverns',icon:'sky',tip:'Flyers.',n:0.8,hp:1.27,speed:1.05,kind:'air',good:['Hits air','Anti-air']},
- {name:'Shadow Wolves',icon:'night',tip:'Magic armor. Invisible beyond 1.7 tiles until something hits or reveals them. Fast.',n:1.05,hp:0.98,speed:1.14,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals','Slow']},
+ {name:'Shadow Wolves',icon:'night',tip:'Magic armor. Invisible from afar until hit or revealed. Fast.',n:1.05,hp:0.98,speed:1.14,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals','Slow']},
  {name:'Ice Priests',icon:'iron',tip:'Heavy armor.',n:1.05,hp:0.69,speed:1.05,kind:'armor',good:['Siege','Magic']},
  {name:'Battle Golems',icon:'iron',tip:'Heavy armor. Immune to spells: magic does a third.',n:0.8,hp:0.70,speed:1.00,kind:'armor',warded:true,good:['Siege','Chaos']},
  {name:'Bear Druids',icon:'raid',tip:'Tough.',n:0.8,hp:1.48,speed:0.86,kind:'normal',good:['Single target']},
  {name:'Zeppelins',icon:'sky',tip:'Flyers. Machines: poison has no effect.',n:0.8,hp:1.40,speed:0.97,kind:'air',mech:true,good:['Hits air','Anti-air']},
- {name:'Night Stalkers',icon:'night',tip:'Magic armor. Invisible beyond 1.7 tiles until something hits or reveals them.',n:1.05,hp:1.06,speed:1.09,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals']},
+ {name:'Night Stalkers',icon:'night',tip:'Magic armor. Invisible from afar until hit or revealed.',n:1.05,hp:1.06,speed:1.09,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals']},
  {name:'Granite Golems',icon:'iron',tip:'Heavy armor. Immune to spells: magic does a third.',n:0.8,hp:0.61,speed:0.83,kind:'armor',warded:true,good:['Siege','Chaos']},
  {name:'Rogue Mages',icon:'night',tip:'Magic armor.',n:1.05,hp:1.13,speed:1.09,kind:'shadow',good:['Chaos','Holy']},
  {name:'Dragon Hawks',icon:'sky',tip:'Flyers.',n:0.8,hp:1.40,speed:1.00,kind:'air',good:['Hits air','Anti-air']},
  {name:'Chaos Riders',icon:'raid',tip:'Fast.',n:0.8,hp:1.12,speed:1.17,kind:'normal',good:['Slow']},
- {name:'Hellcallers',icon:'night',tip:'Magic armor. Immune to spells: magic does a third. Invisible beyond 1.7 tiles until something hits or reveals them. Fast.',n:1.05,hp:0.90,speed:1.22,kind:'shadow',warded:true,veiled:true,good:['Chaos','Holy','Siege','Reveals','Slow']},
+ {name:'Hellcallers',icon:'night',tip:'Magic armor. Immune to spells: magic does a third. Invisible from afar until hit or revealed. Fast.',n:1.05,hp:0.90,speed:1.22,kind:'shadow',warded:true,veiled:true,good:['Chaos','Holy','Siege','Reveals','Slow']},
  {name:'Frost Wyrms',icon:'sky',tip:'Flyers.',n:0.8,hp:1.35,speed:0.94,kind:'air',good:['Hits air','Anti-air']},
  {name:'Steam Tanks',icon:'iron',tip:'Heavy armor. Machines: poison has no effect.',n:0.8,hp:0.57,speed:0.80,kind:'armor',mech:true,good:['Siege','Magic']},
  {name:'Doom Guards',icon:'raid',tip:'No special trait.',n:1.05,hp:1.17,speed:1.05,kind:'normal',good:['Area','Single target']},
@@ -142,18 +142,18 @@ function themeFor(g,w){
  return draws[key]={id,...themes[id]}
 }
 const strikes={
- Steel:{name:'Arrow volley',cost:25,wait:6,radius:1.6,desc:'Hits the area and breaks armor for 3 s.'},
+ Steel:{name:'Arrow volley',cost:25,wait:6,radius:1.6,desc:'Hits the area and cracks armor: all towers deal 25% more for 3 s.'},
  Fire:{name:'Meteor',cost:30,wait:8,radius:1.5,desc:'Lands after half a second. Heavy damage and burning ground.'},
  Frost:{name:'Deep freeze',cost:25,wait:8,radius:1.6,desc:'Freezes for 1.4 s, then slows. Bosses are only slowed.'},
- Storm:{name:'Thunderbolt',cost:30,wait:7,radius:1.7,desc:'Crushing hit on the strongest enemy, half to four others.'},
- Venom:{name:'Blight cloud',cost:25,wait:7,radius:1.7,desc:'Strong poison for 5 s. Stops healing.'},
+ Storm:{name:'Thunderbolt',cost:30,wait:7,radius:1.7,desc:'Hits the strongest enemy hard, four others with half the force.'},
+ Venom:{name:'Blight cloud',cost:25,wait:7,radius:1.7,desc:'Strong poison that also stops healing.'},
  Arcane:{name:'Rift',cost:35,wait:9,radius:1.4,desc:'Throws enemies back 3 tiles. Bosses resist.'},
- Stone:{name:'Rockfall',cost:30,wait:9,radius:1.3,desc:'Blocks the path. Ground troops are held for 2 s, then slowed.'},
+ Stone:{name:'Rockfall',cost:30,wait:9,radius:1.3,desc:'Holds ground troops for 2 s, then slows them.'},
  Light:{name:'Consecration',cost:25,wait:7,radius:2,desc:'Reveals and marks for 5 s. Frees disabled towers nearby.'},
- Shadow:{name:'Reaping',cost:30,wait:8,radius:1.5,desc:'Kills regular enemies below 40% health. Others lose a tenth.'},
- Wind:{name:'Downburst',cost:25,wait:7,radius:1.9,desc:'Smashes flyers to the ground. Pushes ground troops back a little.'},
- Water:{name:'Spring tide',cost:30,wait:8,radius:1.7,desc:'A wave breaks: ground troops are washed back 2 tiles, everyone is soaked for 8 s.'},
- Jade:{name:'Midas touch',cost:30,wait:9,radius:1.6,desc:'Turns everyone to jade for 1.6 s. Whoever dies within 5 s pays double. Bosses barely stop.'}
+ Shadow:{name:'Reaping',cost:30,wait:8,radius:1.5,desc:'Kills regular enemies below 40% health. Others lose a tenth, bosses 3%.'},
+ Wind:{name:'Downburst',cost:25,wait:7,radius:1.9,desc:'Hits flyers hard and stuns them. Pushes ground troops back a little.'},
+ Water:{name:'Spring tide',cost:30,wait:8,radius:1.7,desc:'Washes ground troops back 2 tiles and soaks everyone for 8 s.'},
+ Jade:{name:'Midas touch',cost:30,wait:9,radius:1.6,desc:'Turns everyone to jade for 1.6 s, bosses only briefly. Whoever dies within 5 s pays double.'}
 }
 function formation(w){
  if(w%40===0)return 'Final escort'
@@ -221,7 +221,7 @@ function setupMap(g,i=0){
 }
 // Special tiles: the same five places on every run of a map. Two are high ground, two are runestones, one is a spring.
 const fieldKinds={
- high:{name:'High ground',text:'Combat towers here reach 25% further.',mark:'▲',color:'#e8d2a0'},
+ high:{name:'High ground',text:'Combat towers here see 25% further.',mark:'▲',color:'#e8d2a0'},
  rune:{name:'Runestone',text:'towers here deal 30% more damage.',mark:'✦',color:'#ffd86a'},
  spring:{name:'Mana spring',text:'Combat towers here attack 20% faster.',mark:'≈',color:'#7fe0ff'}}
 const fieldPlaces=[]
@@ -256,21 +256,21 @@ const ascents=[
  ['Endless ranks','Waves are 15% larger.'],
  ['The Nameless wakes','Enemies have 10% more health again, the last boss 50% more.']]
 const relics=[
- ['Dragonheart','Burning ground lasts twice as long.'],['Royal Seal','+40 gold after each wave.'],['Bloodstone','+20% damage, immediately lose 4 lives.'],['Silver Branch','Gain 1 wood now.'],['Moon Sickle','+25 mana per wave.'],['Griffin Feather','+35% damage against flyers.'],['Hunting Horn','+25% against bosses.'],['Hourglass','Enemies move 8% slower.'],['Iron Crown','+15% damage against armored enemies.'],['Spring Water','Gain 1 life after each wave, up to 25.'],['Comet','+12% Chaos damage.'],['Dawn','+10% damage against all enemies.']
+ ['Dragonheart','Burning ground lasts twice as long.'],['Royal Seal','+40 gold after each wave.'],['Bloodstone','+20% damage, immediately lose 4 lives.'],['Silver Branch','Gain 1 wood now.'],['Moon Sickle','+25 mana per wave.'],['Griffin Feather','+35% damage against flyers.'],['Hunting Horn','+25% damage against bosses.'],['Hourglass','Enemies move 8% slower.'],['Iron Crown','+15% damage against armored enemies.'],['Spring Water','Gain 1 life after each wave, up to 25.'],['Comet','+12% Chaos damage.'],['Dawn','+10% damage against all enemies.']
 ]
 const spells={
- Steel:['Arrow Rain','Hits all enemies for 24% of their maximum health.'],
- Light:['Solar Judgment','Marks all enemies for 10s and reveals cloaked units.'],
- Arcane:['Time Warp','Pushes all enemies back four tiles and slows them for 6s.'],
- Stone:['Earthsplitter','Stuns ground units for 4s.'],
- Frost:['Ice Age','Slows all enemies for 10s.'],
- Fire:['Inferno','Ignites the ground beneath every enemy.'],
- Storm:['Storm Verdict','Hits the five strongest enemies for 45%.'],
- Venom:['Spore Flood','Poisons all enemies for 6s, dealing 4% per second.'],
- Wind:['Wind Wall','Pushes enemies back and hits flyers for 65%.'],
- Shadow:['Soul Reaper','Kills regular enemies below 60% health and hits bosses for 12%.'],
- Water:['The Great Flood','Washes all ground troops back three tiles and soaks everyone for 10s.'],
- Jade:['Mandate of Heaven','Takes 15% of its full health from every enemy, bosses 4%. Whoever dies within 8s pays double.']
+ Steel:['Arrow Rain','Takes 24% of their full health from all enemies, bosses 6%.'],
+ Light:['Solar Judgment','Marks all enemies for 10 s and reveals the invisible.'],
+ Arcane:['Time Warp','Throws all enemies back four tiles, bosses one, and slows them for 6 s.'],
+ Stone:['Earthsplitter','Stuns ground troops for 4 s, bosses only briefly.'],
+ Frost:['Ice Age','Slows all enemies for 10 s, bosses for 5.'],
+ Fire:['Inferno','Sets the ground beneath every enemy on fire for 2 s.'],
+ Storm:['Storm Verdict','Takes 45% of their full health from the five strongest enemies, bosses 11%.'],
+ Venom:['Spore Flood','Poisons all enemies for about 20% of their full health, bosses 5%.'],
+ Wind:['Wind Wall','Takes 65% of their full health from flyers and throws everyone else back two tiles.'],
+ Shadow:['Soul Reaper','Kills regular enemies below 60% health. Bosses lose 12%.'],
+ Water:['The Great Flood','Washes all ground troops back three tiles and soaks everyone for 10 s.'],
+ Jade:['Mandate of Heaven','Takes 15% of its full health from every enemy, bosses 4%. Whoever dies within 8 s pays double.']
 }
 /* ---------- roster: three towers per school plus four behind its hall (choose two), ultimates, 21 hybrids ---------- */
 // Hall towers with a power of their own:
@@ -387,18 +387,18 @@ const curseAt=[12,42,85]
 const hotAt=2,burnAt=4,eruptAt=7,coldAt=5,whirlEvery=10,drift=.92
 const voltsAt=5,runesAt=10
 const shoots=t=>t.damage>0,natures={
- Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target. Crossfire: hits by Steel towers from opposite sides crack it far deeper, and hits from three sides around it surround the enemy and stop it for a moment',minus:'25% less damage to bosses',shape(t){t.damage=Math.round(t.damage*.92);t.crack??=[.1,2];t.bossX??=.75}},
- Fire:{plus:'always hits an area, 40% more damage. Every attack heats the road under its victims: hot road burns, and road that two different Fire towers have heated erupts, strikes everyone around and heats the tiles beside it',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.4);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
- Frost:{plus:'every hit slows and leaves cold behind. Whoever has taken '+coldAt+' colds freezes solid for a moment and passes cold on to everyone close by',minus:'10% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
- Storm:{plus:'longest range, every shot jumps to another enemy. Every hit leaves a charge, at '+voltsAt+' charges the enemy discharges into everyone near it. What the dice deny a hit is not lost, it waits in the charge',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
- Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
- Arcane:{plus:'every hit switches off abilities for a second and writes a rune, '+runesAt+' runes throw the enemy back a tile. Whoever walks a stretch of road again takes 8% more from all towers there for each tile it was thrown, up to 32%',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
- Stone:{plus:'25% more damage, every sixth hit stuns. Stone towers that touch form a bastion: from 2 on, a stun by one makes the others fire at once, from 3 on they raise a barricade on the road, stronger with 4',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
- Light:{plus:'every hit reveals and marks for a second: everyone deals 25% more. Two Light towers in one row, column or diagonal, four tiles apart at most, join in a beam across the road that marks and burns. Where two beams cross, it burns three times as hot',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
- Shadow:{plus:'grows with every death in range, past any armor. Deaths in its range curse the road where they happen, for the whole run: '+curseAt[0]+' on one tile slow ground troops there by a sixth, after '+curseAt[1]+' hands reach out and hold them, after '+curseAt[2]+' a ghost rises there in every wave',minus:'10% shorter range, 8% less damage of its own',shape(t){t.damage=Math.round(t.damage*.92);t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
- Wind:{plus:'fast, 1.5× damage against flyers. Three different Wind towers on one enemy within 3 s lift it off the ground, its fall hurts everyone beside it',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
- Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost. Where two Water towers reach the same road, a current slows soaked ground troops further, and where three do, a whirlpool drags them together and back',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
- Jade:{plus:'every wave a tower stands adds 4% damage, up to +40%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.4]}}
+ Steel:{plus:'every hit cracks armor: all towers deal 10% more for 2 s',minus:'25% less damage to bosses',rule:['Crossfire','An enemy hit by Steel towers from opposite sides takes 18% more from all towers. Hit from three sides around it, it also stops for 0.8 s and takes 30% more.'],shape(t){t.damage=Math.round(t.damage*.92);t.crack??=[.1,2];t.bossX??=.75}},
+ Fire:{plus:'hits an area, 40% more damage',minus:'short range, cannot hit flyers',rule:['Burning road','Attacks heat the road, and hot road burns. If two different Fire towers have heated it, it erupts, hits everyone around and heats the tiles beside it.'],shape(t){t.hits='g';t.damage=Math.round(t.damage*1.4);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
+ Frost:{plus:'every hit slows',minus:'10% less damage',rule:['Freezing solid','Every hit chills. At '+coldAt+' colds an enemy freezes solid for a moment and chills everyone close by. Champions need '+(coldAt+2)+', bosses are only slowed.'],shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
+ Storm:{plus:'long range, every shot jumps to another enemy',minus:'damage is a roll of the dice',rule:['Discharge','Every hit leaves a charge. At '+voltsAt+' charges the enemy discharges and hits everyone near it. Damage lost to low rolls is added then.'],shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
+ Venom:{plus:'every hit poisons. Poison adds up, ignores armor and stops healing',minus:'slow to kill, poison is useless against machines',rule:['Reactions','Two of these on one enemy react. Poison + spores hold it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s.'],shape(t){t.tox??=.9}},
+ Arcane:{plus:'every hit switches off abilities for 1 s',minus:'attacks 8% slower',rule:['Déjà vu','After '+runesAt+' hits an enemy is thrown back a tile. On road it has to walk again it takes 8% more from all towers for each tile it was thrown, up to 32%.'],shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
+ Stone:{plus:'25% more damage, every 6th attack stuns',minus:'cannot hit flyers',rule:['Bastion','Stone towers that touch, corners included, work together. If one stuns, the others fire at once. Three keep a barricade on the road, four a stronger one.'],shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
+ Light:{plus:'every hit reveals and marks for 1 s: everyone deals 25% more',minus:'20% less damage of its own',rule:['Beams','Two Light towers in one row, column or diagonal, up to 4 tiles apart and with road between them, join in a beam that marks and burns. Where beams cross, it burns three times as hot.'],shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
+ Shadow:{plus:'ignores armor, every death in range adds 0.3% damage, up to 30%',minus:'10% shorter range, 8% less damage of its own',rule:['Cursed ground','Deaths in range curse the road tile for the whole run. '+curseAt[0]+' deaths slow ground troops there, '+curseAt[1]+' make hands hold them, '+curseAt[2]+' raise a ghost in every wave.'],shape(t){t.damage=Math.round(t.damage*.92);t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
+ Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',rule:['Updraft','Three different Wind towers on one enemy within 3 s lift it off the ground. Its fall hurts everyone beside it.'],shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
+ Water:{plus:'every hit soaks for 4 s: 15% slower, 25% more damage from Storm and Frost',minus:'up to 30% weaker at the edge of its range',rule:['Current','Where two Water towers reach the same road, a current slows soaked ground troops further. Where three do, a whirlpool drags them together and back every '+whirlEvery+' s.'],shape(t){t.wet=4;t.fade=.3}},
+ Jade:{plus:'every wave a tower stands adds 4% damage, up to 40%',minus:'starts 10% weaker',rule:['Awakening','Towers awaken after 5 waves and again after 12. Upgrades do not interrupt that.'],shape(t){t.patina=[.04,.4]}}
 }
 for(const el in roster)for(const t of roster[el])if(shoots(t))natures[el].shape(t)
 // Ultimates: one large thing per Governor that shapes the whole map. What it does stands in riteText,
@@ -491,12 +491,12 @@ const wakeAt=[5,12]
 const updraftForce=.35,voltForce=.4
 const awakenings={
  'Jade Idol':[{herald:1,repeat:6},{repeat:4},'Towers next to it awaken a wave earlier, and every 6th attack strikes twice','every 4th'],
- 'Temple Gong':[{resound:1},{resound:2},'Every stroke also rings from the nearest other tower of yours, at half force','from the two nearest'],
+ 'Temple Gong':[{resound:1},{resound:2},'Every stroke also rings from your nearest tower within 6 tiles, at half force','from the two nearest'],
  'Bonsai Garden':[{bloom:7},{bloom:5},'Towers in its range strike twice with every 7th attack, whatever their school','every 5th'],
- 'Dragon Shrine':[{hover:1},{hover:2},'The dragon circles for a second over the thickest crowd','for two'],
+ 'Dragon Shrine':[{hover:1},{hover:2},'The dragon circles over the thickest crowd for 1 s','for 2 s'],
  'Scales of Fate':[{hush:4},{hush:7},'Whoever is weighed loses its abilities for 4 s','for 7 s'],
- 'Toll Gate':[{hire:8},{hire:5},'Every 8th payer hires a guard who holds the road for 8 s','every 5th'],
- 'The Old Master':[{learn:2},{learn:3},'He learns from two neighbors, if he is a student','from three']
+ 'Toll Gate':[{hire:8},{hire:5},'Every 8th payer hires a guard who blocks the road for 8 s','every 5th'],
+ 'The Old Master':[{learn:2},{learn:3},'with Student, he learns from two neighbors','from three']
 }
 const awakening=t=>awakenings[t.name]||(shoots(t)||t.damage?[{repeat:7},{repeat:5},'Every 7th attack strikes twice','every 5th']:null)
 const jadeRule=t=>t.element==='Jade'&&!!awakening(t)
@@ -540,52 +540,52 @@ const triples={
  'Fire Jade Light':{name:'Sun Emperor',damage:215,rate:1,range:3.6,type:'Holy',splash:[1.4,.6],rite:['decree',14],decree:[5,.6]}
 }
 const riteText={
- column:(t,v)=>'Every '+t.rite[1]+' s '+v+' knights march out of the castle and fight their way up the road. They stop up to '+v+' ground enemies at once and strike everyone around them until they fall. Two more knights per upgrade, and they hold out longer.',
- focus:(t,v)=>'One endless beam for the whole map: it clings to its victim until it is dead, then leaps to the next one. Every kill makes it '+pc(v[0])+' stronger until the wave ends, up to +'+pc(v[1])+', 100 points more per upgrade.',
- sun:(t,v)=>'A second sun stands over the map. It burns every enemy, everywhere, for '+pc(v)+' of its damage per second, and grows hotter all wave long, up to four times as hot after 36 s. 10 points more per upgrade.',
- glaciate:(t,v)=>'The road freezes over from the castle up to the gates, one tile every '+t.glaciate+' s. Ground troops on the ice are slowed, take 20% damage per second and freeze solid for 1.2 s now and then. Half of the ice stays for the next wave. Grows faster with every upgrade.',
- sky:(t,v)=>'Every hit of a Storm tower charges the sky. After '+v+' hits lightning strikes every enemy on the map for 220% damage. 15 hits fewer per upgrade.',
- vines:(t,v)=>'Its roots creep along the road: they start with four tiles and claim '+v+' more after every wave, for the rest of the run. Ground troops in the thorns wade 25% slower and are poisoned all the time. One tile more per wave with each upgrade.',
- moon:(t,v)=>'Night falls over the map. Every second regular enemy that dies, anywhere, rises again and fights for you for 10 s. Up to '+v+' at once, three more per upgrade.',
- dawn:(t,v)=>'The first enemy that reaches the castle in a wave brings the sunrise: it costs no life, everyone is hit, marked and blinded, and regular enemies run back toward the gate for '+v+' s, 1 s more per upgrade. Not bosses or Thaw riders.',
- chasm:(t,v)=>'Every '+t.rite[1]+' s it tears a chasm into the road. Regular ground enemies fall in and are gone, until it has swallowed '+v+'. Champions count twice. Two more per upgrade. Bosses are only hit.',
- eye:(t,v)=>'Every '+t.rite[1]+' s a hurricane leaves the castle and rolls up the road. It sweeps up to '+v+' regular enemies along and drops them at their gate. Two more per upgrade. Bosses and Thaw riders are only hit.',
- prey:(t,v)=>'Every '+t.rite[1]+' s the Leviathan rises beside the map and takes the toughest enemy, wherever it is. Bosses are only bitten, for '+pc(v)+' damage. Comes sooner with every upgrade.',
- circle:(t,v)=>'A huge dragon circles over the map all wave long. Every '+t.circle+' s it breathes fire on the thickest crowd: everyone within 1.4 tiles is hit and the road burns. Breathes faster with every upgrade.',
- nova:(t,v)=>'His men are ice: a soldier who falls bursts, hits everyone within '+v[0]+' tiles for '+pc(v[1])+' damage and freezes them for 1.5 s, half a second longer per upgrade.',
- slide:(t,v)=>'Every '+t.rite[1]+' s a glacier slides '+v+' tiles up the road and shoves all ground troops before it back toward the gate. Two tiles more per upgrade. Bosses and Thaw riders stand firm.',
- returns:(t,v)=>'No oath is broken lightly: the first '+v+' enemies that reach the castle in a wave cost no life. They stand at their gate again, with 70% of their health. Two more per upgrade. Not bosses.',
- mad:(t,v)=>'Its target goes mad for '+v[0]+' s: it stops and claws at the nearest enemy for '+pc(v[1])+' of its own full health per second. Half a second longer per upgrade. Not bosses or Thaw riders.',
- zodiac:(t,v)=>'It lives on your mana: for every '+v[0]+' mana you spend, a star falls on the toughest enemy on the map for '+pc(v[1])+' damage and hits everyone within 1.7 tiles. Each upgrade needs 8 mana less.',
- bare:()=>'Nothing holds before the truth: enemies in its range have no armor, no wards, no invisibility, no abilities and no healing, for any tower. Each upgrade widens the circle by 0.5 tiles.',
- crater:(t,v)=>'Every '+t.rite[1]+' s a meteor falls on the thickest crowd, anywhere on the map, for 400% damage. Its crater closes the road like a wall for '+v+' s against one enemy, 2 s more per upgrade.',
- open:(t,v)=>'Every '+t.rite[1]+' s it opens a gate to hell on the road for '+v+' s, 1 s more per upgrade. Whoever walks in loses half of what health is left and has to start over at the gate, once each. Not bosses or Thaw riders.',
- rebirth:(t,v)=>'It scorches everyone within a tile of its victim. After '+v[0]+' kills it burns to ash, hits everyone within 2.2 tiles for '+pc(v[1])+' damage and rises again. Each upgrade needs 2 kills less.',
- endless:()=>'Time does not heal here: poison and slows do not wear off inside its range, no matter which tower they come from. Each upgrade widens the circle by 0.3 tiles.',
- gust:(t,v)=>'Every '+t.rite[1]+' s a front of poison and hail sweeps the whole map from the castle to the gates: everyone takes 200% damage and is blown back '+v+' tiles, half a tile more per upgrade.',
- halt:(t,v)=>'Every '+t.rite[1]+' s time stands still on the whole map for '+v+' s, 0.5 s more per upgrade. Only your towers go on. Even Thaw riders stop, bosses move at half speed.',
- temper:(t,v)=>'Every '+t.rite[1]+' s it forges a thunder charge for the strongest tower within 2.6 tiles: its next attack hits '+v+' times as hard. One more tower per upgrade.',
- heat:(t,v)=>'Runs hot: every attack makes it '+pc(v[0])+' faster. At '+v[1]+' it erupts, hits everyone within 3 tiles for '+pc(v[2])+' damage, and starts cold again. Each upgrade adds 200 points to the eruption.',
- overkill:(t,v)=>'Wastes nothing: whatever a killing shot has left over flies on to the next toughest enemy with '+pc(v)+' of its force, and on, until it is used up. 20 points more per upgrade.',
- corpse:(t,v)=>'The dead stay: a ground enemy that dies in its range freezes where it stands and blocks the road for '+v+' s against one enemy, 1 s more per upgrade. Up to three at once.',
- colossus:(t,v)=>'After '+v+' deaths anywhere on the map the colossus under it wakes, marches from the castle to the gate and tramples everyone on the way. Three deaths fewer per upgrade.',
- bogged:(t,v)=>'The road in its range is a freezing bog: each second in it makes ground troops '+pc(v)+' slower, up to 70%, and they shake it off only slowly outside. Three points more per upgrade.',
- dusk:(t,v)=>'Turns from day to night every '+v+' s. By day it jumps to two enemies more and marks them all for 3 s. By night it kills regular enemies below 20% health and hits bosses for double.',
- knell:(t,v)=>'Tolls after every '+v[0]+' deaths on the map: every enemy, wherever it is, loses '+pc(v[1])+' of its full health, bosses 1%. Two points more per upgrade.',
- dynamo:(t,v)=>'Souls drive your towers: every death in its range makes all towers there attack '+pc(v[0])+' faster until the wave ends, up to +'+pc(v[1])+', 15 points more per upgrade.',
- uplift:(t,v)=>'Raises the towers around it: those within its range hit both ground troops and flyers and see '+pc(v)+' further, 10 points more per upgrade.',
- vigil:(t,v)=>'Keeps watch over the castle: the closer the front runner gets, the faster it fires, up to '+(1+v)+' times as fast at the gate.',
- gas:(t,v)=>'Every shell leaves plague gas on the road for '+v+' s, 1.5 s more per upgrade. The cloud keeps growing, poisons everyone inside twice a second and stops all healing.',
- arsenal:(t,v)=>'Fires for all of them: every shell carries '+pc(v)+' of one attack of every other tower on the map on top, 10 points more per upgrade.',
- tar:(t,v)=>'Every '+t.rite[1]+' s all road in its range fills with burning tar for '+v+' s, 1 s more per upgrade. It burns for 60% damage per second and slows.',
- scatter:(t,v)=>'Every '+t.rite[1]+' s a fire storm lifts the thickest crowd within 1.8 tiles and scatters it: everyone lands up to '+v+' tiles further back, two more per upgrade. Not bosses or Thaw riders.',
- steam:(t,v)=>'Cold, then heat: the first hit slows for 3 s. The next hit on a slowed enemy uses that up in a blast of steam: everyone within '+v[0]+' tiles takes '+pc(v[1])+' damage. 40 points more per upgrade.',
- ebb:(t,v)=>'Every '+t.rite[1]+' s high tide covers the whole road for '+v+' s, 1 s more per upgrade. All ground troops are soaked and drift back toward the gate instead of marching on. Bosses wade on slowly, Thaw riders do not care.',
- typhoon:(t,v)=>'A typhoon rages all wave long and hunts the thickest crowd. It hits everyone within '+v[0]+' tiles for '+pc(v[1])+' damage per second and grows with every enemy that dies in it, up to 2.6 tiles. 40 points more per upgrade.',
- evergreen:(t,v)=>'While it stands, every tower on the map gains '+pc(v[0])+' damage for each wave it has stood, up to +'+pc(v[1])+', 15 points more per upgrade.',
- transmute:(t,v)=>'Every '+t.rite[1]+' s it turns the toughest regular enemy in range into gold: it is gone and pays '+v+' times its bounty, one more per upgrade.',
- mercy:(t,v)=>'Regular enemies it brings below '+pc(v[0])+' health or kills lay down their arms and guard the road for you until they fall. They hold for '+v[1]+' s against one enemy, 4 s more per upgrade. Up to four at once.',
- decree:(t,v)=>'Every '+t.rite[1]+' s the emperor speaks: for '+v[0]+' s, 1 s more per upgrade, all your towers attack '+pc(v[1])+' faster.'
+ column:(t,v,L,per)=>'Every '+t.rite[1]+' s '+(v+2*L)+' knights'+per('+2')+' march out of the castle and up the road. They stop as many ground enemies at once and strike them until they fall.',
+ focus:(t,v,L,per)=>'One endless beam that reaches the whole map and stays on its victim until it is dead. Every kill makes it '+pc(v[0])+' stronger until the wave ends, up to +'+pc(v[1]+L)+per('+100 points')+'.',
+ sun:(t,v,L,per)=>'A second sun burns every enemy on the map for '+pc(v+.1*L)+' of its damage per second'+per('+10 points')+'. It gets up to four times as hot over 36 s.',
+ glaciate:(t,v,L)=>'Ice grows from the castle toward the gates, one tile every '+t.glaciate+' s'+(L<2?', faster with each upgrade':'')+'. Ground troops on it are slowed, take 20% damage per second and freeze now and then. Half of the ice stays for the next wave.',
+ sky:(t,v,L,per)=>'After '+(v-15*L)+' hits by Storm towers'+per('−15')+' lightning strikes every enemy on the map for 220% damage.',
+ vines:(t,v,L,per)=>'Thorns cover four road tiles and '+(v+L)+' more'+per('+1')+' after every wave. Ground troops in them are poisoned and 25% slower.',
+ moon:(t,v,L,per)=>'Every second regular enemy that dies, anywhere, rises and fights for you for 10 s. Up to '+(v+3*L)+' at once'+per('+3')+'.',
+ dawn:(t,v,L,per)=>'The first enemy that reaches the castle in a wave costs no life. Instead everyone on the map takes 200% damage, is marked for 6 s, and regular enemies run back for '+(v+L)+' s'+per('+1 s')+'. Not bosses.',
+ chasm:(t,v,L,per)=>'Every '+t.rite[1]+' s it tears a chasm into the road that swallows '+(v+2*L)+' regular ground enemies'+per('+2')+'. Champions count twice, bosses are only hit.',
+ eye:(t,v,L,per)=>'Every '+t.rite[1]+' s a hurricane rolls up the road from the castle and carries up to '+(v+2*L)+' regular enemies'+per('+2')+' back to their gate. Bosses and Thaw riders are only hit.',
+ prey:(t,v,L)=>'Every '+t.rite[1]+' s'+(L<2?', sooner with each upgrade,':'')+' the Leviathan devours the toughest enemy on the map. Bosses take '+pc(v)+' damage instead.',
+ circle:(t,v,L)=>'A dragon circles over the map. Every '+t.circle+' s'+(L<2?', faster with each upgrade,':'')+' it breathes fire on the thickest crowd: everyone within 1.4 tiles is hit and the road burns.',
+ nova:(t,v,L,per)=>'A soldier who falls bursts: everyone within '+v[0]+' tiles takes '+pc(v[1])+' damage and freezes for '+(1.5+.5*L)+' s'+per('+0.5 s')+'.',
+ slide:(t,v,L,per)=>'Every '+t.rite[1]+' s a glacier slides '+(v+2*L)+' tiles up the road'+per('+2')+' and pushes ground troops back. Bosses and Thaw riders stand firm.',
+ returns:(t,v,L,per)=>'The first '+(v+2*L)+' enemies'+per('+2')+' that reach the castle in a wave cost no life. They start again at their gate with 70% of their health. Not bosses.',
+ mad:(t,v,L,per)=>'Its target goes mad for '+(v[0]+.5*L)+' s'+per('+0.5 s')+': it stops and hurts the nearest enemy for '+pc(v[1])+' of its own full health per second. Not bosses or Thaw riders.',
+ zodiac:(t,v,L,per)=>'For every '+(v[0]-8*L)+' mana you spend'+per('−8')+' a star falls on the toughest enemy: '+pc(v[1])+' damage to everyone within 1.7 tiles.',
+ bare:(t,v,L,per)=>'Enemies in its range have no armor, wards, invisibility or healing, for any tower. All but bosses lose their abilities'+per('+0.5 tiles range')+'.',
+ crater:(t,v,L,per)=>'Every '+t.rite[1]+' s a meteor hits the thickest crowd on the map for 400% damage. Its crater blocks the road for '+(v+2*L)+' s against one enemy'+per('+2 s')+'.',
+ open:(t,v,L,per)=>'Every '+t.rite[1]+' s a gate to hell opens on the road for '+(v+L)+' s'+per('+1 s')+'. Whoever walks in loses half of their remaining health and starts over, once each. Not bosses or Thaw riders.',
+ rebirth:(t,v,L,per)=>'It also scorches everyone within a tile of its victim. After '+(v[0]-2*L)+' kills'+per('−2')+' it explodes for '+pc(v[1])+' damage within 2.2 tiles and rises again.',
+ endless:(t,v,L,per)=>'Poison and slows from any tower do not wear off in its range'+per('+0.3 tiles')+'.',
+ gust:(t,v,L,per)=>'Every '+t.rite[1]+' s a front sweeps the whole map: everyone takes 200% damage and is blown back '+(v+.5*L)+' tiles'+per('+0.5')+'.',
+ halt:(t,v,L,per)=>'Every '+t.rite[1]+' s time stops for all enemies for '+(v+.5*L)+' s'+per('+0.5 s')+', even for Thaw riders. Bosses move at half speed.',
+ temper:(t,v,L,per)=>'Every '+t.rite[1]+' s it charges the '+(L?(L+1)+' strongest towers':'strongest tower')+' within 2.6 tiles'+per('+1 tower')+': the next attack hits '+v+' times as hard.',
+ heat:(t,v,L,per)=>'Every attack makes it '+pc(v[0])+' faster. After '+v[1]+' it erupts for '+pc(v[2]+2*L)+' damage'+per('+200 points')+' within 3 tiles and starts again.',
+ overkill:(t,v,L,per)=>'Whatever a killing shot has left over flies on to the next toughest enemy with '+pc(v+.2*L)+' of its force'+per('+20 points')+', until it is used up.',
+ corpse:(t,v,L,per)=>'Ground enemies that die in its range freeze and block the road for '+(v+L)+' s against one enemy'+per('+1 s')+'. Up to three at once.',
+ colossus:(t,v,L,per)=>'After '+(v-3*L)+' deaths anywhere'+per('−3')+' a colossus marches from the castle to the gate and tramples all ground enemies on the way.',
+ bogged:(t,v,L,per)=>'Each second in its range makes ground troops '+pc(v+.03*L)+' slower'+per('+3 points')+', up to 70%, bosses 30%. Outside it wears off slowly.',
+ dusk:(t,v)=>'Changes every '+v+' s. By day it jumps to two more enemies and marks for 3 s. By night it kills regular enemies below 20% health and hits bosses twice as hard.',
+ knell:(t,v,L,per)=>'After every '+v[0]+' deaths on the map every enemy loses '+pc(v[1]+.02*L)+' of their full health'+per('+2 points')+', bosses 1%.',
+ dynamo:(t,v,L,per)=>'Every death in its range makes the towers there attack '+pc(v[0])+' faster until the wave ends, up to +'+pc(v[1]+.15*L)+per('+15 points')+'.',
+ uplift:(t,v,L,per)=>'Towers in its range hit both ground troops and flyers and see '+pc(v+.1*L)+' further'+per('+10 points')+'.',
+ vigil:(t,v)=>'The closer the front runner gets to the castle, the faster it fires, up to '+(1+v)+' times as fast.',
+ gas:(t,v,L,per)=>'Every shell leaves a growing cloud for '+(v+1.5*L)+' s'+per('+1.5 s')+' that poisons twice a second and stops healing.',
+ arsenal:(t,v,L,per)=>'Every shell adds '+pc(v+.1*L)+' of one attack of every other tower on the map'+per('+10 points')+'.',
+ tar:(t,v,L,per)=>'Every '+t.rite[1]+' s all road in its range fills with burning tar for '+(v+L)+' s'+per('+1 s')+'. It slows and burns for 60% damage per second.',
+ scatter:(t,v,L,per)=>'Every '+t.rite[1]+' s a fire storm hurls the thickest crowd within 1.8 tiles up to '+(v+2*L)+' tiles back'+per('+2')+'. Not bosses or Thaw riders.',
+ steam:(t,v,L,per)=>'The first hit slows for 3 s. The next one turns that into steam: '+pc(v[1]+.4*L)+' damage'+per('+40 points')+' to everyone within '+v[0]+' tiles.',
+ ebb:(t,v,L,per)=>'Every '+t.rite[1]+' s high tide covers the whole road for '+(v+L)+' s'+per('+1 s')+': ground troops are soaked and drift back toward the gate. Bosses are only slowed, Thaw riders march on.',
+ typhoon:(t,v,L,per)=>'A typhoon hunts the thickest crowd all wave long. It deals '+pc(v[1]+.4*L)+' damage per second'+per('+40 points')+' within '+v[0]+' tiles and grows with every enemy that dies in it, up to 2.6 tiles.',
+ evergreen:(t,v,L,per)=>'All your towers gain '+pc(v[0])+' damage for each wave they have stood, up to +'+pc(v[1]+.15*L)+per('+15 points')+'.',
+ transmute:(t,v,L,per)=>'Every '+t.rite[1]+' s it turns the toughest regular enemy in range into gold for '+(v+L)+' times its bounty'+per('+1')+'.',
+ mercy:(t,v,L,per)=>'Regular ground enemies it brings below '+pc(v[0])+' health change sides and block the road for '+(v[1]+4*L)+' s against one enemy'+per('+4 s')+'. Up to four at once.',
+ decree:(t,v,L,per)=>'Every '+t.rite[1]+' s all your towers attack '+pc(v[1])+' faster for '+(v[0]+L)+' s'+per('+1 s')+'.'
 }
 const hybridKey=(a,b)=>[a,b].sort().join(' ')
 const halls={Steel:'Workshop',Fire:'Foundry',Frost:'Ice Vault',Storm:'Generator',Venom:'Hothouse',Arcane:'Library',Stone:'Quarry',Light:'Cathedral',Shadow:'Necropolis',Wind:'Aviary',Water:'Tidehouse',Jade:'Monastery'}
@@ -596,6 +596,8 @@ const growth=[1,1.9,3.2],calm=[1,1.9,2.6],growthOf=t=>t.master&&!t.gold?calm:gro
 // Wood has to pay off: towers behind a wood decision give more damage per gold.
 const worth={hall:1.7,hybrid:2.6,triple:3.8,ultimate:2.4}
 const traits=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<span class="plus56">+ '+n.plus+'.</span> <span class="minus56">− '+n.minus+'.</span>']))
+// The rule of a school counts for its hybrids, triples and ultimate as well.
+const schoolRules=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<b>'+n.rule[0]+'.</b> '+n.rule[1]]))
 const catalogs={}
 function catalogFor(gov){
  if(catalogs[gov[0]])return catalogs[gov[0]]
@@ -605,9 +607,11 @@ function catalogFor(gov){
  add(mine[0],{...ultimateStats[gov[0]],damage:Math.round(ultimateStats[gov[0]].damage*worth.ultimate),name:ultimateNames[gov[0]],cost:1500,id:'ultimate',ultimate:true,max:1})
  for(const el of mine.slice(1))add(mine[0],{...hybrids[hybridKey(mine[0],el)],damage:Math.round(hybrids[hybridKey(mine[0],el)].damage*worth.hybrid),cost:hybrids[hybridKey(mine[0],el)].cost||880,id:'hybrid-'+el,hybrid:el,big:true,chain:[mine[0],el]})
  for(const [a,b] of [[1,2],[1,3],[2,3]]){const chain=[mine[0],mine[a],mine[b]],o=triples[[...chain].sort().join(' ')];add(mine[0],{...o,damage:Math.round(o.damage*worth.triple),cost:1400,id:'triple-'+chain[1]+'-'+chain[2],triple:true,hybrid:chain[1],big:true,max:1,chain})}
- for(const t of list){if(t.hall&&!t.model)t.big=true;if(t.element==='Venom'&&agents[t.name])t.agent=agents[t.name];t.tags=tagsOf(t);t.text=describe(t);if(t.adept)t.adept.text=describe({...t,...t.adept.set}).filter(x=>!t.text.includes(x));if(t.master)t.master.text=describe({...t,...t.master.set}).filter(x=>!t.text.includes(x))}
+ for(const t of list){if(t.hall&&!t.model)t.big=true;if(t.element==='Venom'&&agents[t.name])t.agent=agents[t.name];t.tags=tagsOf(t);t.text=describe(t);if(t.adept)t.adept.text=learned(t,t.adept.set,2);if(t.master)t.master.text=learned(t,t.master.set,3)}
  return catalogs[gov[0]]=list
 }
+// Traits every tower of a school has. Its own line tells them, so the towers do not repeat them.
+const usualOf={Steel:{crack:[.1,2],bossX:.75},Frost:{slow:1.5},Storm:{chain2:[1,.45]},Venom:{tox:.9},Arcane:{silence:1},Stone:{stun:[6,.4]},Light:{mark:1,reveal:true},Shadow:{feast:[.003,.3]},Wind:{airX:1.5}}
 const nth=n=>n+({2:'nd',3:'rd'}[n]||'th')
 const pc=x=>Math.round(x*100)+'%'
 function tagsOf(t){
@@ -625,242 +629,257 @@ function tagsOf(t){
  if(t.reveal||t.bare)r.push('Reveals');if(t.tox||t.gas)r.push('Poison');if(t.exec||t.sink)r.push('Execute');if(t.bossX>1||t.ramp||t.verdict)r.push('Boss hunter');if(t.range>=3.9)r.push('Long range')
  return [...new Set(r)]
 }
-// Card text is written from the numbers above, so it can never disagree with the rules.
-function describe(t){
- const s=[]
- if(t.mode==='aura'){const a=t.aura,p=[];if(a.damage)p.push('+'+pc(a.damage)+' damage');if(a.rate)p.push('+'+pc(a.rate)+' attack speed');if(a.range)p.push('+'+pc(a.range)+' range');s.push('Towers within '+t.range+' tiles get '+p.join(' and ')+'. Equal bonuses do not add up, only the best counts.')}
- if(t.aura&&t.damage)s.push('Towers in its range get '+[t.aura.damage?'+'+pc(t.aura.damage)+' damage':'',t.aura.rate?'+'+pc(t.aura.rate)+' attack speed':''].filter(Boolean).join(' and ')+'.')
- if(t.mode==='gold')s.push('Pays '+t.gold+' gold after every wave. Two at most. Does not fight.')
- if(t.mode==='hold')s.push('Every '+t.rate+' s it stops the first '+(t.many?t.many+' ground enemies':'ground enemy')+' in range for '+t.hold+' s. Bosses only briefly.')
+// Card text is written from the numbers above, so it can never disagree with the rules. A standing tower
+// shows the values of its level, what an upgrade adds follows in brackets until it is fully upgraded.
+// "now" holds what the Governor's way changes: slow, how strong slows are, and mark, how much marks add.
+// What all towers of a school do (usual) stands in the school's own line and is not repeated here.
+function describe(t,now={slow:.45,mark:.25}){
+ const s=[],L=(t.level||1)-1,per=x=>L<2?' ('+x+' per upgrade)':'',num=x=>+x.toFixed(1),many=(n,one,more=one+'s')=>num(n)+' '+(num(n)===1?one:more)
+ const usual=k=>!t.hybrid&&!t.ultimate&&JSON.stringify(t[k])===JSON.stringify(usualOf[t.element]?.[k]),has=k=>t[k]&&!usual(k),rate=num(t.rate/(t.quick?1+t.quick*L:1))
+ const say=(k,text)=>{if(t[k])s.push(text(t[k]))}
+ if(t.mode==='aura'){const a=t.aura,p=[];for(const [k,n] of [['damage','damage'],['rate','attack speed'],['range','range']])if(a[k])p.push('+'+pc(a[k]+.05*L)+' '+n);s.push('Towers within '+t.range+' tiles get '+p.join(' and ')+per('+5 points')+'. Only the best aura of a kind counts.')}
+ if(t.mode==='gold')s.push('Pays '+t.gold+' gold after every wave. You can own two.')
+ if(t.mode==='hold')s.push('Every '+rate+' s it stops the first '+(t.many?t.many+' ground enemies':'ground enemy')+' in range for '+num(t.hold)+' s'+per('+0.4 s')+'. Bosses only briefly.')
  if(t.mode==='pet')s.push('Sends out '+(t.pet||'a golem')+' that hunts the first '+(t.hits==='g'?'ground enemy':'enemy')+' anywhere on the map.')
- if(t.mode==='ward')s.push('The first enemy that gets through in a wave costs no life. Each upgrade covers one more. Bosses still hurt, and a wager is still lost.')
- if(t.mode==='mine')s.push('Lays a mine on the path every '+t.rate+' s, up to '+t.mines+' at a time. Mines stay between waves.')
- if(t.global&&!t.focus)s.push(t.spell?'Reaches the whole map.':'Reaches the whole map and strikes the toughest enemy.')
- if(t.charge)s.push('Builds up +'+pc(t.charge[0])+' per second without a target, up to +'+pc(t.charge[1])+', all in the next hit.')
- if(t.ley)s.push('Your mana is its power: +1% damage for every mana you hold.')
- if(t.opener)s.push(t.opener[1]+'× damage against enemies above '+pc(t.opener[0])+' health.')
- if(t.mode==='grave')s.push('Raises a skeleton for 9 s when the first enemy comes near, then one more after every '+t.souls+' deaths nearby or by its skeletons. Up to '+graveCap+' at once. Does not attack itself.')
- if(t.drag)s.push('Its harpoon hooks the enemy and drags it back '+t.drag+' tiles. Each upgrade pulls 0.4 further. Bosses barely move.')
- if(t.mode==='squad')s.push('Posts '+t.squad+(t.squad===1?' soldier':' soldiers')+' on the road. Each holds up to '+({4:'four'}[t.crowd]||'two')+' ground enemies and fights them until it falls. A new one arrives after '+t.muster+' s. Each upgrade adds a soldier and makes all of them tougher. Bosses trample them, Thaw riders ride past.')
- if(t.mode==='wall')s.push('Walls off the road. No ground enemy gets past before the wall is torn down: it lasts '+t.stand+' s against one, half as long against two. Champions and bosses break it much faster. Rebuilt '+t.rate+' s after it falls. Upgrades make it thicker.')
- if(t.mode==='bless')s.push('The first strike of every wave is free: no mana, no waiting time, half again as strong. Each upgrade blesses one more.')
- if(t.mode==='thrall')s.push('Regular enemies that die nearby, or by its risen, rise again and fight for you for '+t.last+' s. Up to '+t.thralls+' at once, one more per upgrade. Fallen champions hit twice as hard. Does not attack itself.')
- if(t.lava)s.push('Every '+t.rate+' s it pours lava that runs '+t.lava[0]+' tiles up the road, toward the gate, and burns for '+t.lava[1]+' s. Each upgrade adds a tile.')
- if(t.spell==='devour')s.push('Every '+t.rate+' s it swallows the toughest regular enemy in range whole. A champion takes twice as long to digest. Bosses only get bitten. Upgrades make it hungrier.')
- if(t.shatter)s.push('Any slowed or frozen enemy that dies in its range shatters and hits everyone within '+t.shatter[0]+' tiles for '+pc(t.shatter[1])+' of its full health, no matter which tower killed it. That can start a chain.')
- if(t.spell==='freeze')s.push('Every '+t.rate+' s it freezes everything in range solid for '+t.last+' s. Each upgrade adds 0.4 s. Bosses only briefly.')
- if(t.cloud)s.push('Every '+t.rate+' s it sends out a thundercloud that follows the enemies along the road for '+t.cloud[1]+' s and strikes up to '+t.cloud[2]+' below it twice a second.')
- if(t.plague)s.push('Its victims carry the plague: when one dies anywhere, '+pc(t.plague[2])+' of the poison left in it jumps to each of the '+t.plague[0]+' nearest enemies, and so does the plague.')
- if(t.hole)s.push('Every '+t.rate+' s it opens a black hole on the densest group. For '+t.hole[1]+' s it drags everything within '+t.hole[0]+' tiles into one spot and hits twice a second.')
- if(t.roll)s.push('Every '+t.rate+' s it sends a boulder '+t.roll+' tiles up the road, toward the gate. It hits every ground enemy on its way and knocks it back. Each upgrade adds a tile.')
- if(t.lift)s.push('Every '+t.rate+' s a whirlwind lifts the densest group off the ground for '+t.lift[1]+' s and drops it for the same damage again. Lifted enemies count as flyers: anti-air hits them, ground-only towers cannot. Not on bosses or Thaw riders.')
- if(t.spell==='hex')s.push('Every '+t.rate+' s it turns the '+(t.n>1?t.n+' toughest regular enemies':'toughest regular enemy')+' in range into '+(t.n>1?'frogs':'a frog')+' for '+t.last+' s: slow, helpless, no healing, 40% more damage taken. Not on bosses or machines.')
- if(t.spell==='flare')s.push('Every '+t.rate+' s it marks the '+t.n+' toughest enemies in range for '+t.last+' s: everyone deals 25% more to them. Reveals the invisible.')
- if(t.spell==='rewind')s.push('Every '+t.rate+' s it throws the first '+t.n+' enemies in range back '+t.last+' tiles.')
- if(t.rain)s.push('Every '+t.rate+' s a storm falls on the densest group and hits everything within '+t.rain[0]+' tiles twice a second for '+t.rain[1]+' s.')
- if(t.mode==='pulse')s.push('Hits every enemy in range at once. Place it on a bend.')
- if(t.splash)s.push('Blast: enemies within '+t.splash[0]+(t.splash[0]===1?' tile':' tiles')+' take '+pc(t.splash[1])+'.')
- if(t.pierce)s.push('Pierces up to '+t.pierce[0]+' more enemies in line for '+pc(t.pierce[1])+'.')
- if(t.chain2)s.push('Jumps to '+t.chain2[0]+' more enemies for '+pc(t.chain2[1])+'.')
- if(t.multi)s.push('Shoots '+t.multi+' targets at once.')
- if(t.ramp)s.push('Each further hit on the same enemy adds '+pc(t.ramp[0])+', up to +'+pc(t.ramp[1])+'.')
- if(t.pack)s.push('+'+pc(t.pack[0])+' for each other Conductor within 1.6 tiles, up to '+t.pack[1]+'.')
+ if(t.mode==='ward')s.push((L?'The first '+(L+1)+' enemies that get':'The first enemy that gets')+' through in a wave cost'+(L?'':'s')+' no life'+per('+1')+'. Not bosses. A wager is still lost.')
+ if(t.mode==='mine')s.push('Lays a mine on the road every '+rate+' s, up to '+t.mines+'. Mines stay between waves.')
+ if(t.global&&!t.focus&&t.spell!=='downpour')s.push(t.spell?'Reaches the whole map.':'Reaches the whole map and strikes the toughest enemy.')
+ say('charge',v=>'Charges between shots: +'+pc(v[0])+' damage per second, up to +'+pc(v[1])+'.')
+ if(t.ley)s.push('+1% damage for every mana you hold.')
+ say('opener',v=>v[1]+'× damage against enemies above '+pc(v[0])+' health.')
+ if(t.mode==='grave')s.push('Raises a skeleton for 9 s when the first enemy comes near, then one after every '+t.souls+' deaths nearby. Up to '+(t.cap||graveCap)+' at once.')
+ say('drag',v=>'Hooks its target and drags it back '+many(v+.4*L,'tile')+per('+0.4')+'. Bosses barely move.')
+ if(t.mode==='squad')s.push('Posts '+many(t.squad+L,'soldier')+per('+1')+' on the road. Each holds up to '+({4:'four'}[t.crowd]||'two')+' ground enemies until it falls and is replaced after '+t.muster+' s. Bosses trample them, Thaw riders ride past.')
+ if(t.mode==='wall')s.push('Blocks the road for ground troops. The wall lasts '+num(t.stand*toughness[L])+' s against one enemy, half as long against two'+(L<2?', longer with each upgrade':'')+'. Champions and bosses break it faster. Rebuilt '+rate+' s after it falls.')
+ if(t.mode==='bless')s.push((L?'The first '+(L+1)+' strikes of every wave are':'The first strike of every wave is')+' free'+per('+1')+': no mana, no waiting time, 50% stronger.')
+ if(t.mode==='thrall')s.push('Regular enemies that die nearby rise and fight for you for '+t.last+' s, up to '+(t.thralls+L)+' at once'+per('+1')+'. Fallen champions hit twice as hard.')
+ say('lava',v=>'Every '+rate+' s it pours lava '+(v[0]+L)+' tiles up the road'+per('+1')+'. It burns for '+v[1]+' s.')
+ if(t.spell==='devour')s.push('Every '+rate+' s it swallows the toughest regular enemy in range'+(L<2?', faster with each upgrade':'')+'. Champions take twice as long to digest, bosses are only bitten.')
+ say('shatter',v=>'Slowed or frozen enemies that die in its range shatter: everyone within '+v[0]+' tiles loses '+pc(v[1]*(1+.25*L))+' of their full health'+(L<2?', a quarter more per upgrade':'')+'.')
+ if(t.spell==='freeze')s.push('Every '+rate+' s it freezes everyone in range for '+num(t.last+.4*L)+' s'+per('+0.4 s')+'. Bosses only briefly.')
+ say('cloud',v=>'Every '+rate+' s it sends out a thundercloud that follows the enemies for '+v[1]+' s and strikes '+v[2]+' of them twice a second.')
+ say('plague',v=>'When a victim dies, '+pc(v[2]*potency)+' of its poison and the plague jump to each of the '+v[0]+' nearest enemies.')
+ say('hole',v=>'Every '+rate+' s it opens a black hole on the densest group. For '+v[1]+' s it drags in everyone within '+v[0]+' tiles and hits twice a second.')
+ say('roll',v=>'Every '+rate+' s it sends a boulder '+(v+L)+' tiles up the road'+per('+1')+' that hits all ground enemies and knocks them back.')
+ say('lift',v=>'Every '+rate+' s a whirlwind lifts the densest group for '+num(v[1]+.4*L)+' s'+per('+0.4 s')+' and hits again when it drops them. In the air they count as flyers. Not bosses or Thaw riders.')
+ if(t.spell==='hex')s.push('Every '+rate+' s it turns the '+(t.n>1?t.n+' toughest regular enemies':'toughest regular enemy')+' in range into '+(t.n>1?'frogs':'a frog')+' for '+(t.last+L)+' s'+per('+1 s')+': slow, no abilities, 40% more damage taken. Not machines.')
+ if(t.spell==='flare')s.push('Every '+rate+' s it reveals and marks the '+(t.n+L)+' toughest enemies in range'+per('+1')+' for '+t.last+' s: everyone deals '+pc(now.mark)+' more to them.')
+ if(t.spell==='rewind')s.push('Every '+rate+' s it throws the first '+t.n+' enemies in range back '+many(t.last+.5*L,'tile')+per('+0.5')+'.')
+ if(t.rain)s.push('Every '+rate+' s a storm falls on the densest group and hits everything within '+t.rain[0]+' tiles twice a second for '+t.rain[1]+' s.')
+ if(t.mode==='pulse')s.push('Hits every enemy in range at once.')
+ say('splash',v=>'Blast: enemies within '+many(v[0],'tile')+' take '+pc(v[1])+'.')
+ say('pierce',v=>'Pierces up to '+v[0]+' more enemies in line for '+pc(v[1])+'.')
+ if(has('chain2'))s.push('Jumps to '+many(t.chain2[0],'more enemy','more enemies')+' for '+pc(t.chain2[1])+'.')
+ say('multi',v=>'Shoots '+v+' targets at once.')
+ say('ramp',v=>'Each further hit on the same enemy adds '+pc(v[0])+', up to +'+pc(v[1])+'.')
+ say('pack',v=>'+'+pc(v[0])+' damage for each other Conductor right beside it, up to '+v[1]+'.')
  if(t.wild===2)s.push('Rolls between 0 and 200% of its damage.')
  if(t.wild===3)s.push('Rolls between 50 and 200% of its damage.')
- if(t.toss)s.push('Every '+nth(t.toss[0])+' attack lifts its target off the ground for '+t.toss[1]+' s.')
+ say('toss',v=>'Every '+nth(v[0])+' attack lifts its target off the ground for '+v[1]+' s.')
  if(t.wild===10)s.push('Usually 44% of its damage, but one attack in ten strikes for 600%.')
- if(t.tox)s.push('Poisons for another '+pc(t.tox*.82)+' of its damage. Poison adds up, ignores armor and stops healing.')
- if(t.burn)s.push((t.element==='Venom'?'Leaves acid on the ground for ':'Sets the ground on fire for ')+t.burn[1]+' s.')
- if(t.slow)s.push((t.spell==='freeze'?'Then slows':'Slows')+' by 45% for '+t.slow+' s.')
- if(t.stun)s.push(t.stun[0]===1?'Stuns for '+t.stun[1]+' s.':'Every '+nth(t.stun[0])+' attack stuns for '+t.stun[1]+' s.')
- if(t.back)s.push('Every '+nth(t.back[0])+' attack throws enemies back '+t.back[1]+(t.back[1]===1?' tile.':' tiles.'))
- if(t.vsSlow)s.push(t.vsSlow+'× damage against slowed enemies.')
- if(t.vsTox)s.push(t.vsTox+'× damage against poisoned enemies.')
- if(t.airX)s.push(t.airX+'× damage against flyers'+(t.groundX?', '+t.groundX+'× against ground troops':'')+'.')
- if(t.bossX)s.push(t.bossX+'× damage against bosses.')
- if(t.exec)s.push('Kills regular enemies below '+pc(t.exec)+' health.')
- if(t.feast)s.push('Every death nearby adds '+(t.feast[0]*100).toFixed(1)+'% damage for good, up to +'+pc(t.feast[1])+'.')
- if(t.mark)s.push('Marks for '+t.mark+' s: everyone deals 25% more to that enemy.')
- if(t.crack)s.push('Cracks armor: all towers deal '+pc(t.crack[0])+' more for '+t.crack[1]+' s.')
- if(t.silence)s.push('Switches off special abilities for '+t.silence+' s.')
- if(t.blight)s.push('Stops healing.')
- if(t.reveal)s.push('Sees cloaked and invisible enemies.')
- if(t.mana)s.push('Every '+nth(t.mana)+' hit restores 1 mana.')
- if(t.heal)s.push('Restores one life every '+t.heal+' waves.')
- if(t.near)s.push('Cannot fire closer than '+t.near+' tiles.')
- const say=(k,text)=>{if(t[k])s.push(text(t[k]))}
- say('icewall',v=>'Every '+nth(v[0])+' bolt freezes the road shut in front of its target: a wall of ice that lasts '+v[1]+' s against one enemy, 1.5 s more per upgrade.')
- say('rally',v=>'Keeps an oath with its neighbours: after '+v[0]+' shots by towers within 2.2 tiles it answers with a volley at everyone in range for '+pc(v[1])+' damage.')
- say('creep',v=>'Every '+t.rate+' s a rolling barrage: '+v[0]+' shells walk up the road tile by tile, toward the gate. Each hits everyone within '+v[1]+' tiles. One more shell per upgrade.')
- say('link',v=>'Ties its target to the '+(v[0]-1)+' nearest enemies for '+v[2]+' s. '+pc(v[1])+' of all damage to one, from any tower, also hits the others.')
+ if(has('tox'))s.push('Poisons for another '+pc(t.tox*potency)+' of its damage.')
+ say('burn',v=>(t.element==='Venom'?'Leaves acid on the ground for ':'Sets the ground on fire for ')+v[1]+' s.')
+ if(has('slow'))s.push((t.spell==='freeze'?'Then slows':'Slows')+' by '+pc(now.slow)+' for '+t.slow+' s.')
+ if(has('stun'))s.push(t.stun[0]===1?'Stuns for '+t.stun[1]+' s.':'Every '+nth(t.stun[0])+' attack stuns for '+t.stun[1]+' s.')
+ say('back',v=>'Every '+nth(v[0])+' attack throws enemies back '+many(v[1],'tile')+'.')
+ say('vsSlow',v=>v+'× damage against slowed or stunned enemies.')
+ say('vsTox',v=>v+'× damage against poisoned enemies.')
+ if(has('airX'))s.push(t.airX+'× damage against flyers.')
+ if(has('bossX'))s.push(t.bossX+'× damage against bosses.')
+ say('exec',v=>'Kills regular enemies below '+pc(v)+' health.')
+ if(has('feast'))s.push('Every death in range adds '+(t.feast[0]*100).toFixed(1)+'% damage for good, up to +'+pc(t.feast[1])+'.')
+ if(has('mark'))s.push('Marks for '+t.mark+' s: everyone deals '+pc(now.mark)+' more to that enemy.')
+ if(has('crack'))s.push('Cracks armor: all towers deal '+pc(t.crack[0])+' more for '+t.crack[1]+' s.')
+ if(has('silence'))s.push('Switches off special abilities for '+t.silence+' s.')
+ if(t.blight&&!t.tox)s.push('Stops healing.')
+ if(has('reveal'))s.push('Sees invisible enemies.')
+ say('mana',v=>'Every '+nth(v)+' hit restores 1 mana.')
+ say('heal',v=>'Restores one life every '+v+' waves, up to 25.')
+ say('near',v=>'Cannot fire closer than '+many(v,'tile')+'.')
+ say('icewall',v=>'Every '+nth(v[0])+' bolt raises a wall of ice in front of its target. It lasts '+num(v[1]+1.5*L)+' s against one enemy'+per('+1.5 s')+'.')
+ say('rally',v=>'After '+v[0]+' shots by towers within 2.2 tiles it answers with a volley at everyone in range for '+pc(v[1])+' damage.')
+ say('creep',v=>'Every '+rate+' s '+(v[0]+L)+' shells'+per('+1')+' walk up the road tile by tile. Each hits everyone within '+v[1]+' tiles.')
+ say('link',v=>'Ties its target to the '+(v[0]-1)+' nearest enemies for '+v[2]+' s: '+pc(v[1]+.05*L)+per('+5 points')+' of all damage to one also hits the others.')
  say('detonate',v=>'Every '+nth(v[0])+' attack sets off all poison in its victims at once for '+pc(v[1])+' of what was left.')
- say('echo',v=>'Repeats every strike you cast at the same spot after 1.5 s with '+pc(v)+' of its force, 15 points more per upgrade.')
- say('erupt',v=>'Every '+t.rate+' s it erupts: '+v[0]+' lava bombs fall on random stretches of road in range, hit within '+v[1]+' tiles and leave burning ground. Two more per upgrade.')
- say('roam',v=>'Every '+t.rate+' s it sends a pillar of fire up the road. For '+v[1]+' s it burns everyone within '+v[0]+' tiles twice a second and leaves the road in flames.')
- say('pyre',v=>'Every enemy that dies in its range becomes a pyre: '+v[1]+' s of fire that burns for '+pc(v[0])+' of the dead enemy\'s health each second.')
- say('hasten',v=>'Poison in its victims works twice as fast and '+pc(v-1)+' stronger, no matter which tower it came from.')
- say('orb',v=>'Every '+t.rate+' s it rolls a frozen orb up the road, toward the gate. For '+v[1]+' s it pelts everyone within '+v[0]+' tiles twice a second.')
- say('ground',v=>'Ices the wings: flyers it hits crash and walk for '+v+' s. Ground towers, walls and burning ground reach them then.')
- say('charged',v=>'Its victims are charged for 3 s. If one dies, by any tower, it bursts into ball lightning: '+v[0]+' neighbours take '+pc(v[1])+' damage and are charged as well.')
- say('rail',v=>'One slug crosses the whole map and hits everyone on its line. Each victim makes it '+pc(v)+' stronger for the next.')
- say('fear',v=>'Regular enemies below '+pc(v[0])+' health panic and run back toward the gate for '+v[1]+' s.')
- say('sink',v=>'The bog drags them under: a regular enemy that takes '+v+' hits here is gone. One hit fewer per upgrade, champions take twice as many.')
- say('verdict',v=>'Passes sentence: after '+v[0]+' s the enemy takes '+pc(v[1])+' of all damage it suffered since then once more, from every tower.')
- say('reap',v=>'Gathers the souls of the fallen in its range. Every '+nth(v[0])+' one becomes a bolt at the toughest enemy on the map for '+pc(v[1])+' damage.')
- say('feathers',v=>'Leaves a feather in every victim. Every '+v[0]+' s it calls them all back at once: '+pc(v[1])+' damage for each feather.')
- say('petrify',v=>'Every '+nth(v[0])+' attack turns its target to stone for '+v[1]+' s. Ground enemies behind a statue cannot get past it.')
- say('swap',v=>'Every '+v+' s it swaps places: the front runner in range is set back to the end of the line. Not bosses or Thaw riders.')
- say('cheer',v=>'Whenever an enemy dies in its range, the towers there attack '+pc(v)+' faster for 2 s.')
- say('shrapnel',v=>'Every shell sends splinters into '+v[0]+' more enemies within 2.2 tiles for '+pc(v[1])+'.')
+ say('echo',v=>'Repeats every strike you cast after 1.5 s with '+pc(v+.15*L)+' of its force'+per('+15 points')+'.')
+ say('erupt',v=>'Every '+rate+' s '+(v[0]+2*L)+' lava bombs'+per('+2')+' fall on the road in range, hit within '+v[1]+' tiles and leave burning ground.')
+ say('roam',v=>'Every '+rate+' s it sends a pillar of fire up the road. For '+v[1]+' s it burns everyone within '+v[0]+' tiles twice a second and leaves flames behind.')
+ say('pyre',v=>'Enemies that die in its range burn on for '+v[1]+' s and deal '+pc(v[0]*(1+.25*L))+' of their full health per second to others'+(L<2?', a quarter more per upgrade':'')+'.')
+ say('hasten',v=>'All poison in its victims works twice as fast and '+pc(v-1)+' stronger.')
+ say('orb',v=>'Every '+rate+' s it rolls a frozen orb up the road. For '+v[1]+' s it hits everyone within '+v[0]+' tiles twice a second.')
+ say('ground',v=>'Flyers it hits crash and walk for '+(v+L)+' s'+per('+1 s')+'. Everything that hits ground troops reaches them then.')
+ say('charged',v=>'If a victim dies within 3 s, it bursts into ball lightning: '+v[0]+' neighbors take '+pc(v[1])+' damage and are charged as well.')
+ say('rail',v=>'Hits everyone on its line across the whole map, '+pc(v)+' harder with each victim.')
+ say('fear',v=>'Regular enemies below '+pc(v[0])+' health run back toward the gate for '+v[1]+' s.')
+ say('sink',v=>'Regular enemies sink after '+(v-L)+' hits'+per('−1')+', champions after twice as many.')
+ say('verdict',v=>v[0]+' s after its hit the enemy takes '+pc(v[1]+.1*L)+per('+10 points')+' of all damage it suffered since then once more.')
+ say('reap',v=>'Every '+nth(v[0])+' enemy that dies in its range becomes a bolt at the toughest enemy on the map for '+pc(v[1])+' damage.')
+ say('feathers',v=>'Every hit leaves a feather. Every '+v[0]+' s it calls them all back: '+pc(v[1])+' damage for each.')
+ say('petrify',v=>'Every '+nth(v[0])+' attack turns a regular enemy to stone for '+num(v[1]+.5*L)+' s'+per('+0.5 s')+'. Ground enemies behind it cannot get past.')
+ say('swap',v=>'Every '+(v-L)+' s'+per('−1 s')+' it sends the front runner in range to the end of the line. Not bosses or Thaw riders.')
+ say('cheer',v=>'When an enemy dies in its range, the towers there attack '+pc(v)+' faster for 2 s.')
+ say('shrapnel',v=>'Splinters hit '+v[0]+' more enemies within 2.2 tiles for '+pc(v[1])+'.')
  if(t.sweep)s.push('Every blow of a soldier hits all enemies around him.')
- say('trail',v=>'The fire creeps on: it also burns on the next '+(v-1)+' tiles up the road.')
- if(t.sticky)s.push('Enemies wading through its lava are slowed.')
- say('spit',v=>'Then spits out the bones: everyone within 1.6 tiles of the victim takes '+pc(v)+' of its health.')
+ say('trail',v=>'The fire also burns on the next '+(v-1)+' tiles up the road.')
+ if(t.sticky)s.push('Its lava slows.')
+ say('spit',v=>'Then spits out the bones: everyone in range within 1.6 tiles of the victim takes '+pc(v)+' of the health it had left.')
  if(t.minefire)s.push('Mines leave burning ground behind.')
- say('icefloor',v=>'Its hits leave the road icy for '+v+' s. Whoever crosses it is slowed.')
- say('bite',v=>'The cold bites: everyone it freezes loses '+pc(v)+' of their full health, bosses 1%.')
+ say('icefloor',v=>'Its hits leave ice on the road for '+v+' s that slows.')
+ say('bite',v=>'Everyone it freezes loses '+pc(v)+' of their full health, bosses 1%.')
  say('critStun',v=>'The big bolt also stuns for '+v+' s.')
- if(t.twin)s.push(t.spell==='boulder'?'Sends a second boulder at the last enemy in range.':t.spell==='cloud'?'Sends a second cloud that hunts the toughest enemy.':t.spell==='surf'?'A second breaker catches the last enemy in range.':t.spell==='dragon'?'A second dragon flies the other road.':'Raises a second whirlwind on another group.')
  say('brood',v=>'Sends out '+v+' instead of one.')
  say('carry',v=>'Keeps '+pc(v)+' of the bonus when it changes targets.')
- say('collapse',v=>'At the end it collapses and hits everyone inside for '+pc(v)+' damage.')
+ say('collapse',v=>'At the end the hole hits everyone inside for '+pc(v)+' damage.')
  say('pause',v=>'Those thrown back stand still for '+v+' s.')
  say('bounty',v=>'Every kill on the map pays '+pc(v)+' more gold.')
  say('thorns',v=>'Enemies at the wall lose '+pc(v)+' of their health per second, bosses a tenth of that.')
  if(t.shelter)s.push('Towers in its range cannot be disabled.')
- say('wrath',v=>'Each time it saves a life, every enemy on the map loses '+pc(v)+' health, bosses 2%.')
- if(t.again)s.push('After a kill it shoots again at once.')
- say('cap',v=>'Up to '+v+' skeletons at once instead of 3.')
+ say('wrath',v=>'Each time it saves a life, every enemy on the map loses '+pc(v)+' of their full health, bosses 2%.')
+ if(t.again)s.push(t.spell?'After a kill he strikes again at once.':'After a kill it shoots again at once.')
  say('tithe',v=>'Each of its kills gives '+v+' mana.')
- say('lastBreath',v=>'When their time is up, its risen explode and hit everyone within 1.4 tiles for '+pc(v)+' damage.')
+ say('lastBreath',v=>'When their time is up, its risen explode for '+pc(v)+' damage within 1.4 tiles.')
  say('vsWet',v=>v+'× damage against soaked enemies.')
- if(t.wet&&t.hybrid||t.wet&&t.ultimate)s.push('Soaks for '+t.wet+' s.')
- say('geyser',v=>'Every '+t.rate+' s a geyser bursts under the thickest crowd, hits everyone within '+v[0]+(v[0]===1?' tile':' tiles')+' and hurls them into the air for '+v[1]+' s. In the air they count as flyers. Not bosses or Thaw riders.')
- if(t.mode==='flood')s.push('Floods all road within its range: ground troops are soaked and wade '+pc(t.flood)+' slower, 8 points more per upgrade. Does not add to other slows, the strongest counts.')
- say('drown',v=>'Whoever wades there loses '+pc(v)+' of their health per second, bosses a tenth of that.')
- say('surf',v=>'Every '+t.rate+' s a breaker rolls '+v+' tiles up the road and carries all ground troops it catches back with it. Each upgrade adds a tile. Bosses only slow down.')
- if(t.mode==='grasp')s.push('Tentacles seize the first '+t.arms+' enemies in range, each once, and crush them for '+t.squeeze+' s, hitting twice a second. One arm more per upgrade. Bosses are crushed but not held.')
- say('down',v=>'Every '+t.rate+' s it lets rain fall on the whole map for '+v+' s: everyone is soaked and takes damage twice a second.')
- if(t.mode==='mirror')s.push('Reflects the strongest tower within its range: whenever that tower attacks, it attacks once more with '+pc(t.mirror)+' of its force, 10 points more per upgrade.')
- if(t.twice)s.push('Reflects the two strongest.')
+ if(t.wet&&(t.hybrid||t.ultimate))s.push('Soaks for '+t.wet+' s.')
+ say('geyser',v=>'Every '+rate+' s a geyser hits the thickest crowd within '+many(v[0],'tile')+' and hurls it into the air for '+v[1]+' s. There they count as flyers. Not bosses or Thaw riders.')
+ if(t.mode==='flood')s.push('Floods the road in its range: ground troops are soaked and '+pc(t.flood+.08*L)+' slower'+per('+8 points')+'. Does not add to other slows.')
+ say('drown',v=>'Whoever wades there loses '+pc(v)+' of their full health per second, bosses a tenth of that.')
+ say('surf',v=>'Every '+rate+' s a breaker rolls '+(v+L)+' tiles up the road'+per('+1')+' and carries ground troops back with it. Bosses only slow down.')
+ if(t.mode==='grasp')s.push('Seizes '+(t.arms+L)+' enemies in range'+per('+1')+' and crushes them for '+t.squeeze+' s, hitting twice a second. Each enemy once. Bosses are crushed but not held.')
+ say('down',v=>'Every '+rate+' s it rains on the whole map for '+v+' s: everyone is soaked and hit twice a second.')
+ if(t.mode==='mirror')s.push('Copies the attacks of the '+(t.twice?'two strongest towers':'strongest tower')+' in its range with '+pc(t.mirror+.1*L)+' of the force'+per('+10 points')+'.')
  say('coin',v=>'Each of its kills pays '+v+' gold more.')
- say('daze',v=>'Every '+nth(v[0])+' stroke dazes regular enemies: they turn around and walk back for '+v[1]+' s.')
- if(t.mode==='garden')s.push('Towers within '+t.range+' tiles grow with it: +'+pc(t.garden[0])+' damage for every wave the garden has stood, up to +'+pc(t.garden[1])+'. Each upgrade adds a point per wave. Several gardens do not add up.')
- if(t.spell==='dragon')s.push('Every '+t.rate+' s a jade dragon flies the whole road from the castle to the gate and burns everyone on the way once. Each upgrade makes it longer: it bites once more.')
- say('weigh',v=>'Every '+t.rate+' s it weighs the '+t.n+' toughest enemies in range and takes '+pc(v)+' of the health they have left, no matter how much that is. 6 points more per upgrade. Bosses lose a fifth of that.')
- if(t.mode==='toll')s.push('Every enemy that enters its range pays '+t.toll+' gold, once. One gold more per upgrade.')
- say('customs',v=>'Whoever pays is searched: slowed for '+v+' s.')
- say('insight',v=>'He watches. Every '+t.rate+' s he strikes the toughest enemy in range once, with '+pc(v)+' of all damage that towers within 2.2 tiles of him have dealt since his last blow. 10 points more per upgrade.')
- say('surge',v=>'Every bolt also runs through the water into all soaked enemies on the whole map for '+pc(v)+'.')
- say('flash',v=>'Soaked enemies it hits freeze solid for '+v+' s, half a second longer per upgrade. That dries them.')
- say('koi',v=>'Every wave in which no enemy gets through its koi grow: +'+pc(v[0])+' damage for good, up to +'+pc(v[1])+'. A breach costs three waves of growth.')
- say('clay',v=>'Every '+nth(v[0])+' enemy that dies in its range is fired into a clay warrior who holds the road for '+v[1]+' s against one enemy, 4 s more per upgrade. Up to four at once.')
- say('lantern',v=>'Hangs a lantern on its victims. When one dies, by any tower, the lantern flies to the next enemy, hits it for '+pc(v[0])+' of the damage and grows by a quarter each time, up to '+v[1]+' flights.')
- if(t.patina&&(t.ultimate))s.push('Every wave it stands adds '+pc(t.patina[0])+' damage, up to +'+pc(t.patina[1])+'.')
- for(const k in riteText)if(t[k]!==undefined&&t[k]!==null)s.push(riteText[k](t,t[k]))
+ say('daze',v=>'Every '+nth(v[0])+' stroke makes regular enemies walk back for '+v[1]+' s.')
+ if(t.mode==='garden')s.push('Towers within '+t.range+' tiles gain '+pc(t.garden[0]+.01*L)+' damage'+per('+1 point')+' for every wave the garden has stood, up to +'+pc(t.garden[1])+'. Only the best garden counts.')
+ if(t.spell==='dragon')s.push('Every '+rate+' s a jade dragon flies from the castle to the gate and burns everyone on the way'+(L?', biting '+(L+1)+' times':'')+per('+1 bite')+'.')
+ if(t.twin)s.push(t.spell==='boulder'?'Sends a second boulder at the last enemy in range.':t.spell==='cloud'?'Sends a second cloud that hunts the toughest enemy.':t.spell==='surf'?'A second breaker catches the last enemy in range.':t.spell==='dragon'?'A second dragon flies the other road.':'Raises a second whirlwind on another group.')
+ say('weigh',v=>'Every '+rate+' s it takes '+pc(v+.06*L)+' of the health they have left'+per('+6 points')+' from the '+t.n+' toughest enemies in range. Bosses lose a fifth of that.')
+ if(t.mode==='toll')s.push('Every enemy that enters its range pays '+(t.toll+L)+' gold once'+per('+1')+'.')
+ say('customs',v=>'Whoever pays is slowed for '+v+' s.')
+ say('insight',v=>'Every '+rate+' s he strikes the toughest enemy in range with '+pc(v+.1*L)+' of all damage'+per('+10 points')+' that towers within 2.2 tiles have dealt since his last blow.')
+ say('surge',v=>'Every bolt also hits all soaked enemies on the map for '+pc(v)+'.')
+ say('flash',v=>'Soaked enemies it hits freeze solid for '+num(v+.5*L)+' s'+per('+0.5 s')+'. That dries them.')
+ say('koi',v=>'Every wave without a breach adds '+pc(v[0])+' damage for good, up to +'+pc(v[1])+'. A breach costs '+pc(3*v[0])+'.')
+ say('clay',v=>'Every '+nth(v[0])+' enemy that dies in its range becomes a clay warrior who blocks the road for '+(v[1]+4*L)+' s against one enemy'+per('+4 s')+'. Up to four at once.')
+ say('lantern',v=>'Hangs a lantern on its victims. When one dies, it flies to the next enemy and hits for '+pc(v[0])+' of the damage, a quarter more each time, up to '+v[1]+' flights.')
+ if(t.patina&&t.ultimate)s.push('Gains '+pc(t.patina[0])+' damage for every wave it stands, up to +'+pc(t.patina[1])+'.')
+ for(const k in riteText)if(t[k]!==undefined&&t[k]!==null)s.push(riteText[k](t,t[k],L,per))
 
- if(t.crowds)s.push('Aims where the most enemies are bunched up. It pays to stop them somewhere.')
+ if(t.crowds)s.push('Aims at the thickest crowd.')
  say('mass',v=>'The boulder gains '+pc(v)+' damage with every enemy it hits.')
- say('quake',v=>'Every '+nth(v[0])+' blow of the golem shakes the ground: all ground enemies within '+v[1]+' tiles are stunned for 0.6 s.')
- say('tumble',v=>'The stone rolls on for a tile, back up the road, and hits whoever is there for '+pc(v)+'.')
+ say('quake',v=>'Every '+nth(v[0])+' blow stuns all ground enemies within '+v[1]+' tiles for 0.6 s.')
+ say('tumble',v=>'The stone rolls on for a tile up the road and hits for '+pc(v)+'.')
  say('ore',v=>'Kills by Stone towers next to it pay '+v+' gold more.')
  say('bait',()=>'All towers aim first at the enemies it is holding.')
- say('scree',v=>'The boulder leaves scree on the road for '+v+' s that slows all ground troops.')
- say('menhir',v=>'Every '+nth(v[0])+' blow the golem sets a standing stone on the road that blocks it for '+v[1]+' s against one enemy.')
+ say('scree',v=>'The boulder leaves scree on the road for '+v+' s that slows.')
+ say('menhir',v=>'Every '+nth(v[0])+' blow sets a stone on the road that blocks it for '+(v[1]+Math.max(0,L-1))+' s against one enemy.')
  say('glut',v=>'If a shot hits at least '+v+' enemies, the next one is loaded twice as fast.')
- say('collapse6',v=>'When the wall falls, everyone within 1.5 tiles is buried and stunned for '+v+' s.')
- say('homing',v=>'The firebird returns to its nest: everyone on its way there and back is hit for '+pc(v)+' each time.')
+ say('collapse6',v=>'When the wall falls, ground enemies within 1.5 tiles are stunned for '+num(v+.4*Math.max(0,L-1))+' s.')
+ say('homing',v=>'The firebird hits everyone on its way there and back for '+pc(v)+'.')
  if(t.stoke)s.push('Aims first at enemies on hot road.')
  say('draw',v=>'Reaches '+v+' tiles further for every hot road tile around it, up to 0.75.')
- if(t.embers)s.push('The shell bursts into embers that also heat the road tiles next to the target.')
- say('vein',v=>'Lava feeds on hot road: it runs a tile further for every hot tile it crosses, up to '+v+'.')
- say('flyby',v=>'Every '+nth(v)+' attack the phoenix itself flies up the road for six tiles, strikes everyone below and heats every tile.')
+ if(t.embers)s.push('Also heats the road tiles before and behind the target.')
+ say('vein',v=>'Lava runs a tile further for every hot tile it crosses, up to '+v+'.')
+ say('flyby',v=>'Every '+nth(v)+' attack the phoenix flies six tiles up the road, hits everyone below and heats every tile.')
  if(t.offering)s.push('Where it swallows someone, the road erupts at once.')
- if(t.fuse)s.push('An exploding mine sets off the mines on the tiles next to it.')
+ if(t.fuse)s.push('An exploding mine sets off the mines next to it.')
  if(t.brink)s.push('Aims first at whoever is closest to freezing solid.')
- say('linger',v=>'Every stroke makes frozen enemies stay frozen '+v+' s longer, up to 1.2 s.')
- say('floe',v=>'If it hits a frozen enemy, a block of ice breaks off, slides '+v[0]+' tiles back up the road, hits for '+pc(v[1])+' and leaves cold on everyone it meets.')
- say('tomb',v=>'Ground enemies that die frozen in its range stay on the road as a block of ice that holds for '+v+' s against one enemy. Up to two at once.')
- say('icing',v=>'Flyers that freeze solid in its range fall to the ground for '+v+' s, where every tower can hit them.')
- if(t.shardcold)s.push('Its shards leave cold on everyone they hit.')
- if(t.whiteout)s.push('The hail falls on ground troops as well, for 70%.')
+ say('linger',v=>'Every stroke keeps frozen enemies frozen '+v+' s longer, up to 1.2 s.')
+ say('floe',v=>'From frozen ground enemies a block of ice breaks off, slides '+v[0]+' tiles up the road, hits for '+pc(v[1])+' and chills.')
+ say('tomb',v=>'Ground enemies that die frozen in its range block the road for '+(v+Math.max(0,L-1))+' s against one enemy. Up to two at once.')
+ say('icing',v=>'Flyers that freeze solid in its range fall to the ground for '+num(v+.5*Math.max(0,L-1))+' s.')
+ if(t.shardcold)s.push('Its shards also chill.')
+ if(t.whiteout)s.push('Also hits ground troops, for '+pc(t.groundX)+'.')
  say('breath',v=>'Loads '+v+' s faster whenever an enemy freezes solid, anywhere.')
  if(t.through)s.push('Goes through any number of soaked enemies.')
- say('puddle',v=>'Leaves a puddle on the road for '+v+' s that soaks everyone who walks through.')
- say('sluice',v=>'Every '+v[0]+' s it opens its gates: a wave carries ground troops '+v[1]+' tiles back.')
- if(t.ferry)s.push('If it reaches a whirlpool, it carries its catch all the way there and sets it off.')
- say('haul',v=>'Drags its victims '+v+(v===1?' tile':' tiles')+' back before it lets go. Not bosses.')
+ say('puddle',v=>'Leaves a puddle on the road for '+v+' s that soaks.')
+ say('sluice',v=>'Every '+v[0]+' s a wave carries ground troops '+many(v[1]+Math.max(0,L-1),'tile')+' back.')
+ if(t.ferry)s.push('If a whirlpool is close, it carries its catch there and sets it off.')
+ say('haul',v=>'Drags its victims '+many(v+.4*Math.max(0,L-1),'tile')+' back before it lets go. Not bosses.')
  if(t.rainlink)s.push('While it rains, lightning jumps to one more enemy.')
- if(t.dew)s.push('Reflected attacks soak for '+t.dew+' s.')
- say('ebb6',v=>'When the rain ends, all soaked ground troops are washed back '+v+' tiles.')
- say('gorge',v=>'It surfaces under the most poisoned enemy in range and passes '+pc(v[1])+' of that poison to everyone within '+v[0]+' tiles.')
- if(t.agent)s.push('Leaves '+agentNames[t.agent]+' on its victims.')
+ say('dew',v=>'Copied attacks soak for '+v+' s.')
+ say('ebb6',v=>'When the rain ends, soaked ground troops are washed back '+many(v,'tile')+'.')
+ say('gorge',v=>'Aims at the most poisoned enemy and passes '+pc(v[1]*potency)+' of its poison to everyone within '+v[0]+' tiles.')
+ if(t.agent)s.push('Leaves '+agentNames[t.agent]+' for reactions.')
  if(t.seek&&t.agent)s.push('Goes first for enemies that do not carry its '+agentNames[t.agent]+' yet.')
- say('toadstool',v=>'Enemies that die with spores on them leave a toadstool on the road. The next ground enemy to step on it is poisoned and covered in spores. Up to '+v+' at once.')
+ say('toadstool',v=>'Enemies that die with spores leave a toadstool on the road. It poisons the next ground enemy and covers it in spores. Up to '+v+' at once.')
  if(t.twinbrew)s.push('Every reaction in its range also happens to the nearest other enemy.')
- if(t.carriers)s.push('Whatever its victims carry jumps along with the plague.')
+ if(t.carriers)s.push('Poison, spores and acid for reactions jump along with the plague.')
  if(t.tunnel)s.push('Reaches every enemy that carries spores, anywhere on the map.')
- say('drip',v=>'Acid drips from its victims onto everyone within '+v+' tiles.')
- if(t.conduct)s.push('Its lightning jumps to the enemies with the most charges first.')
- if(t.earth)s.push('Its big bolt discharges the target at once, however many charges it carries.')
- say('conductive',v=>'Discharges within its range reach '+v+' tiles further.')
+ say('drip',v=>'Its acid also reaches everyone within '+v+' tiles of the target.')
+ if(t.conduct)s.push('Jumps to the enemies with the most charges first.')
+ if(t.earth)s.push('Its big bolt discharges the target at once.')
+ say('conductive',v=>'Discharges in its range reach '+v+' tiles further.')
  say('thick',v=>'Under its cloud every hit by a Storm tower leaves '+v+' charges.')
- if(t.cling)s.push('Charges do not fade in its field. If a charged enemy dies there, they jump to the nearest one.')
+ if(t.cling)s.push('Charges do not fade in its range. If a charged enemy dies there, they jump to the nearest one.')
  say('relay',v=>'After every '+v+' discharges anywhere it fires at once.')
- say('gridfeed',v=>'Every discharge within its range charges it by '+pc(v)+'.')
- say('lowvolt',v=>'Within its range '+v+' charges are enough for a discharge.')
- if(t.overload)s.push('Keeps its charge from shot to shot until it is full. The full shot discharges every charged enemy within its range.')
- if(t.tuning)s.push('Goes first for enemies that only lack its own hit to take off.')
+ say('gridfeed',v=>'Every discharge in its range charges it by '+pc(v)+'.')
+ say('lowvolt',v=>'In its range '+v+' charges are enough for a discharge.')
+ if(t.overload)s.push('Keeps its charge from shot to shot until it is full. The full shot discharges every charged enemy in range.')
+ if(t.tuning)s.push('Goes first for enemies that need only its hit to take off.')
  say('collide',v=>'Whoever it throws back crashes into the next one in line: '+pc(v)+' damage to both.')
- say('snare',v=>'Whoever lands within its range stays tied down for '+v+' s.')
- if(t.wander)s.push('The whirlwind travels back up the road and picks up more enemies on its way.')
- if(t.headwind)s.push('Within its range two Wind towers are enough to lift an enemy.')
- say('fling',v=>'Whoever it hits in the air lands '+v+' tile further back.')
- say('swoop',v=>'The eagle goes first for lifted enemies and hits them '+v+'× as hard.')
- say('rush',v=>'Whenever a lifted enemy lands within its range, all towers there attack '+pc(v)+' faster for 3 s.')
- if(t.rebound)s.push('Whenever a lifted enemy lands within its range, the impact lifts the nearest other one.')
- say('known',v=>'Against enemies on a road they have walked before it starts with '+pc(v)+' of its full bonus.')
- say('interest',v=>'Every '+nth(v)+' enemy thrown back within its range gives 1 mana.')
- say('hop',v=>'When the spell ends, the frog hops '+v+' tile back.')
- say('horizon',v=>'Whoever gets out of the hole takes 20% more from all towers for '+v+' s.')
- say('relive',v=>'Whoever it throws back suffers '+pc(v)+' of the damage of the last 3 s again.')
- say('focusfire',v=>'With fewer targets than missiles, the spare ones strike the same enemies again at '+pc(v)+' force.')
- say('aftertone',v=>'After every throw within its range, its next shot hits '+v+'× as hard.')
+ say('snare',v=>'Lifted enemies that land in its range are held for '+v+' s.')
+ if(t.wander)s.push('The whirlwind travels up the road and picks up more enemies.')
+ if(t.headwind)s.push('In its range two Wind towers are enough to lift an enemy.')
+ say('fling',v=>'Whoever it hits in the air lands '+many(v,'tile')+' further back.')
+ say('swoop',v=>'Goes first for lifted enemies and hits them '+v+'× as hard.')
+ say('rush',v=>'When a lifted enemy lands in its range, all towers there attack '+pc(v)+' faster for 3 s.')
+ if(t.rebound)s.push('When a lifted enemy lands in its range, the impact lifts the nearest other one.')
+ say('known',v=>'Against enemies on road they have walked before it starts with '+pc(v)+' of its full bonus.')
+ say('interest',v=>'Every '+nth(v)+' enemy thrown back in its range gives 1 mana.')
+ say('hop',v=>'When the spell ends, the frog hops '+many(v,'tile')+' back.')
+ say('horizon',v=>'Whoever is inside at the end takes 20% more from all towers for '+v+' s.')
+ say('relive',v=>'Whoever it throws back takes '+pc(v)+' of the damage of the last 3 s again.')
+ say('focusfire',v=>'With fewer targets than missiles, the spare ones hit the same enemies again for '+pc(v)+'.')
+ say('aftertone',v=>'After every throw in its range, its next shot hits '+v+'× as hard.')
  say('leysurge',v=>'Each shot also hits every enemy in range that walks its road again, for '+pc(v)+'.')
- say('omen',v=>'Every '+v+' s one of its victims is gilded for 4 s: if it dies in that time it pays double.')
- say('panic',v=>'Dazed enemies run into others and take them along for '+v+' s.')
- say('grab',v=>'Every '+v[0]+' s its roots hold the first ground enemy within its range for '+v[1]+' s.')
- if(t.keen)s.push('The dragon picks the road with the most enemies on it.')
+ say('omen',v=>'Every '+v+' s it gilds a victim for 4 s: if it dies in that time it pays double.')
+ say('panic',v=>'Enemies walking back take those they meet along for '+v+' s.')
+ say('grab',v=>'Every '+v[0]+' s its roots hold the first ground enemy in range for '+v[1]+' s.')
+ if(t.keen)s.push('The dragon picks the road with the most enemies.')
  say('pour',v=>pc(v)+' of the health it takes also strikes the weakest enemy in range.')
- say('broke',v=>'Every '+nth(v[0])+' enemy cannot pay and has to wait '+v[1]+' s.')
- if(t.learn)s.push('His blow carries what his strongest neighbor'+(t.learn>1?'s ('+t.learn+')':'')+' can do: slow, poison, stun, crack, mark or soak.')
- if(jadeRule(t)){const a=awakening(t);s.push('Awakens after '+wakeAt[0]+' waves: '+a[2]+'. After '+wakeAt[1]+' waves: '+a[3]+'.')}
+ say('broke',v=>'Every '+nth(v[0])+' payer has to wait '+v[1]+' s.')
+ if(t.learn)s.push('His blow also carries what his strongest neighbor'+(t.learn>1?'s ('+t.learn+')':'')+' can do: slow, poison, stun, crack, mark, soak or blast.')
+ if(jadeRule(t)){const a=awakening(t);s.push('Awakens after '+wakeAt[0]+' waves: '+a[2][0].toLowerCase()+a[2].slice(1)+'. After '+wakeAt[1]+' waves: '+a[3]+'.')}
  if(t.flank)s.push('Aims first at enemies that another Steel tower has just hit from the other side.')
- if(t.signal)s.push('Enemies in its range can be surrounded again after half the time.')
+ if(t.signal)s.push('Enemies in its range can be surrounded twice as often.')
  if(t.snag)s.push('Whoever stands in the way of a hooked enemy is dragged along.')
- say('bracket',v=>'Keeps aiming at the same stretch of road, and every shot there widens the blast by '+v[0]+' tiles, up to +'+v[1]+'.')
+ say('bracket',v=>'Every further shot at the same stretch of road widens the blast by '+v[0]+' tiles, up to +'+v[1]+'.')
  say('leash',v=>'Flyers it hits hang on the line for '+v+' s and get no further.')
  if(t.flankers)s.push('Each soldier counts as a side of his own in the crossfire.')
- say('anchor',v=>'The hooked enemy then stays chained to the spot for '+v+' s, and ground troops behind it cannot get past. Not bosses or Thaw riders.')
+ say('anchor',v=>'The hooked enemy stays chained for '+v+' s and blocks ground troops behind it. Not flyers, bosses or Thaw riders.')
  say('crash',v=>'Flyers it kills crash: ground troops within '+v[0]+' tiles lose '+pc(v[1])+' of the flyer\'s full health.')
- say('beamshot',v=>'Its shot runs along a beam, and the tower at the other end fires it again at '+pc(v)+'.')
+ say('beamshot',v=>'The tower at the other end of a beam repeats its shot for '+pc(v)+'.')
  if(t.prism)s.push('Beams that pass through its range are twice as wide.')
- say('glare',v=>'Blinds: whoever it marks cannot use abilities for '+v+' s.')
- say('split',v=>'If the shot crosses a beam or hits someone standing in one, it splits and hits '+v[0]+' more enemies nearby for '+pc(v[1])+'.')
- say('hallow',v=>'A free strike leaves light on the road for '+v+' s that marks and reveals everyone in it.')
- say('final',v=>'Remembers everyone it has hit: once they drop below '+pc(v)+' health, it strikes them again at once, wherever they are.')
+ say('glare',v=>'Marked enemies cannot use abilities for '+v+' s. Not bosses.')
+ say('split',v=>'If the shot meets a beam, it splits and hits '+v[0]+' more enemies nearby for '+pc(v[1])+'.')
+ say('hallow',v=>'A free strike leaves light on the road for '+(v+Math.max(0,L-1))+' s that marks and reveals.')
+ say('final',v=>'Once an enemy it has hit drops below '+pc(v)+' health, it strikes again at once, at any distance.')
  say('web',v=>'Joins in a beam with every Light tower within '+v+' tiles, at any angle.')
  say('awe',v=>'When it kills, regular enemies within '+v[0]+' tiles flee for '+v[1]+' s.')
  say('haunter',v=>'Reaches enemies on cursed ground '+v+' tiles beyond its range.')
- if(t.opengraves)s.push('Its skeletons climb out of cursed ground in its range, right where the enemies are.')
- if(t.sacrifice6)s.push('Whoever it executes counts as three deaths for the ground.')
+ if(t.opengraves)s.push('Its skeletons climb out of cursed ground in range, close to the enemies.')
+ say('sacrifice6',v=>'Whoever it executes counts as '+v+' deaths for the curse.')
  say('stream',v=>'The souls of the fallen fly to it and hit everyone on their way for '+pc(v)+'.')
  if(t.overlord)s.push('In its range the hands hold bosses as long as anyone else.')
- if(t.again6)s.push('When its risen fall apart, they count as a death for the ground once more.')
- say('wakeall',v=>'Every '+nth(v)+' toll wakes all cursed ground in its range at once: hands hold everyone on it.')
- say('discharge',v=>'Every '+v[0]+' deaths in its range it lets the souls loose: everyone on cursed ground, anywhere on the map, takes '+pc(v[1])+' damage.')
- if(!s.length)s.push('Quick shots at a single enemy.')
+ if(t.again6)s.push('When its risen fall apart, they count as a death for the curse once more.')
+ say('wakeall',v=>'Every '+nth(v)+' toll hands hold everyone on cursed ground in range.')
+ say('discharge',v=>'After every '+v[0]+' deaths in its range everyone on cursed ground, anywhere on the map, takes '+pc(v[1])+' damage.')
+ if(!s.length)s.push('Shoots one enemy at a time.')
  return s
+}
+// What level II or III adds. If it only changes a number, the change is told, not the whole ability again.
+const changes={
+ aura:(o,n)=>n.shelter?'Reaches '+n.range+' tiles.':'',many:(o,n)=>'Stops the first '+n.many+' enemies at once.',lava:(o,n)=>'The lava burns for '+n.lava[1]+' s.',mines:(o,n)=>'Up to '+n.mines+' mines.',
+ shatter:(o,n)=>'Shards hit within '+n.shatter[0]+' tiles, for '+pc(n.shatter[1]*1.5)+' of the full health.',plague:(o,n)=>'The plague jumps to '+n.plague[0]+' enemies, with '+pc(n.plague[2]*potency)+' of the poison each.',
+ n:(o,n)=>n.spell==='hex'?'Turns '+n.n+' enemies into frogs at once.':'Weighs the '+n.n+' toughest enemies at once.',geyser:(o,n)=>'Hits within '+n.geyser[0]+' tiles and lifts for '+n.geyser[1]+' s.',
+ arms:(o,n)=>'Seizes '+(n.arms+2)+' enemies.',down:(o,n)=>'Rains for '+n.down+' s.',garden:(o,n)=>'+'+pc(n.garden[0]+.02)+' damage per wave, up to +'+pc(n.garden[1])+'.',twice:()=>'Copies the two strongest towers.',cap:(o,n)=>'Up to '+n.cap+' skeletons at once.'
+}
+function learned(t,set,level){
+ const at={...t,...(level>2&&t.adept?t.adept.set:{}),level},had=describe(at),after={...at,...set},keys=Object.keys(set).filter(k=>changes[k]),short=keys.map(k=>changes[k](at,after)).filter(Boolean)
+ if(set.shelter)short.push(changes.aura(at,after))
+ for(const k of keys)after[k]=at[k]
+ if(set.shelter)after.range=at.range
+ return [...short,...describe(after).filter(x=>!had.includes(x))]
 }
 /* ---------- ways: after wave 10 a Governor takes one of two, after 20 and 30 it deepens (two of three cards) ---------- */
 // shape changes towers, rules are numbers that the game asks for with trait().  force multiplies damage.
@@ -893,7 +912,7 @@ const ways={
   W('The Thunderclap','Storm towers strike three times as hard.','They attack 2.5 times slower.',own('Storm',t=>{if(hit(t)&&t.mode!=='cast'){t.force*=3;t.rate*=2.5}}),{},
    ['Shock wave','Each strike blasts everyone within 1.1 tiles for half.',own('Storm',t=>{if(t.mode==='shot')t.splash=t.splash?plus(t.splash,0,.5):[1.1,.5]})],['Steady hand','Storm towers never roll below half of their damage.',own('Storm',t=>{if(t.wild===2)t.wild=3})],['Deafening','Each strike stuns for 0.6 s.',own('Storm',t=>{if(hit(t)&&t.mode!=='cast')t.stun=[1,.6]})])],
  Neressa:[
-  W('The Plague','When a poisoned enemy dies, 30% of the poison left jumps to each of the two nearest.','Venom towers hit 25% weaker.',own('Venom',t=>{t.force*=.75}),{contagion:2},
+  W('The Plague','When a poisoned enemy dies, 37% of the poison left jumps to each of the two nearest.','Venom towers hit 25% weaker.',own('Venom',t=>{t.force*=.75}),{contagion:2},
    ['Bad air','It jumps to four enemies.',null,{contagion:2}],['Lethargy','Poisoned enemies are slowed.',null,{lethargy:1}],['Rust','Machines can be poisoned.',null,{rust:1}]),
   W('The Serpent','As soon as an enemy carries more poison than it has health, it bursts: 30% of that poison to all within 1.3 tiles.','Venom towers attack 40% slower.',own('Venom',t=>{t.rate*=1.4}),{burst:.3},
    ['Venom glands','All poison is 20% stronger.',t=>{if(t.tox)t.tox=+(t.tox*1.2).toFixed(1)}],['Open wounds','Poisoned enemies take 15% more from all towers.',null,{wounds:.15}],['Spatter','It bursts 0.7 tiles further.',null,{burstReach:.7}])],
@@ -904,7 +923,7 @@ const ways={
    ['Bounty','Each executed enemy pays 3 gold more.',null,{execGold:3}],['Death row','Enemies below 40% health are slowed.',null,{terror:1}],['Regicide','All towers deal 25% more to bosses.',null,{regicide:.25}])],
  Aurelia:[
   W('The Shield','The first enemy that breaks through each wave costs no life. Every fourth wave restores one.','All towers deal 8% less.',t=>{t.force*=.92},{ward:1,mend:4},
-   ['Second shield','Two more enemies per wave cost no life.',null,{ward:2}],['Last light','Below 12 lives all towers deal 20% more.',null,{lastLight:.2}],['Blessing','The first strike of every wave is free and half again as strong.',null,{bless:1}]),
+   ['Second shield','Two more enemies per wave cost no life.',null,{ward:2}],['Last light','Below 12 lives all towers deal 20% more.',null,{lastLight:.2}],['Blessing','The first strike of every wave is free and 50% stronger.',null,{bless:1}]),
   W('The Judgement','Marked enemies take 40% more from everyone instead of 25%.','All towers deal 12% less to unmarked enemies.',null,{markPower:.15,unmarked:.12},
    ['Long memory','Marks last twice as long.',null,{markLong:1}],['Contagious guilt','When a marked enemy dies, the nearest is marked for 4 s.',null,{markJump:1}],['Zeal','Light towers attack 15% faster.',own('Light',t=>{if(t.damage||t.spell)t.rate*=.87})])],
  Bramm:[
@@ -919,7 +938,7 @@ const ways={
    ['No limit','Up to +75%.',null,{tempo:.3}],['High wind','All towers see 12% further.',t=>{t.range*=1.12}],['Second wind','An early call keeps the speed you have built up.',null,{carryTempo:1}])],
  Maris:[
   W('The Flood','Soaked enemies walk 28% slower instead of 15%, and stay soaked twice as long.','Water towers deal 8% less.',own('Water',t=>{t.force*=.92}),{wetSlow:.13,wetLong:1},
-   ['Drowning','Soaked enemies lose 0.9% of their health per second, bosses a tenth of that.',null,{drowning:.009}],['Spring rain','Every wave begins in the rain: enemies are soaked for the first 12 s.',null,{rainStart:12}],['Undertow','Strikes and the spell throw enemies back half again as far and cost 25% less.',null,{push:.5,strikeCost:-.25}]),
+   ['Drowning','Soaked enemies lose 0.9% of their health per second, bosses a tenth of that.',null,{drowning:.009}],['Spring rain','Every wave begins in the rain: enemies are soaked for the first 12 s.',null,{rainStart:12}],['Undertow','Everything that throws enemies back throws them 50% further. Strikes cost 25% less.',null,{push:.5,strikeCost:-.25}]),
   W('The Storm Surge','Water towers lose no force over distance and deal 20% more to soaked enemies.','Enemies dry twice as fast.',own('Water',t=>{t.fade=0;if(hit(t))t.vsWet=1.2}),{wetLong:-.5},
    ['Conductive','Storm and Frost deal 50% more to soaked enemies instead of 25%.',null,{wetPower:.25}],['Open sea','Water towers see 20% further.',own('Water',t=>{if(!t.global)t.range*=1.2})],['Whitewater','Every fourth attack of a Water tower throws enemies back a tile.',own('Water',t=>{if(hit(t)&&!t.back)t.back=[4,1]})])],
  Jinhai:[
@@ -1064,7 +1083,7 @@ shape(t){
  if(t.prey)t.rite=['leviathan',[10,8,6.5][t.level-1]]
  if(t.endless)t.range+=.3*(t.level-1)
  for(const k of ['range','rate','stand'])if(t[k])t[k]=+t[k].toFixed(2)
- t.text=describe(t);return t
+ t.text=describe(t,{slow:.45+this.trait('slowDeep'),mark:.25+this.trait('markPower')});return t
 }
 // 0 asleep, 1 awake, 2 fully awake. An awake idol next door helps.
 wakeOf(t){
@@ -2461,5 +2480,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,classicWaves,traits,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,classicWaves,traits,schoolRules,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)

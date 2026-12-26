@@ -31,7 +31,7 @@ const depth44=(()=>{
  function aim(el){
   if(el&&(!g||g.strikeError(el)))el=''
   aiming=el===aiming?'':el
-  if(aiming){buy=null;selected=null;g.preview=null;deck.close();const s=Rune.strikes[aiming];q('span',aimBar).innerHTML='<b>'+s.name+'</b> · Aim at the path'}
+  if(aiming){buy=null;selected=null;g.preview=null;deck.close();const s=Rune.strikes[aiming];q('span',aimBar).innerHTML='<b>'+s.name+'</b> · '+s.desc}
   $('game').classList.toggle('aiming44',!!aiming);cameraDirty=true
   if(aiming)update();sync()
  }
@@ -42,21 +42,22 @@ const depth44=(()=>{
   $('game').classList.remove('aiming44');cameraDirty=true;update()
  }
  bar.onclick=e=>{const b=e.target.closest('[data-strike]');if(!b)return
-  const why=g.strikeError(b.dataset.strike);if(why&&!aiming){note(Rune.strikes[b.dataset.strike].name+' · '+why);return}
+  const why=g.strikeError(b.dataset.strike);if(why&&!aiming){note(Rune.strikes[b.dataset.strike].name+' · '+why+' · '+Rune.strikes[b.dataset.strike].desc);return}
   aim(b.dataset.strike)}
  q('button',aimBar).onclick=()=>aim('')
  function build(){
-  const list=[...new Set(g.unlocked)],key=list.join()+g.halls.join()
+  const list=[...new Set(g.unlocked)],key=list.map(el=>el+g.strikeCost(el)).join()+g.halls.join()+g.way+g.deeds.join()
   if(shown===key)return
   shown=key
-  bar.innerHTML=list.map((el,i)=>{const s=Rune.strikes[el],twice=g.halls.includes(el)
-   return '<button data-strike="'+el+'" style="--ink:'+elements[el].color+'" aria-label="'+s.name+', '+s.cost+' mana. '+s.desc+'">'+svg(strikeIcon[el])+'<b>'+s.cost+'</b><kbd>'+keys[i]+'</kbd><i></i><span><strong>'+s.name+(twice?' +40%':'')+'</strong>'+s.desc+' '+s.cost+' mana.</span></button>'}).join('')
+  bar.innerHTML=list.map((el,i)=>{const s=Rune.strikes[el],twice=g.halls.includes(el),cost=g.strikeCost(el),wait=g.perks.some(p=>p.rules?.free===el)?'no waiting time':'ready again after '+s.wait+' s'
+   return '<button data-strike="'+el+'" style="--ink:'+elements[el].color+'" aria-label="'+s.name+', '+cost+' mana, '+wait+'. '+s.desc+'">'+svg(strikeIcon[el])+'<b>'+cost+'</b><kbd>'+keys[i]+'</kbd><i></i><span><strong>'+s.name+(twice?' +40%':'')+'</strong>'+s.desc+'<em>'+cost+' mana, '+wait+'</em></span></button>'}).join('')
   hud43.measure()
  }
  /* ---------- wagers ---------- */
  const chip=make('button','wager44',dock),box=make('div','pacts44',deck.panes.wave)
  $('scouts').before(box)
  const mana=make('em','mana44',q('.ring43'))
+ chip.dataset.tip='Wager\nMake the next wave harder and win a prize if no enemy gets through.'
  chip.onclick=()=>$('peek').click()
  box.onclick=e=>{const b=e.target.closest('[data-pact]');if(!b||!g)return
   const id=b.dataset.pact;g.takePact(g.next===id?'':id);sync()}
@@ -77,7 +78,7 @@ const depth44=(()=>{
  /* ---------- start button ---------- */
  function next(){
   if(!g)return
-  const b=$('next'),rush=g.canRush()
+  const b=$('next'),rush=g.canRush(),about=rush?'Call the next wave early\nPays gold for every enemy still on the road. Both waves run at once.':g.active?'':'Start the wave\nSpace bar works as well.';if((b.dataset.tip||'')!==about)b.dataset.tip=about
   b.classList.toggle('rush44',rush)
   if(g.active&&!g.done){b.disabled=!rush;const text=rush?'Call wave '+(g.wave+1)+' · +'+g.rushBonus()+' G':'Wave '+g.wave+' in progress';if(b.textContent!==text)b.textContent=text}
  }
