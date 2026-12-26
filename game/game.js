@@ -655,7 +655,7 @@ function describe(t,now={slow:.45,mark:.25}){
  if(t.mode==='thrall')s.push('Regular enemies that die nearby rise and fight for you for '+t.last+' s, up to '+(t.thralls+L)+' at once'+per('+1')+'. Fallen champions hit twice as hard.')
  say('lava',v=>'Every '+rate+' s it pours lava '+(v[0]+L)+' tiles up the road'+per('+1')+'. It burns for '+v[1]+' s.')
  if(t.spell==='devour')s.push('Every '+rate+' s it swallows the toughest regular enemy in range'+(L<2?', faster with each upgrade':'')+'. Champions take twice as long to digest, bosses are only bitten.')
- say('shatter',v=>'Slowed or frozen enemies that die in its range shatter: everyone within '+v[0]+' tiles loses '+pc(v[1]*(1+.25*L))+' of their full health'+(L<2?', a quarter more per upgrade':'')+'.')
+ say('shatter',v=>'Slowed or frozen enemies that die in its range shatter: everyone within '+v[0]+' tiles takes '+pc(v[1]*(1+.25*L))+' of the dead enemy\'s full health'+(L<2?', a quarter more per upgrade':'')+'.')
  if(t.spell==='freeze')s.push('Every '+rate+' s it freezes everyone in range for '+num(t.last+.4*L)+' s'+per('+0.4 s')+'. Bosses only briefly.')
  say('cloud',v=>'Every '+rate+' s it sends out a thundercloud that follows the enemies for '+v[1]+' s and strikes '+v[2]+' of them twice a second.')
  say('plague',v=>'When a victim dies, '+pc(v[2]*potency)+' of its poison and the plague jump to each of the '+v[0]+' nearest enemies.')
@@ -870,7 +870,7 @@ function describe(t,now={slow:.45,mark:.25}){
 // What level II or III adds. If it only changes a number, the change is told, not the whole ability again.
 const changes={
  aura:(o,n)=>n.shelter?'Reaches '+n.range+' tiles.':'',many:(o,n)=>'Stops the first '+n.many+' enemies at once.',lava:(o,n)=>'The lava burns for '+n.lava[1]+' s.',mines:(o,n)=>'Up to '+n.mines+' mines.',
- shatter:(o,n)=>'Shards hit within '+n.shatter[0]+' tiles, for '+pc(n.shatter[1]*1.5)+' of the full health.',plague:(o,n)=>'The plague jumps to '+n.plague[0]+' enemies, with '+pc(n.plague[2]*potency)+' of the poison each.',
+ shatter:(o,n)=>'Shards hit within '+n.shatter[0]+' tiles, for '+pc(n.shatter[1]*1.5)+' of the dead enemy\'s full health.',plague:(o,n)=>'The plague jumps to '+n.plague[0]+' enemies, with '+pc(n.plague[2]*potency)+' of the poison each.',
  n:(o,n)=>n.spell==='hex'?'Turns '+n.n+' enemies into frogs at once.':'Weighs the '+n.n+' toughest enemies at once.',geyser:(o,n)=>'Hits within '+n.geyser[0]+' tiles and lifts for '+n.geyser[1]+' s.',
  arms:(o,n)=>'Seizes '+(n.arms+2)+' enemies.',down:(o,n)=>'Rains for '+n.down+' s.',garden:(o,n)=>'+'+pc(n.garden[0]+.02)+' damage per wave, up to +'+pc(n.garden[1])+'.',twice:()=>'Copies the two strongest towers.',cap:(o,n)=>'Up to '+n.cap+' skeletons at once.'
 }
