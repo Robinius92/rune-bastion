@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9.1 vom 26.12.2026 (live noch 5.9).
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9.1 vom 26.12.2026.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -52,7 +52,6 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
 ## Offen
 - Schwierigkeit bei der Kartenwahl anzeigen (vorgeschlagen, unbeantwortet)
-- 5.9.1 ins Live-Artifact übernehmen (`game.js`, `index.html`), braucht Zustimmung
 - Auf Veteran: Fjordwatch und Ember Gorge entschärfen, Selyra und Zephyra stärken, Neressa ist zu stark. Vorgeschlagenes Ziel rund 60 %, unbestätigt
 - Echtes Handy und echte Grafikkarte sind ungetestet
 - Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen
