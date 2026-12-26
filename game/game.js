@@ -298,7 +298,7 @@ const roster={
   {name:'Icebreaker',model:'Icebreaker',cost:95,damage:34,rate:.95,range:2.5,type:'Pierce',hits:'g',vsSlow:2.2},
   {name:'Glacier',cost:340,damage:108,rate:1.1,range:2.8,type:'Magic',hits:'b',splash:[1.1,.5],stun:[4,.9]},
   {name:'Hail Dome',model:'Snowblind',cost:270,damage:108,rate:1.1,range:3.6,type:'Pierce',hits:'a',splash:[1.4,.8],slow:2},
-  {name:'Frost Lance',model:'Frost Lance',cost:360,damage:98,rate:1.4,range:3.7,type:'Pierce',hits:'b',slow:2,shatter:[1.5,.17]},
+  {name:'Frost Lance',model:'Frost Lance',cost:360,damage:105,rate:1.4,range:3.7,type:'Pierce',hits:'b',slow:2,shatter:[1.5,.2]},
   {name:'Deep Cold',model:'Deep Cold',cost:330,damage:70,rate:8,range:2.8,type:'Magic',hits:'b',mode:'cast',spell:'freeze',last:1.8,slow:4}],
  Storm:[
   {name:'Spark Coil',cost:70,damage:14,rate:.85,range:3,type:'Magic',hits:'b',chain:[2,.6],wild:2},
@@ -357,11 +357,11 @@ const roster={
   {name:'Gale Cannon',model:'Gale Cannon',cost:340,damage:112,rate:1.1,range:2.9,type:'Siege',hits:'b',splash:[1,.6],back:[4,1]},
   {name:'Eagle Aerie',model:'Eagle Aerie',cost:390,damage:56,rate:.6,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'an eagle',airX:1.6}],
  Water:[
-  {name:'Water Jet',cost:60,damage:26,rate:.85,range:2.8,type:'Siege',hits:'b',pierce:[2,.6]},
+  {name:'Water Jet',cost:60,damage:28,rate:.85,range:2.8,type:'Siege',hits:'b',pierce:[2,.6]},
   {name:'Geyser',model:'Geyser',cost:100,damage:54,rate:5,range:2.6,type:'Siege',hits:'b',mode:'cast',spell:'geyser',geyser:[1,1.1]},
   {name:'Weir',model:'Weir',cost:90,range:1.7,mode:'flood',hits:'g',flood:.3},
-  {name:'Breaker',cost:360,damage:130,rate:8,range:3,type:'Siege',hits:'g',mode:'cast',spell:'surf',surf:4},
-  {name:'Kraken Basin',model:'Kraken Basin',cost:390,damage:56,rate:.5,range:2.4,type:'Siege',hits:'b',mode:'grasp',arms:3,squeeze:3},
+  {name:'Breaker',cost:360,damage:150,rate:8,range:3,type:'Siege',hits:'g',mode:'cast',spell:'surf',surf:4},
+  {name:'Kraken Basin',model:'Kraken Basin',cost:390,damage:64,rate:.5,range:2.4,type:'Siege',hits:'b',mode:'grasp',arms:3,squeeze:3},
   {name:'Rainmaker',model:'Rainmaker',cost:340,damage:13,rate:13,range:20,global:true,type:'Magic',hits:'b',mode:'cast',spell:'downpour',down:7},
   {name:'Mirror Lake',model:'Mirror Lake',cost:380,range:1.7,mode:'mirror',mirror:.45}],
  Jade:[
@@ -380,7 +380,7 @@ const hotAt=2,burnAt=4,eruptAt=8,coldAt=5,whirlEvery=10,drift=.92
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target',minus:'25% less damage to bosses',shape(t){t.crack??=[.1,2];t.bossX??=.75}},
  Fire:{plus:'always hits an area, 25% more damage. Every attack heats the road under its victims: hot road burns, and road that two different Fire towers have heated erupts, strikes everyone around and heats the tiles beside it',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
- Frost:{plus:'every hit slows and leaves cold behind. Whoever has taken '+coldAt+' colds freezes solid for a moment and passes cold on to everyone close by',minus:'15% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.85)}},
+ Frost:{plus:'every hit slows and leaves cold behind. Whoever has taken '+coldAt+' colds freezes solid for a moment and passes cold on to everyone close by',minus:'10% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
  Storm:{plus:'longest range, every shot jumps to another enemy',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
  Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
  Arcane:{plus:'every hit switches off abilities for a second',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
@@ -398,14 +398,14 @@ const ultimateStats={
  Aldren:{damage:115,rate:.8,range:3.8,type:'Pierce',multi:4,crack:[.25,3],rite:['march',18],column:5},
  Selyra:{damage:130,rate:.25,range:20,global:true,type:'Chaos',focus:[.2,3]},
  Vaelkor:{damage:170,rate:1.1,range:3.4,type:'Siege',splash:[1.6,.6],burn:[.2,3],sun:.26},
- Ilyne:{damage:66,rate:1.1,range:3.3,type:'Magic',mode:'pulse',slow:2.5,glaciate:1.2},
+ Ilyne:{damage:80,rate:1.1,range:3.3,type:'Magic',mode:'pulse',slow:2.5,glaciate:1.2},
  Torvak:{damage:140,rate:.8,range:4.5,type:'Magic',chain:[5,.6],sky:70},
  Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:2.3,vines:2},
  Morvane:{damage:380,rate:1,range:3.4,type:'Chaos',bossX:1.6,moon:8},
  Aurelia:{damage:170,rate:.8,range:3.8,type:'Holy',splash:[1.6,.6],mark:3,reveal:true,dawn:4},
  Bramm:{damage:380,rate:1.4,range:3.2,type:'Siege',splash:[1.6,.6],stun:[3,.6],rite:['chasm',16],chasm:4},
  Zephyra:{damage:95,rate:.7,range:4.3,type:'Pierce',multi:4,airX:2,rite:['hurricane',17],eye:6},
- Maris:{damage:72,rate:1,range:3.4,type:'Siege',mode:'pulse',wet:5,back:[5,1],rite:['leviathan',10],prey:6},
+ Maris:{damage:85,rate:1,range:3.4,type:'Siege',mode:'pulse',wet:5,back:[5,1],rite:['leviathan',10],prey:6},
  Jinhai:{damage:115,rate:.8,range:3.8,type:'Holy',multi:3,patina:[.08,1.2],coin:2,circle:1.4}
 }
 const ultimateNames={Aldren:'Ironwatch',Selyra:'Astral Focus',Vaelkor:'Heart of the Sun',Ilyne:'Eternal Winter',Torvak:'Sky Judge',Neressa:'Sporeheart',Morvane:'Night Moon',Aurelia:'Morning Star',Bramm:'Quakeheart',Zephyra:'Hurricane Throne',Maris:'Leviathan',Jinhai:'Celestial Dragon'}
@@ -461,7 +461,7 @@ const masteries={
 const adepts={
  Fire:[['Stoker',{stoke:true}],['Updraft',{draw:.15}],['Flying embers',{embers:1}],['Hungry lava',{vein:5}],['Low flight',{flyby:6}],['Burnt offering',{offering:true}],['Fuse',{fuse:1.1}]],
  Frost:[['Cold eye',{brink:true}],['Lingering tone',{linger:.4}],['Ice floe',{floe:[3,.4]}],['Ice tomb',{tomb:4}],['Icing',{icing:2}],['Cold shards',{shardcold:2}],['Deep breath',{breath:.5}]],
- Water:[['Straight through',{through:true}],['Puddle',{puddle:5}],['Sluice',{sluice:[15,1.5]}],['Rip current',{ferry:true}],['Haul',{haul:1}],['Thunder rain',{conduct:1}],['Dew',{dew:4}]],
+ Water:[['Straight through',{through:true}],['Puddle',{puddle:5}],['Sluice',{sluice:[18,1.5]}],['Rip current',{ferry:true}],['Haul',{haul:.7}],['Thunder rain',{conduct:1}],['Dew',{dew:4}]],
  Stone:[['Rolling stone',{tumble:.6}],['Ore carts',{ore:1}],['Challenge',{bait:4}],['Scree',{scree:4}],['Standing stone',{menhir:[10,4]}],['Quick reload',{glut:3}],['Falling masonry',{collapse6:1.6}]],
  Venom:[['Fresh blood',{seek:true}],['Toadstools',{toadstool:5}],['Chain reaction',{twinbrew:true}],['Carriers',{carriers:true}],['Tunnels',{tunnel:true}],['Scent',{seek:true}],['Dripping acid',{drip:.9}]],
  Jade:[['Lucky omen',{omen:9}],['Panic',{panic:.7}],['Grasping roots',{grab:[6,1.2]}],['Keen eye',{keen:true}],['Tipping point',{pour:.5}],['Empty pockets',{broke:[5,2.2]}],['Student',{learn:1}]]
@@ -1451,7 +1451,7 @@ travel(dt){
    for(const a of this.enemies)if(alive(a)&&reach(t,a)&&!q.hit.includes(a.id)&&distance(a,q)<.6){q.hit.push(a.id);this.strike(t,a,q.d,false);this.frost(a,1.5)}
    if(q.p<=q.end){q.left=0;this.casts.push({burst:true,el:'Frost',x:q.x,y:q.y,r:.6,age:0})}
   }else if(q.kind==='downpour'){
-   if(t.ebb6&&q.left<=0){for(const a of this.enemies)if(alive(a)&&a.wet>0&&a.kind!=='air')back(a,t.ebb6);this.casts.push({flood:true,el:'Water',x:6,y:4,r:9,age:0})}
+   if(t.ebb6&&q.left<=0){for(const a of this.enemies)if(alive(a)&&a.wet>0&&a.kind!=='air')back(a,t.ebb6);this.casts.push({flood:true,mild:true,el:'Water',x:6,y:4,r:9,age:0})}
    if(q.age>=q.next){q.next+=.5;for(const a of this.enemies)if(alive(a))this.strike(t,a,q.d,false)}
   }else if(q.kind==='typhoon'){
    let e=null,n=0;for(const a of this.enemies)if(alive(a)){const k=this.enemies.reduce((k,b)=>k+(distance(a,b)<=q.size?1:0),0)-distance(a,q)*.3;if(k>n||!e){n=k;e=a}}
@@ -1786,7 +1786,7 @@ spell(t,list,d){
   this.casts.push({jet:true,el:'Water',x:best.x,y:best.y,r:t.geyser[0],age:0});if(t.puddle)this.fires.push({x:best.x,y:best.y,time:t.puddle,dps:0,puddle:true})
   for(const e of list)if(distance(e,best)<=t.geyser[0]){this.strike(t,e,d);if(e.hp>0&&e.kind!=='boss'&&e.kind!=='air'&&!e.steady&&!(e.lift>0)&&!(e.flew>0))this.raiseUp(e,t.geyser[1],0,t.x+13*t.y)}
  }else if(t.spell==='surf'){
-  const queue=list.sort((a,b)=>b.p-a.p);for(const e of t.twin&&queue.length>1?[queue[0],queue.at(-1)]:[queue[0]]){const p=Math.min(e.route.length-1.01,e.p+.8),w=t.ferry&&this.whirl?this.whirlOn(e.route,p,t.surf+level+4):null;this.effects.push({kind:'surf',route:e.route,p,ferry:w!==null,end:w!==null?w:Math.max(0,p-t.surf-level),left:9,age:0,next:0,hit:[],from:t.x+13*t.y,d,...spotOn(e.route,p)})}
+  const queue=list.sort((a,b)=>b.p-a.p);for(const e of t.twin&&queue.length>1?[queue[0],queue.at(-1)]:[queue[0]]){const p=Math.min(e.route.length-1.01,e.p+.8),w=t.ferry&&this.whirl?this.whirlOn(e.route,p,t.surf+level+2):null;this.effects.push({kind:'surf',route:e.route,p,ferry:w!==null,end:w!==null?w:Math.max(0,p-t.surf-level),left:9,age:0,next:0,hit:[],from:t.x+13*t.y,d,...spotOn(e.route,p)})}
  }else if(t.spell==='downpour'){
   this.effects.push({kind:'downpour',x:6,y:4,left:t.down,age:0,next:.2,from:t.x+13*t.y,d})
  }else if(t.spell==='dragon'){

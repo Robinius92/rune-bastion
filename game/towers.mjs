@@ -34,7 +34,28 @@ export const OWN={
  "Alchemist's Furnace":{m:'AlchemistsFurnace',y:1.12,kick:.7,glow:'#ffb030',at:[['fire',0,.12,0,.18,6],['gold',0,1.1,0,.12,5]]},
  'Gate of Mercy':{m:'GateofMercy',y:.55,out:.1,kick:.3,glow:'#7fffd8',at:[['gold',0,.5,.05,.25,2]],beat:['#8dffe0',.52,0,.16]},
  'Sun Emperor':{m:'SunEmperor',y:1,kick:.3,glow:'#ffc040',at:[['gold',0,1,-.15,.4,6]]},
- 'Celestial Dragon':{m:'CelestialDragon',y:1.35,out:.45,aim:1,kick:.6,glow:'#5fffa0',at:[['gold',0,.8,0,.45,4],['cloud',0,.25,0,.4,2]]}}
+ 'Celestial Dragon':{m:'CelestialDragon',y:1.35,out:.45,aim:1,kick:.6,glow:'#5fffa0',at:[['gold',0,.8,0,.45,4],['cloud',0,.25,0,.4,2]]},
+ 'Magma Cannon':{m:'MagmaCannon',y:.85,out:.4,aim:1,kick:1.4,glow:'#ff6a14',at:[['ember',0,.85,.35,.12,4],['smoke',-.2,.9,-.36,.03,2],['smoke',.2,.9,-.36,.03,2]]},
+ 'Firestorm Caller':{m:'FirestormCaller',y:1.15,kick:.5,glow:'#ff7a1c',at:[['fire',0,1.05,0,.06,9],['ember',0,.6,0,.35,7]]},
+ 'Funeral Pyre':{m:'FuneralPyre',y:.85,kick:.5,glow:'#d050a0',at:[['fire',0,.6,0,.3,10],['wisp',0,.5,0,.35,4],['smoke',0,1,0,.2,3]]},
+ 'Meteor Throne':{m:'MeteorThrone',y:1.05,kick:1,glow:'#ff7a1a',at:[['ember',0,1,0,.25,6],['fire',0,1.35,-.16,.06,6],['smoke',0,1.5,-.26,.05,2]]},
+ 'Hellgate':{m:'Hellgate',y:.6,out:.2,kick:.6,glow:'#ff3a10',at:[['ember',0,.4,.1,.22,8],['smoke',0,.95,.1,.2,2]]},
+ 'Phoenix of Ash':{m:'PhoenixofAsh',y:1.1,kick:.3,glow:'#ff7a20',at:[['ember',0,.9,0,.5,7],['fire',0,.6,0,.18,5]]},
+ 'Heart of the Sun':{m:'HeartoftheSun',y:.95,kick:.6,glow:'#ffb030',at:[['ember',0,.9,0,.3,9],['gold',0,.9,0,.35,5]],beat:['#ffd870',.9,0,.4]},
+ 'Glacier':{m:'Glacier',y:.75,out:.1,kick:.7,glow:'#6fd0ff',at:[['cold',0,.4,.1,.35,5]]},
+ 'Blizzard Orb':{m:'BlizzardOrb',y:.85,kick:.6,glow:'#7fc8ff',at:[['cold',0,.6,0,.3,5]]},
+ 'Blizzard Horn':{m:'BlizzardHorn',y:1.1,out:.35,aim:1,kick:1,glow:'#8fdcff',at:[['cold',0,1,.45,.12,5]]},
+ 'Plague Winter':{m:'PlagueWinter',y:.7,kick:.4,glow:'#8fe8a0',at:[['cold',0,.3,0,.4,4],['spore',0,.9,0,.35,5]]},
+ 'Toxic Blizzard':{m:'ToxicBlizzard',y:1.08,kick:.4,glow:'#b0f060',at:[['cold',0,.7,0,.35,4],['spore',0,1,0,.15,5]],beat:['#d0ff60',1.06,0,.16]},
+ 'Frozen Time':{m:'FrozenTime',y:.8,out:.1,kick:.3,glow:'#a8c8ff',at:[['cold',0,.4,0,.4,3],['gold',0,.8,.06,.35,3]]},
+ 'Eternal Winter':{m:'EternalWinter',y:1.1,kick:.4,glow:'#6fd8ff',at:[['cold',0,.9,0,.4,8],['cold',0,.2,0,.5,4]],beat:['#c8f4ff',1.12,0,.18]},
+ 'Breaker':{m:'Breaker',y:.6,out:.2,kick:1,glow:'#4fc8f0',at:[['drop',0,.6,.1,.4,8]]},
+ 'Conductor Reef':{m:'ConductorReef',y:1.2,kick:.4,glow:'#9a8cff',at:[['drop',0,.2,0,.35,4],['wisp',0,1.1,0,.12,4]]},
+ 'Iceberg Harbor':{m:'IcebergHarbor',y:.8,kick:.5,glow:'#6fd8ff',at:[['cold',0,.4,-.1,.35,4],['drop',.05,.2,.3,.25,2]]},
+ 'Throne of Tides':{m:'ThroneofTides',y:.75,kick:.4,glow:'#6fc8ff',at:[['drop',-.3,.5,.15,.2,5],['wisp',0,1,-.15,.2,3]],beat:['#a8f0ff',.62,-.03,.14]},
+ 'Typhoon Shrine':{m:'TyphoonShrine',y:.7,kick:.4,glow:'#7fe0ff',at:[['drop',0,.4,0,.25,9],['cloud',0,.2,0,.4,2]]},
+ 'Moon Garden':{m:'MoonGarden',y:.65,kick:.2,glow:'#a8d8ff',at:[['gold',0,.5,0,.4,4],['cloud',0,.2,.1,.4,1.5]]},
+ 'Leviathan':{m:'Leviathan',y:1.45,out:.35,aim:1,kick:.8,glow:'#4fd0f0',at:[['drop',0,.9,0,.4,10],['cloud',0,.2,0,.4,2]]}}
 // Shots of these schools, and of these two sites, move the body.
 const LIVELY=new Set(['Stone','Venom','Jade'])
 const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)
@@ -134,6 +155,10 @@ export function createTowers(G){
   if(t.name==='Quakeheart')ringOf(5,(a,i)=>G.model('rock'+i%3,t.x+Math.cos(a)*.52*s,(.95+.09*Math.sin(k*2+i*2))*s,t.y+Math.sin(a)*.52*s,(.15+.04*(i%2))*s,{ry:a*2,rx:i,ink:'#7a684f'}),k*.7)
   if(t.name==='Sun Emperor')ringOf(3,(a)=>{const p=local(t,ry,Math.cos(a)*.58,1.0+Math.sin(a)*.58,-.2,s);put('glow','orb',p[0],p[1]+.1,p[2],.08,.08,.08,'#fff0a0',{k:3})},k*.6)
   if(t.name==='Hall of Lanterns')put('glow','orb',t.x,1.6*s,t.y,.12*b,.14*b,.12*b,'#fff0c0',{k:2.4})
+  if(t.name==='Heart of the Sun')ringOf(6,(a,i)=>put('glow','spike',t.x+Math.cos(a)*.42*s,1.0*s+.05*Math.sin(k*3+i),t.y+Math.sin(a)*.42*s,.05,.2,.05,'#ffc040',{k:2.4}),k*.8)
+  if(t.name==='Meteor Throne'||t.name==='Blizzard Orb')ringOf(4,(a,i)=>G.model('rock'+i%3,t.x+Math.cos(a)*.44*s,(.95+.1*Math.sin(k*1.7+i*2))*s,t.y+Math.sin(a)*.44*s,(.1+.03*(i%2))*s,{ry:a*2,rx:i,ink:t.name==='Blizzard Orb'?'#bfe8fa':'#5a463c'}),k*.5)
+  if(t.name==='Frozen Time')ringOf(3,(a)=>{const p=local(t,ry,Math.cos(a)*.52,.8+Math.sin(a)*.52,.02,s);put('glow','shard',p[0],p[1]+.1,p[2],.06,.14,.06,'#c8b0ff',{k:2.4})},-k*.25)
+  if(t.name==='Conductor Reef'&&!G.quiet&&Math.sin(k*17+t.x)*Math.sin(k*5.3)>.7)ribbon([t.x,1.25*s,t.y],[t.x+R(.45),.2,t.y+R(.45)],.03,1.3,.2,Math.floor(k*14),'#b8a0ff')
   const c=mouth(t);charge(t,m,o.glow,c,s)
   if(since<.1){const f=1-since/.1;put('glow','orb',...c,.45*f*o.kick**.5,.45*f*o.kick**.5,.45*f*o.kick**.5,o.glow,{k:4})}
  }
