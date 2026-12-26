@@ -843,7 +843,7 @@ function special(g,e,dt){
  if(r==='Drummer')for(const a of g.enemies)if(a!==e&&a.hp>0&&distance(a,e)<2.5)a.drum=.3
  if(e.pulse>0){e.pulse-=dt;return}
  e.pulse=b?3:4
- if(r==='Healer')for(const a of g.enemies)if(a.hp>0&&!(a.blight>0||poisoned(a))&&distance(a,e)<2.5)a.hp=Math.min(a.max,a.hp+.12*a.max)
+ if(r==='Healer')for(const a of g.enemies)if(a.hp>0&&!(a.blight>0||poisoned(a))&&distance(a,e)<2.5)a.hp=Math.min(a.max,a.hp+(g.veteran?.08:.12)*a.max)
  if(r==='Summoner'||(b&&(w===10||e.phase===1)))g.child(e)
  if(b&&(w===15||w===25||e.phase===2)){
   const victims=g.towers.filter(t=>t.damage&&distance(t,e)<(w===25?6:3)).sort((a,b)=>b.damage-a.damage)
@@ -1344,7 +1344,7 @@ spawn(){
  const guard=champion?Math.min(2.5,1.42+.055*w):1
  let hp=Math.round(soldier(this,w)*guard*(boss?(final?11:10):kind==='armor'?1.4:kind==='air'?.8:1)*(th.hp||1)*(pact==='hide'?1.45:1)*(this.rule(1)?1.1:1)*(this.rule(8)?1.1:1)*(boss&&this.rule(2)?1.25:1)*(final&&boss&&this.rule(8)?1.5:1))
  const extra=champion?'':th.role==='Drummer'&&i%th.every===2?'Drummer':th.role==='Carrier'&&i%Math.floor(this.total/4)===2?'Carrier':''
- const role=extra||(boss?'':champion&&w%40===0?'Shield':champion&&w>=6?['Shield','Berserker','Ward','Healer','Elemental'][w%5]:!th.pure&&(i%5===2||this.veteran&&w>=18&&i%5===4)?roleFor(w):'')
+ const role=extra||(boss?'':champion&&w%40===0?'Shield':champion&&w>=6?['Shield','Berserker','Ward','Healer','Elemental'][w%5]:!th.pure&&(i%5===2||this.veteran&&w>=18&&i%5===4)?roleFor(w===28&&this.veteran&&i%5===4?29:w):'')
  const speed=((boss?.68:kind==='air'?1.65:1.23)+w*.011)*(this.map===5?1.22:1)*(this.relics.includes(7)?.92:1)*(extra==='Carrier'?.8:th.speed||1)*(pact==='haste'?1.35:1)*(this.rule(4)?1.06:1)
  if(extra==='Carrier')hp=Math.round(hp*2.6)
  this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,armor:boss?(w%40===5?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.44)*(th.gold||1)*(extra==='Carrier'?4:1)))})

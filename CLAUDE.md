@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9 vom 25.12.2026.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9.1 vom 26.12.2026 (live noch 5.9).
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -46,11 +46,13 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Alle Hybride, Dreierkombis (5.7) und zwölf Ultimates (5.8) haben eigene Mechaniken
 - 5.9: „All <Turm>“ und „All towers“ upgraden mehrere Türme auf einmal
 - Balance 5.8, simuliert: Normal 71 % (768 Partien). Schwer: Zephyra 42 %, Selyra 61 %. Leicht: Neressa 89 %, Morvane 88 %. Schwerste Karten: Ember Gorge und Fjordwatch 55 %
-
-- Balance 5.9 auf Veteran, simuliert (768 Partien): 51 %. Karten (je 96): Twin Gates 73, Westwatch 65, Serpent Pass 52, Ember Gorge 35, Fjordwatch 34, Thorn Spiral 39, Twin Coil 54, Labyrinth 54 %. Governors (je 64): Zephyra 28, Vaelkor 34, Selyra 39, Maris 39, Ilyne 41, Jinhai 44, Morvane 50, Torvak 53, Aldren 59, Bramm 59, Aurelia 70, Neressa 92 %
+- 5.9.1, nur Veteran: Heiler heilen 8 % statt 12 %. In Welle 28 sind die zusätzlichen Veteran-Truppen Shield statt Healer. Normal ist unverändert
+- Balance auf Veteran, simuliert (je 768 Partien): vor 5.9.1 51 %, danach 57 %. Karten (je 96): Twin Gates 69, Westwatch 77, Serpent Pass 55, Ember Gorge 46, Fjordwatch 39, Thorn Spiral 52, Twin Coil 60, Labyrinth 56 %. Governors (je 64): Selyra 36, Zephyra 39, Vaelkor 45, Maris 45, Ilyne 50, Morvane 52, Bramm 52, Aldren 59, Torvak 66, Jinhai 66, Aurelia 80, Neressa 92 %
+- Ohne jede Heilung wären es 66 % (384 Partien). 6 % statt 8 % Heilung brachte keinen messbaren Unterschied (384 Partien)
 
 ## Offen
 - Schwierigkeit bei der Kartenwahl anzeigen (vorgeschlagen, unbeantwortet)
-- Zephyra stärken, Ember Gorge und Fjordwatch entschärfen (zurückgestellt)
+- 5.9.1 ins Live-Artifact übernehmen (`game.js`, `index.html`), braucht Zustimmung
+- Auf Veteran: Fjordwatch und Ember Gorge entschärfen, Selyra und Zephyra stärken, Neressa ist zu stark. Vorgeschlagenes Ziel rund 60 %, unbestätigt
 - Echtes Handy und echte Grafikkarte sind ungetestet
 - Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen
