@@ -31,6 +31,8 @@ function worth(g,t,lvl=1){
   k/=kinds.length;if(th.warded&&t.type==='Magic')k*=.33;k+=(t.tox||0)*.8;const dense=th.n>1.5?1.6:1
   if(t.ley)k*=1.5;if(t.charge)k*=1.2;if(t.opener)k*=1.3;if(t.mode==='grave')k*=.5;if(t.spell&&!t.rain)k*=({lava:3.2,freeze:3,cloud:13,hole:16,boulder:4,twister:5,creep:7,erupt:8,roam:16,orb:26,geyser:2.4,surf:4,downpour:60,dragon:9})[t.spell]||1;if(t.squad)k*=2;if(t.arms)k*=3;if(t.surge)k*=2;if(t.patina)k*=1.15;if(t.link||t.rail||t.verdict||t.reap)k*=1.8;if(t.sink||t.hasten||t.pyre)k*=2;if(t.charged||t.rally||t.detonate||t.feathers)k*=1.4;if(t.thralls)k*=1.6;if(t.drag)k*=1.5;if(t.shatter)k*=1.6;if(t.plague)k*=1.5;k*=1+((t.splash?t.splash[1]*2*t.splash[0]:0)+(t.chain2?t.chain2[0]*t.chain2[1]*.7:0)+(t.pierce?t.pierce[0]*t.pierce[1]*.5:0)+(t.multi?(t.multi-1)*.7:0)+(t.mode==='pulse'?2*t.range/1.7:0))*dense
   if(t.slow)k*=1.3;if(t.mark||t.crack)k*=1.25;if(t.vsSlow)k*=1.3;if(t.vsTox)k*=1.3;if(t.ramp)k*=1.6;if(t.exec)k*=1.15;if(t.feast)k*=1.5;if(w%5===0&&t.bossX)k*=t.bossX;v+=k/(w-g.wave)}
+ // Flieger kommen ab Welle 10: ein Drittel des Goldes soll sie treffen können
+ if(smart&&g.wave>5&&t.hits!=='g'){const f=g.towers.filter(a=>a.damage),sum=l=>l.reduce((n,a)=>n+a.spent,0);if(sum(f.filter(a=>a.hits!=='g'))<sum(f)*.35)v*=2}
  if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost*(t.hall?+(process.env.HALLX||2.5):1)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(g){return g.order}
