@@ -14,9 +14,9 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js` und `node sim/unit63.js`, am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js` und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
-- Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte
+- Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
 - Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane), `sim/s62.py <Governor-Nummer>` (2 Vaelkor, 3 Ilyne, 10 Maris: Türme und Kampf). Ausgabe in `out/`
 - `sim/unit.js`, `s54.py`, `s55.py` sind ältere Prüfungen und können nicht mehr passen
@@ -35,6 +35,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- Überlegtes Bauen muss besser abschneiden als wahlloses Mischen
+- Triple-Türme sollen stark bleiben, aber früher kommen
 - Er spielt immer Veteran. Balance daher dort beurteilen (`vet` statt `n` beim Bot), Normal nur gegenprüfen. Zielwert Veteran rund 60 % Bot-Siege
 - Grafik hat Vorrang, realistisch und düster mit kräftigen Zauberfarben
 - Upgrades, die nur Schaden bringen, und teurere Türme, die nur stärkere Mischungen sind, findet er langweilig
@@ -53,6 +55,9 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
 ## Stand
+- 6.1, große Türme: Hybride, Triples und Ultimates zahlen keinen Aufschlag ab 12 Türmen (`surcharge`). Ein Triple braucht drei Schulen und zwei beliebige Hallen, also 4 statt 5 Wood. Zielverlauf: Hybrid um Welle 11 bis 13, Triple um 16 bis 20, Ultimate ab etwa 26
+- 6.1, Thorn Spiral: Gegner sind dort 12 statt 22 % schneller
+- Balance aller zwölf Klassen zusammen, simuliert auf Veteran mit dem klügeren Bot (je 384 Partien, je Klasse 32, rund ±12 bis 17): gezielt 89 %, gemischt 75 %. Gezielt: Bramm 63, Vaelkor 75, Aldren 88, Jinhai 88, Ilyne 91, Neressa 91, Zephyra 91, Morvane 94, Selyra 97, Maris 97, Torvak 100, Aurelia 100 %. Karten gezielt 81 bis 94 %, Thorn Spiral 92 %
 - 6.1 (nicht live, über PR 2 in `main`): Klassenregeln für Aldren (Steel), Aurelia (Light), Morvane (Shadow), sieben Stufe-II-Fähigkeiten je Schule, neue Meisterschaften (Anchor chain, Shot down, Awe, Harvest of souls), 21 neue Modelle (`sculpt/schools.py`) mit eigenen Geschossen und Einschlägen
   - Steel, Kreuzfeuer (`crossfire`): Treffer von gegenüberliegenden Seiten reißen die Rüstung auf, von drei Seiten rundum ist der Gegner umzingelt und bleibt 0,8 s stehen, danach 6 s Pause je Gegner. Grundschaden dafür 8 % niedriger
   - Light, Lichtstrahlen (`shine`, `burn6`): Zwei Light-Türme in Reihe, Spalte oder Diagonale bis 4 Felder verbindet ein Strahl über die Straße, der markiert und brennt. Kreuzung brennt dreifach. Die Diagonale kam dazu, weil sich gerade Strahlen auf 7 von 8 Karten nie kreuzen könnten
@@ -91,15 +96,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.1: Vaelkor nutzt Shadow und kam mit dem niedrigeren Shadow-Schaden auf 46 / 31 % (je 48 Partien, rund ±14), vor seinem eigenen Ausbau. Beim Endabgleich prüfen
+- Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
+- Veteran ist mit den neuen Klassen zu leicht. Gegner anheben und Klassen angleichen: Vorschlag an Robin, Ja steht aus. Bramm und Vaelkor sind am schwächsten
 - 6.1: Robins Eindruck steht aus. Alle neun Klassen sind auf `main` zusammengeführt. `game/models.mjs` beim Zusammenführen von Branches nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
-- 6.1: Bei Selyra und Torvak schlägt gemischtes Bauen das gezielte noch deutlicher als bisher (Balance-Thread)
-- Ziel verfehlt: Der Bot, der alles gleichmäßig mischt, gewinnt öfter als der gezielt bauende (69 zu 56 %). Die Turmwahl zählt also noch zu wenig. Schärfere Rüstungstabelle brachte nichts (je 48 Partien). Nur eine Turmsorte bauen verliert dagegen klar (21 %, 48 Partien, vor den letzten Anpassungen)
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
-- 6.1: Ilyne und Maris liegen klar über dem Ziel von 60 %. Angeglichen wird, wenn alle Klassen zusammengeführt sind (Balance-Thread)
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 14 MB), das Laden dauert entsprechend länger
 - Schwierigkeit bei der Kartenwahl anzeigen (gewünscht, erst wenn die Werte endgültig sind)
-- Auf Veteran: Thorn Spiral ist jetzt die schwerste Karte. Aldren und Neressa zu stark, Selyra und Bramm zu schwach
 - Echtes Handy und echte Grafikkarte sind ungetestet
 - Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen

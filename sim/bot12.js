@@ -5,12 +5,12 @@ const smart=!/naive|spam/.test(mode)
 const cov={}
 function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].join();if(k in cov)return cov[k];let s=0;for(const p of g.pathSet){const [a,b]=p.split(',').map(Number),d=Math.hypot(a-x,b-y);if(d<=r&&d>=near)s++}return cov[k]=s}
 function spot(g,t){let best=null,bs=-1;for(let x=0;x<13;x++)for(let y=0;y<9;y++){if(g.pathSet.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
- let s;if(t.aura||t.garden||t.mode==='mirror'||t.insight)s=g.towers.filter(a=>a.damage&&Math.hypot(a.x-x,a.y-y)<=(t.insight?2.2:t.range)).reduce((n,a)=>n+a.spent,0);else if(t.gold||t.ward||t.bless||t.global||t.mode==='pet')s=10-cover(g,x,y,2);else{s=cover(g,x,y,t.range,t.near||0);if(smart)s*=1+.8*g.towers.reduce((n,b)=>n+(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range?.2:0),0)+(t.pack?.25*g.towers.filter(b=>b.id===t.id&&Math.hypot(b.x-x,b.y-y)<1.6).length:0)}
+ let s;if(t.aura||t.garden||t.mode==='mirror'||t.insight)s=g.towers.filter(a=>a.damage&&Math.hypot(a.x-x,a.y-y)<=(t.insight?2.2:t.range)&&!(t.aura&&g.towers.some(b=>b.id===t.id&&Math.hypot(b.x-a.x,b.y-a.y)<=b.range))).reduce((n,a)=>n+a.spent,0);else if(t.gold||t.ward||t.bless||t.global||t.mode==='pet')s=10-cover(g,x,y,2);else{s=cover(g,x,y,t.range,t.near||0);if(smart)s*=1+.8*g.towers.reduce((n,b)=>n+(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range?.2:0),0)+(t.pack?.25*g.towers.filter(b=>b.id===t.id&&Math.hypot(b.x-x,b.y-y)<1.6).length:0)}
  if(smart&&Rune.adepts&&t.element==='Stone'){const n=g.towers.filter(b=>b.element==='Stone'&&Math.hypot(b.x-x,b.y-y)<1.6);if(n.length)s=s*(Math.max(...n.map(b=>b.bastion||1))<4?1.3:1.1)+.5;if(process.env.AVOID&&n.length)s*=.3}
  if(smart&&Rune.curseAt&&t.element==='Steel'&&t.damage){let n=0;for(const k of g.pathSet){const [a,b]=k.split(',').map(Number);if(Math.hypot(a-x,b-y)<=(t.range||2)&&g.towers.some(q=>q.element==='Steel'&&q.damage&&Math.hypot(q.x-a,q.y-b)<=q.range&&(x-a)*(q.x-a)+(y-b)*(q.y-b)<=-.5*Math.hypot(x-a,y-b)*Math.hypot(q.x-a,q.y-b)))n++}s*=1+Math.min(.3,n*.05)}
  if(smart&&Rune.curseAt&&t.element==='Light'){let n=0;for(const q of g.towers)if(q.element==='Light'){const d=Math.hypot(q.x-x,q.y-y);if((q.x===x||q.y===y||Math.abs(q.x-x)===Math.abs(q.y-y))&&d>1&&d<=4.3){const u=Math.sign(x-q.x),v=Math.sign(y-q.y),m=Math.max(Math.abs(q.x-x),Math.abs(q.y-y));for(let i=1;i<m;i++)if(g.pathSet.has((q.x+u*i)+','+(q.y+v*i))){n++;break}}}s=s*(1+.2*Math.min(3,n))+n}
  if(s>bs){bs=s;best=[x,y,s]}}return best}
-// expected value of a tower against the coming waves
+// expected value of a tower against the coming waves. 6.4: gleiche Auren zählen nicht doppelt, Hallentürme so hoch wie ihr gemessener Schaden je Gold, breiter gemischt
 function worth(g,t,lvl=1){
  if(t.ward)return g.wave>4&&!g.towers.some(a=>a.ward)?.6:0
  if(t.toll)return g.wave<24&&g.wave>1&&!g.towers.some(a=>a.toll)?.8:0
@@ -31,7 +31,7 @@ function worth(g,t,lvl=1){
   k/=kinds.length;if(th.warded&&t.type==='Magic')k*=.33;k+=(t.tox||0)*.8;const dense=th.n>1.5?1.6:1
   if(t.ley)k*=1.5;if(t.charge)k*=1.2;if(t.opener)k*=1.3;if(t.mode==='grave')k*=.5;if(t.spell&&!t.rain)k*=({lava:3.2,freeze:3,cloud:13,hole:16,boulder:4,twister:5,creep:7,erupt:8,roam:16,orb:26,geyser:2.4,surf:4,downpour:60,dragon:9})[t.spell]||1;if(t.squad)k*=2;if(t.arms)k*=3;if(t.surge)k*=2;if(t.patina)k*=1.15;if(t.link||t.rail||t.verdict||t.reap)k*=1.8;if(t.sink||t.hasten||t.pyre)k*=2;if(t.charged||t.rally||t.detonate||t.feathers)k*=1.4;if(t.thralls)k*=1.6;if(t.drag)k*=1.5;if(t.shatter)k*=1.6;if(t.plague)k*=1.5;k*=1+((t.splash?t.splash[1]*2*t.splash[0]:0)+(t.chain2?t.chain2[0]*t.chain2[1]*.7:0)+(t.pierce?t.pierce[0]*t.pierce[1]*.5:0)+(t.multi?(t.multi-1)*.7:0)+(t.mode==='pulse'?2*t.range/1.7:0))*dense
   if(t.slow)k*=1.3;if(t.mark||t.crack)k*=1.25;if(t.vsSlow)k*=1.3;if(t.vsTox)k*=1.3;if(t.ramp)k*=1.6;if(t.exec)k*=1.15;if(t.feast)k*=1.5;if(w%5===0&&t.bossX)k*=t.bossX;v+=k/(w-g.wave)}
- if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost}
+ if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost*(t.hall?+(process.env.HALLX||2.5):1)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(g){return g.order}
 function makeOrder(g){const [n,a,b,c,d]=g.gov,first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
@@ -45,7 +45,7 @@ function spend(g,used){
  if(!mode.includes('nowood'))for(const id of plan(g)){if(g.wood<1)break;if(id==='ultimate'&&g.wood===1&&g.halls.includes(g.gov[1])&&!g.wishes.includes('ultimate'))break;if(g.wishError(id))continue;if(id.startsWith('hall:')){const p=shuffle(g.hallOffer(id.slice(5)).map(t=>t.id)).slice(0,2);g.wish(id,p)}else g.wish(id)}
  for(let k=0;k<80;k++){
   const opts=[]
-  for(const t of g.types){if(g.lockReason(t))continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+.12*same);const dear=g.priceOf?g.priceOf(t)/t.cost:1;opts.push({t,cost:t.cost*dear,v:v/dear})}
+  for(const t of g.types){if(g.lockReason(t))continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+(+process.env.SAME||.5)*same);const dear=g.priceOf?g.priceOf(t)/t.cost:1;opts.push({t,cost:t.cost*dear,v:v/dear})}
   for(const t of g.towers)if(t.level<3){const b=g.blueprint(t.id),gain=[.9,1.3][t.level-1]/[1.1,1.9][t.level-1];let v=(smart?worth(g,b)*+(process.env.UP||1):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
   opts.sort((a,b)=>b.v-a.v);const o=opts[0];if(!o||o.cost>g.gold){const c=opts.find(o=>o.cost<=g.gold);if(!c||(o&&o.cost<g.gold*2.2&&g.wave>3&&c.v<o.v*.6))break;if(c.up){g.upgrade(c.up);used[c.up.name+'↑']=(used[c.up.name+'↑']||0)+1}else{const p=spot(g,c.t);if(!p||!g.build(c.t.id,p[0],p[1]))break;used[c.t.name]=(used[c.t.name]||0)+1}continue}
   if(o.up){g.upgrade(o.up);used[o.up.name+'↑']=(used[o.up.name+'↑']||0)+1}else{const p=spot(g,o.t);if(!p||!g.build(o.t.id,p[0],p[1]))break;used[o.t.name]=(used[o.t.name]||0)+1}

@@ -185,7 +185,7 @@ const regions=[
  ['Serpent Pass','Tight turns along the edges. Cover flyers on both sides.','#5d9882','#d5c693','#237569'],
  ['Ember Gorge','The lanes cross in a lava basin. Build at the crossing and guard both exits.','#724653','#f19b59','#fe6326'],
  ['Fjordwatch','Two icy lanes with long turns. They meet only at the castle.','#7aaabd','#e7f7ff','#35759c'],
- ['Thorn Spiral','Both gates merge early. Area damage shines on the shared spiral. Enemies move 22% faster here.','#397c67','#e0c782','#84d257'],
+ ['Thorn Spiral','Both gates merge early. Area damage shines on the shared spiral. Enemies move 12% faster here.','#397c67','#e0c782','#84d257'],
  ['Twin Coil','Two long lanes circle the field and coil around the center in opposite directions. Between the lanes, a tower fires at both streams.','#5b4a78','#d9b8ff','#8a5cff'],
  ['The Labyrinth','The longest march. Both lanes weave across the whole board and meet again and again. Small islands, many sides.','#7a6a48','#f0d39a','#d8963c']
 ]
@@ -494,7 +494,7 @@ const awakenings={
 }
 const awakening=t=>awakenings[t.name]||(shoots(t)||t.damage?[{repeat:7},{repeat:5},'Every 7th attack strikes twice','every 5th']:null)
 const jadeRule=t=>t.element==='Jade'&&!!awakening(t)
-// Three halls together open one unique tower. The key lists the schools in alphabetical order.
+// Three schools, two of them with a hall, open one unique tower. The key lists the schools in alphabetical order.
 // Each triple bends one rule of the game. What it does stands in riteText, how it does it in rites or at the place where the rule applies.
 // rite [name, s] is cast every s seconds while enemies are in range.
 const triples={
@@ -1123,19 +1123,25 @@ catalog(el){
 }
 blueprint(id){return this.types.find(t=>t.id===id)}
 lockReason(t){
- if(t.triple){const open=t.chain.filter(el=>!this.halls.includes(el));if(open.length)return 'Needs '+open.map(el=>halls[el]).join(' + ')}
+ if(t.triple){
+  const school=t.chain.filter(el=>!this.unlocked.includes(el)),raised=t.chain.filter(el=>this.halls.includes(el)).length
+  const open=[...school.map(el=>el+' school'),...(raised<2?[raised?'one more hall':'two halls']:[])]
+  if(open.length)return 'Needs '+open.join(' + ')
+ }
  if(!this.unlocked.includes(t.element)||t.hybrid&&!this.unlocked.includes(t.hybrid))return 'School locked'
  if(t.hall&&!this.halls.includes(t.element))return 'Needs '+halls[t.element]
  if(t.hall&&!this.picks[t.element]?.includes(t.id))return 'Not chosen'
- if(t.hybrid)for(const el of t.chain)if(!this.halls.includes(el))return 'Needs '+halls[el]
+ if(t.hybrid&&!t.triple)for(const el of t.chain)if(!this.halls.includes(el))return 'Needs '+halls[el]
  if(t.ultimate&&!this.wishes.includes('ultimate'))return 'Needs 2 wood'
  if(t.max&&this.towers.filter(a=>a.id===t.id).length>=t.max)return t.max===1?'Already built':'Two at most'
  if(this.challenge==='limit'&&t.damage&&this.towers.filter(a=>a.damage).length>=12)return '12 towers max'
  return ''
 }
-// Ground gets dear: beyond a dozen towers every further one costs more. Upgrades never do.
+// Ground gets dear: beyond a dozen towers every further one costs more. Upgrades never do,
+// nor do hybrids, triples and ultimates: they already cost wood.
 crowding(){return this.training?0:crowd6*Math.max(0,this.towers.length-12)}
-priceOf(t){return Math.round(t.cost*(1+this.crowding()))}
+surcharge(t){return t.hybrid||t.ultimate?0:this.crowding()}
+priceOf(t){return Math.round(t.cost*(1+this.surcharge(t)))}
 purchaseError(t){const p=this.priceOf(t);return this.lockReason(t)||(this.gold<p?'Need '+(p-this.gold)+' Gold':'')}
 buildError(id,x,y){
  const t=this.blueprint(id)
@@ -1819,7 +1825,7 @@ spawn(){
  let hp=Math.round(soldier(this,w)*guard*(boss?(final?11:10):kind==='armor'?1.4:kind==='air'?.8:1)*(th.hp||1)*(pact==='hide'?1.45:1)*(this.rule(1)?1.1:1)*(this.rule(8)?1.1:1)*(boss&&this.rule(2)?1.25:1)*(final&&boss&&this.rule(8)?1.5:1))
  const extra=champion?'':th.role==='Drummer'&&i%th.every===2?'Drummer':th.role==='Carrier'&&i%Math.floor(this.total/4)===2?'Carrier':''
  const role=extra||(boss?'':champion&&w%40===0?'Shield':champion&&w>=6?['Shield','Berserker','Ward','Healer','Elemental'][w%5]:!th.pure&&(i%5===2||this.veteran&&w>=18&&i%5===4)?roleFor(w===28&&this.veteran&&i%5===4?29:w):'')
- const speed=((boss?.68:kind==='air'?1.65:1.23)+w*.011)*(this.map===5?1.22:1)*(this.relics.includes(7)?.92:1)*(extra==='Carrier'?.8:th.speed||1)*(pact==='haste'?1.35:1)*(this.rule(4)?1.06:1)
+ const speed=((boss?.68:kind==='air'?1.65:1.23)+w*.011)*(this.map===5?1.12:1)*(this.relics.includes(7)?.92:1)*(extra==='Carrier'?.8:th.speed||1)*(pact==='haste'?1.35:1)*(this.rule(4)?1.06:1)
  if(extra==='Carrier')hp=Math.round(hp*2.6)
  this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,armor:boss?(w%40===5?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.2)*(th.gold||1)*(extra==='Carrier'?4:1)))})
  this.spawnCount++
