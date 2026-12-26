@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, nur auf dem Branch `claude/wonderful-shannon-07d1u5`. Live ist noch 5.9.2.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, live seit 26.12.2026. Der Code liegt auf dem Branch `claude/wonderful-shannon-07d1u5`, noch nicht auf `main`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -70,7 +70,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Offen
 - Ziel verfehlt: Der Bot, der alles gleichmäßig mischt, gewinnt öfter als der gezielt bauende (69 zu 56 %). Die Turmwahl zählt also noch zu wenig. Schärfere Rüstungstabelle brachte nichts (je 48 Partien). Nur eine Turmsorte bauen verliert dagegen klar (21 %, 48 Partien, vor den letzten Anpassungen)
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
-- 6.0 ist noch nicht live und nicht von ihm freigegeben
+- Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
 - Übrige neun Klassen mit Klassenregeln, Stufe-II-Fähigkeiten und eigenen Modellen
 - Schwierigkeit bei der Kartenwahl anzeigen (gewünscht, erst wenn die Werte endgültig sind)
 - Auf Veteran: Thorn Spiral ist jetzt die schwerste Karte. Aldren und Neressa zu stark, Selyra und Bramm zu schwach
