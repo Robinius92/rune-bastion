@@ -375,7 +375,7 @@ const roster={
 }
 // What a school is good at, all of its towers are good at, and all of them pay for it.
 // Hybrids, triples and ultimates are free of both: they are the reward for combining.
-const voltsAt=5,runesAt=8
+const voltsAt=5,runesAt=10
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target',minus:'25% less damage to bosses',shape(t){t.crack??=[.1,2];t.bossX??=.75}},
  Fire:{plus:'always hits an area, 25% more damage',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
@@ -445,7 +445,7 @@ const masteries={
  Steel:[['Volley',{multi:3}],['Halberds',{stun:[3,.8]}],['War drum',{cheer:.4}],['Twin hooks',{multi:2}],['Shrapnel',{shrapnel:[3,.4]}],['Harpoon rack',{multi:3}],['Pikes',{sweep:true}]],
  Fire:[['Burning oil',{burn:[.3,3]}],['Heat haze',{crack:[.2,2]}],['Creeping fire',{trail:3}],['Molten stone',{sticky:true,lava:[6,7,.32]}],['Firebirds',{multi:2,burn:[.2,2]}],['Bone spit',{spit:.4}],['Powder trail',{mines:9,minefire:true}]],
  Frost:[['Icicle',{pierce:[2,.7]}],['Deep toll',{stun:[4,.8]}],['Crush',{splash:[1.1,.6]}],['Permafrost',{icefloor:3}],['Whiteout',{stun:[1,.7]}],['Splinter storm',{shatter:[2.1,.28]}],['Absolute zero',{bite:.1}]],
- Storm:[['Forked spark',{chain2:[5,.6]}],['Skyfall',{critStun:1.5}],['Full grid',{pack:[.3,6]}],['Twin fronts',{twin:true}],['Paralysis',{stun:[5,.7]}],['Aftershock',{splash:[1.3,.6]}],['Discharge',{chain2:[3,.6]}]],
+ Storm:[['Forked spark',{chain2:[5,.6]}],['Skyfall',{critStun:1.5}],['Low threshold',{lowvolt:4}],['Twin fronts',{twin:true}],['Paralysis',{stun:[5,.7]}],['Aftershock',{splash:[1.3,.6]}],['Overload',{overload:true}]],
  Venom:[['Briar',{multi:3}],['Clinging spores',{slow:1.4}],['Boil over',{splash:[1.1,.7]}],['Pandemic',{plague:[5,2.6,.55]}],['Three heads',{multi:3}],['Constrict',{stun:[5,1.4]}],['Acid pools',{burn:[.35,4]}]],
  Arcane:[['Long memory',{carry:.7}],['Overflow',{mana:2}],['Frog pond',{n:2}],['Collapse',{collapse:4}],['Frozen clock',{pause:1}],['Star shower',{multi:9}],['Ley surge',{leysurge:.6}]],
  Stone:[['Concussion',{stun:[3,.6]}],['Assayer',{bounty:.08}],['Broad front',{many:3}],['Gathering mass',{mass:.2}],['Quarry heart',{quake:[5,1.2]}],['Earthshaker',{stun:[1,.8]}],['Murder holes',{thorns:.04}]],
@@ -461,8 +461,9 @@ const masteries={
 const adepts={
  Stone:[['Rolling stone',{tumble:.6}],['Ore carts',{ore:1}],['Challenge',{bait:4}],['Scree',{scree:4}],['Standing stone',{menhir:[10,4]}],['Quick reload',{glut:3}],['Falling masonry',{collapse6:1.6}]],
  Venom:[['Fresh blood',{seek:true}],['Toadstools',{toadstool:5}],['Chain reaction',{twinbrew:true}],['Carriers',{carriers:true}],['Tunnels',{tunnel:true}],['Scent',{seek:true}],['Dripping acid',{drip:.9}]],
- Wind:[['Chime in',{tuning:true}],['Pile-up',{collide:.6}],['Snare',{snare:1}],['Wandering eye',{wander:true}],['Headwind',{headwind:true}],['Long throw',{fling:1}],['Stoop',{swoop:2}]],
- Arcane:[['Recognition',{known:.5}],['Interest',{interest:3}],['Leapfrog',{hop:1}],['Event horizon',{horizon:4}],['Once more',{relive:.25}],['Focused fire',{focusfire:.5}],['Aftertone',{aftertone:2}]],
+ Storm:[['Stray sparks',{conduct:true}],['Lightning rod',{earth:true}],['Conductive air',{conductive:.5}],['Thunder air',{thick:2}],['Static cling',{cling:true}],['Remote fuse',{relay:8}],['Mains current',{gridfeed:.1}]],
+ Wind:[['Chime in',{tuning:true}],['Pile-up',{collide:.6}],['Snare',{snare:1}],['Wandering eye',{wander:true}],['Headwind',{headwind:true}],['Long throw',{fling:1}],['Stoop',{swoop:1.6}]],
+ Arcane:[['Recognition',{known:.5}],['Interest',{interest:3}],['Leapfrog',{hop:1}],['Event horizon',{horizon:4}],['Once more',{relive:.25}],['Focused fire',{focusfire:.35}],['Aftertone',{aftertone:2}]],
  Jade:[['Lucky omen',{omen:9}],['Panic',{panic:.7}],['Grasping roots',{grab:[6,1.2]}],['Keen eye',{keen:true}],['Tipping point',{pour:.5}],['Empty pockets',{broke:[5,2.2]}],['Student',{learn:1}]]
 }
 // What two agents do to each other. Every Venom tower carries one of them.
@@ -470,7 +471,7 @@ const agentNames={poison:'poison',spore:'spores',acid:'acid'}
 const agents={'Bog Thorn':'poison','Spore Bed':'spore','Catalyst':'acid','Plague Cauldron':'spore','Wyrm Nest':'poison','Serpent Pit':'poison','Acid Spitter':'acid','Sporeheart':'spore','Rot Throne':'poison','Rotfrost Mire':'spore','Quagmire':'acid','Hexing Vat':'acid','Deathfrost Maw':'spore','Grave Colossus':'acid','Bog Glacier':'poison'}
 // Jade towers awaken after 5 waves and once more after 12.
 const wakeAt=[5,12]
-const updraftForce=.8,voltForce=.7
+const updraftForce=.35,voltForce=.4
 const awakenings={
  'Jade Idol':[{herald:1,repeat:6},{repeat:4},'Towers next to it awaken a wave earlier, and every 6th attack strikes twice','every 4th'],
  'Temple Gong':[{resound:1},{resound:2},'Every stroke also rings from the nearest other tower of yours, at half force','from the two nearest'],
@@ -759,6 +760,15 @@ function describe(t){
  if(t.carriers)s.push('Whatever its victims carry jumps along with the plague.')
  if(t.tunnel)s.push('Reaches every enemy that carries spores, anywhere on the map.')
  say('drip',v=>'Acid drips from its victims onto everyone within '+v+' tiles.')
+ if(t.conduct)s.push('Its lightning jumps to the enemies with the most charges first.')
+ if(t.earth)s.push('Its big bolt discharges the target at once, however many charges it carries.')
+ say('conductive',v=>'Discharges within its range reach '+v+' tiles further.')
+ say('thick',v=>'Under its cloud every hit by a Storm tower leaves '+v+' charges.')
+ if(t.cling)s.push('Charges do not fade in its field. If a charged enemy dies there, they jump to the nearest one.')
+ say('relay',v=>'After every '+v+' discharges anywhere it fires at once.')
+ say('gridfeed',v=>'Every discharge within its range charges it by '+pc(v)+'.')
+ say('lowvolt',v=>'Within its range '+v+' charges are enough for a discharge.')
+ if(t.overload)s.push('Keeps its charge from shot to shot until it is full. The full shot discharges every charged enemy within its range.')
  if(t.tuning)s.push('Goes first for enemies that only lack its own hit to take off.')
  say('collide',v=>'Whoever it throws back crashes into the next one in line: '+pc(v)+' damage to both.')
  say('snare',v=>'Whoever lands within its range stays tied down for '+v+' s.')
@@ -1284,17 +1294,25 @@ threw(e){
 }
 // Storm: every hit charges, full enemies discharge. What the dice took away comes back here.
 charge(t,e,main){
- if(e.hp<=0||e.voltRest>0||t.x===undefined)return
- const d=this.power(t);e.voltTime=4;e.volts=(e.volts||0)+1
+ if(e.hp<=0||t.x===undefined)return
+ if(t.surged&&main){t.surged=false;for(const a of this.enemies)if(alive(a)&&a!==e&&a.volts>0&&distance(t,a)<=this.rangeOf(t))this.discharge(t,a);return this.discharge(t,e)}
+ if(t.earth&&main&&t.lucky)return this.discharge(t,e)
+ if(e.voltRest>0)return
+ const d=this.power(t),cloud=this.effects.some(q=>{if(q.kind!=='cloud'||distance(q,e)>1.4)return false;return !!this.towerAt(q.from+1)?.thick})
+ e.voltTime=4;e.volts=(e.volts||0)+(cloud?2:1)
  if(t.wild&&t.roll<1&&!this.arcing)e.voltPool=(e.voltPool||0)+(1-t.roll)*d*(main?1:.5)
- if(e.volts>=voltsAt)this.discharge(t,e)
+ if(e.volts>=this.sparkAt(e))this.discharge(t,e)
 }
+// Towers whose field changes how charges behave at this spot.
+fieldOf(e,k){return this.towers.find(b=>b[k]&&!(b.blocked>0)&&distance(b,e)<=this.rangeOf(b))}
+sparkAt(e){return this.fieldOf(e,'lowvolt')?.lowvolt||voltsAt}
 discharge(t,e){
- const d=this.power(t)/Math.max(.8,Math.min(2,t.rate))*voltForce+(e.voltPool||0),{x,y}=e,had=this.source,was=this.arcing
+ const d=this.power(t)/Math.max(.8,Math.min(2,t.rate))*voltForce+(e.voltPool||0),{x,y}=e,had=this.source,was=this.arcing,r=1.3+(this.fieldOf(e,'conductive')?.conductive||0)
  e.volts=0;e.voltPool=0;e.voltRest=3;this.arcs=(this.arcs||0)+1;this.source=t;this.arcing=true
- this.casts.push({fx6:'discharge',el:'Storm',x,y,r:1.3,age:0});this.strike(t,e,d,false)
- for(const a of this.enemies)if(a!==e&&alive(a)&&Math.hypot(a.x-x,a.y-y)<=1.3)this.strike(t,a,d*.6,false)
+ this.casts.push({fx6:'discharge',el:'Storm',x,y,r,age:0});this.strike(t,e,d,false)
+ for(const a of this.enemies)if(a!==e&&alive(a)&&Math.hypot(a.x-x,a.y-y)<=r)this.strike(t,a,d*.6,false)
  this.source=had;this.arcing=was
+ for(const b of this.towers){if(b.relay&&(b.due=(b.due||0)+1)%b.relay===0)b.cd=0;if(b.gridfeed&&distance(b,e)<=this.rangeOf(b))b.idle=(b.idle||0)+b.gridfeed/b.charge[0]}
 }
 // What all of this leaves on an enemy fades.
 traces(e,dt){
@@ -1306,7 +1324,7 @@ traces(e,dt){
  if(e.recent)e.recent*=Math.exp(-dt/3)
  if(e.tossed>0){if(e.tossed>=.3&&e.hp>0)this.threw(e);e.tossed=0}
  if(e.voltRest>0)e.voltRest-=dt
- if(e.volts&&(e.voltTime-=dt)<=0){e.volts=0;e.voltPool=0}
+ if(e.volts&&(e.voltTime-=dt)<=0&&!this.fieldOf(e,'cling')){e.volts=0;e.voltPool=0}
 }
 // What the Old Master has picked up from the towers around him.
 lesson(t,e,blow){
@@ -1856,7 +1874,7 @@ fire(t){
  if(t.arsenal)d+=(t.arsenal+.1*(t.level-1))*this.towers.reduce((n,b)=>n+(b!==t&&b.damage?this.power(b):0),0)
  if(t.vigil)t.alarm=Math.min(1,Math.max(...this.enemies.map(e=>alive(e)?e.p/(e.route.length-1):0)))**2
  if(t.heat&&(t.hot=(t.hot||0)+1)>=t.heat[1]){t.hot=0;for(const e of this.enemies)if(alive(e)&&distance(t,e)<=3)this.strike(t,e,d*(t.heat[2]+2*(t.level-1)),false);this.casts.push({burst:true,el:'Fire',x:t.x,y:t.y,r:2.4,age:0},{soft:true,el:'Storm',x:t.x,y:t.y,r:3,age:0})}
- if(t.charge){d*=1+Math.min(t.charge[1],(t.idle||0)*t.charge[0]);t.idle=0}
+ if(t.charge){const n=(t.idle||0)*t.charge[0];d*=1+Math.min(t.charge[1],n);if(!t.overload||n>=t.charge[1]-1e-6){t.idle=0;t.surged=!!t.overload}}
  if(t.mode==='cast')return this.spell(t,list,d)
  if(t.mana&&t.n%t.mana===0)this.mana=Math.min(this.cap,this.mana+1)
  if(t.swap&&this.elapsed>=(t.beat||0)){
@@ -1897,7 +1915,7 @@ fire(t){
   if(t.rail){const dx=x-t.x,dy=y-t.y,len=Math.hypot(dx,dy)||1,far={x:t.x+dx/len*16,y:t.y+dy/len*16};let k=1;this.enemies.filter(a=>a!==e&&alive(a)&&lineDistance(a,t,far)<.5).sort((a,b)=>distance(t,a)-distance(t,b)).forEach(a=>{k+=t.rail;this.strike(t,a,n*k,false)});this.shots.at(-1).tx=far.x;this.shots.at(-1).ty=far.y}
   if(t.splash)for(const a of this.enemies)if(a!==e&&alive(a)&&reach(t,a)&&Math.hypot(a.x-x,a.y-y)<=t.splash[0]){t.hits6=(t.hits6||0)+1;this.strike(t,a,n*t.splash[1],false)}
   if(t.tumble&&e.kind!=='air'){const at=spotOn(e.route,e.p-1);for(const a of this.enemies)if(a!==e&&alive(a)&&reach(t,a)&&distance(a,at)<=.75)this.strike(t,a,n*t.tumble,false);this.shots.push({x,y,tx:at.x,ty:at.y,age:0,color:t.color,kind:t.kind,hop:true})}
-  if(t.chain2)this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,e)<2.4).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,t.chain2[0]+(t.dusk&&!this.night(t)?2:0)).forEach(a=>{this.strike(t,a,n*t.chain2[1],false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})})
+  if(t.chain2)this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,e)<2.4).sort((a,b)=>(t.conduct?(b.volts||0)-(a.volts||0):0)||distance(a,e)-distance(b,e)).slice(0,t.chain2[0]+(t.dusk&&!this.night(t)?2:0)).forEach(a=>{this.strike(t,a,n*t.chain2[1],false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})})
   if(t.leysurge)for(const a of this.enemies)if(a!==e&&alive(a)&&this.dejaOf(a)>0&&distance(a,t)<=range){this.strike(t,a,n*t.leysurge,false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})}
   if(t.pierce){const dx=x-t.x,dy=y-t.y,len=Math.hypot(dx,dy)||1,far={x:t.x+dx/len*(range+.6),y:t.y+dy/len*(range+.6)}
    this.enemies.filter(a=>a!==e&&alive(a)&&reach(t,a)&&lineDistance(a,t,far)<.5).sort((a,b)=>distance(t,a)-distance(t,b)).slice(0,t.pierce[0]).forEach(a=>this.strike(t,a,n*t.pierce[1],false))}
@@ -1986,6 +2004,7 @@ fell(e){
  if(regular&&!e.minion)for(const t of this.towers)if(t.moon&&!(t.blocked>0)&&(t.loaded=(t.loaded||0)+1)%2===0){
   const own=t.x+13*t.y;if(this.allies.filter(a=>a.owner===own).length<t.moon+3*(t.level-1))this.allies.push({owner:own,kind:t.element,thrall:e.ground||e.kind,champ:!!e.champion,age:0,seat:t.seat=((t.seat||0)+1)%3,x:e.x,y:e.y,cd:.4,time:10*(1+this.trait('restless'))})}
  if(e.agents?.spore>0&&e.kind!=='air'&&!e.minion){const t=this.towers.find(t=>t.toadstool&&!(t.blocked>0)&&this.caps.filter(c=>c.from===1+t.x+13*t.y).length<t.toadstool);if(t)(this.caps??=[]).push({x:e.x,y:e.y,from:1+t.x+13*t.y,d:this.power(t)*t.tox})}
+ if(e.volts>0){const t=this.fieldOf(e,'cling'),a=t&&this.enemies.filter(a=>a!==e&&alive(a)&&!(a.voltRest>0)).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(a){const n=e.volts;a.volts=(a.volts||0)+n;a.voltPool=(a.voltPool||0)+(e.voltPool||0);a.voltTime=4;e.volts=0;this.casts.push({leap:true,el:'Storm',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.4,age:0});if(a.volts>=this.sparkAt(a))this.discharge(t,a)}}
  this.wake(e)
  for(const t of this.towers){
   if(t.blocked>0||!(t.feast||t.souls!==undefined&&t.mode==='grave')||distance(t,e)>this.rangeOf(t)&&!(t.mode==='grave'&&e.by===t.x+t.y*13))continue
@@ -2157,7 +2176,7 @@ settle(){
 const plain=g=>({...g,types:null,shields:null,zones:null,source:null,rules:null,statues:null,pathSet:null,routes:null,preview:null,shots:[],casts:[]})
 // Rebuilds a run from saved data. Tower numbers always come from the current roster.
 // Only what happened to a tower is kept from a save. Its abilities always come from the current roster.
-const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim rushed rushBy toned due roll'.split(' '))
+const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim rushed rushBy toned due roll surged'.split(' '))
 function revive(data){
  const g=Object.assign(new Game(data.gov,data.veteran),data)
  g.types=catalogFor(data.gov);setupMap(g,data.map);g.shots=[];g.casts=[]
