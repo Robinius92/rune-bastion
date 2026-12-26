@@ -11,7 +11,8 @@ export const INK={
 export const size=t=>[.86,1,1.14][(t.level||1)-1]*(t.big?1.16:1)*(t.ultimate?1.3:1)
 const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Stone:1.2,Light:1.66,Shadow:1.2,Wind:1.36,Water:1.2,Jade:1.2}
 /* Towers with a body of their own. y muzzle height, out its reach forward, aim: the body turns to its target,
-   kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second]. */
+   kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second],
+   dry: a machine without magic, no light gathers before the shot. */
 export const OWN={
  'Siege Works':{m:'SiegeWorks',y:.72,out:.36,kick:.7,glow:'#ff8a30',at:[['smoke',0,.8,.3,.3,1.4]]},
  'Quagmire':{m:'Quagmire',y:.5,kick:.5,glow:'#7fc020',at:[['bubble',0,.14,0,.36,6],['spore',0,.3,0,.3,1]]},
@@ -56,6 +57,27 @@ export const OWN={
  'Gate of Mercy':{m:'GateofMercy',y:.55,out:.1,kick:.3,glow:'#7fffd8',at:[['gold',0,.5,.05,.25,2]],beat:['#8dffe0',.52,0,.16]},
  'Sun Emperor':{m:'SunEmperor',y:1,kick:.3,glow:'#ffc040',at:[['gold',0,1,-.15,.4,6]]},
  'Celestial Dragon':{m:'CelestialDragon',y:1.35,out:.45,aim:1,kick:.6,glow:'#5fffa0',at:[['gold',0,.8,0,.45,4],['cloud',0,.25,0,.4,2]]},
+ 'Crossbow Post':{m:'CrossbowPost',dry:1,y:.88,out:.5,aim:1,kick:.7,glow:'#ffc070'},
+ 'Barracks Gate':{m:'BarracksGate',dry:1,y:.8,out:.2,kick:.3,glow:'#ff9a40',at:[['fire',.21,.72,.17,.01,4],['fire',-.21,.72,.17,.01,4]]},
+ 'War Banner':{m:'WarBanner',y:1.2,kick:.2,glow:'#ffb060',at:[['gold',0,1.2,0,.3,2]]},
+ 'Siege Crossbow':{m:'SiegeCrossbow',dry:1,y:.86,out:.6,aim:1,kick:1.6,glow:'#ffb060'},
+ 'Cannon Battery':{m:'CannonBattery',dry:1,y:.62,out:.52,aim:1,kick:1.8,glow:'#ff8a30',at:[['smoke',0,.6,.5,.15,1.4]]},
+ 'Sky Harpoon':{m:'SkyHarpoon',dry:1,y:1.05,out:.4,aim:1,kick:1.2,glow:'#c8d8e8'},
+ 'Drill Hall':{m:'DrillHall',dry:1,y:.5,out:.2,kick:.3,glow:'#ffb060',at:[['dust',0,.2,.3,.3,1.6]]},
+ 'Lightkeeper':{m:'Lightkeeper',y:1.15,kick:.3,glow:'#ffd870',at:[['gold',0,1.15,0,.12,3]],beat:['#fff0b8',1.15,0,.2]},
+ 'Guardian Shrine':{m:'GuardianShrine',y:1.24,kick:.2,glow:'#ffe08a',at:[['gold',0,.8,0,.35,4]]},
+ 'Sun Beacon':{m:'SunBeacon',y:1,kick:.6,glow:'#ffc040',at:[['gold',0,1,.05,.2,6]],beat:['#fff0b0',1,.05,.2]},
+ 'Dawn Lance':{m:'DawnLance',y:.86,out:.58,aim:1,kick:1,glow:'#ffd060',at:[['gold',0,.84,.4,.1,5]]},
+ 'Sanctum':{m:'Sanctum',y:1.28,kick:.2,glow:'#ffd070',at:[['gold',0,.5,.2,.4,4]]},
+ 'Judgement Spire':{m:'JudgementSpire',y:1.45,kick:.5,glow:'#ffe090',at:[['gold',0,.4,0,.16,6]]},
+ 'Reliquary':{m:'Reliquary',y:.55,kick:.2,glow:'#ffe08a',at:[['gold',0,.5,0,.15,5]],beat:['#fff4c8',.55,0,.14]},
+ 'Nightspire':{m:'Nightspire',y:1.19,kick:.5,glow:'#9a40ff',at:[['wisp',0,.2,0,.4,4]],beat:['#d080ff',1.19,0,.16]},
+ 'Graveyard':{m:'Graveyard',y:.35,kick:.3,glow:'#7a30c0',at:[['wisp',0,.12,.2,.35,3],['fog',0,.1,0,.45,2]]},
+ 'Blood Altar':{m:'BloodAltar',y:.6,kick:.4,glow:'#e02030',at:[['blood',.3,.4,.1,.05,2],['red',0,.55,0,.16,5]]},
+ 'Soul Furnace':{m:'SoulFurnace',y:.5,out:.38,kick:.8,glow:'#a040ff',at:[['soulfire',-.18,1.3,-.2,.03,7],['soulfire',.18,1.16,-.2,.03,7],['wisp',0,.3,.35,.15,3]]},
+ 'Doom Obelisk':{m:'DoomObelisk',y:1.2,out:.15,kick:.4,glow:'#a030e0',at:[['wisp',0,.2,0,.3,4]],beat:['#ff5a78',1.2,.12,.08]},
+ 'Crypt':{m:'Crypt',y:.4,out:.3,kick:.3,glow:'#8a3ae0',at:[['fog',0,.12,.3,.3,3],['wisp',0,.2,.3,.15,3]]},
+ 'Death Bell':{m:'DeathBell',y:.7,kick:1,glow:'#a050ff',at:[['wisp',0,.4,0,.2,4],['fog',0,.1,0,.4,1.5]]},
  'Magma Cannon':{m:'MagmaCannon',y:.85,out:.4,aim:1,kick:1.4,glow:'#ff6a14',at:[['ember',0,.85,.35,.12,4],['smoke',-.2,.9,-.36,.03,2],['smoke',.2,.9,-.36,.03,2]]},
  'Firestorm Caller':{m:'FirestormCaller',y:1.15,kick:.5,glow:'#ff7a1c',at:[['fire',0,1.05,0,.06,9],['ember',0,.6,0,.35,7]]},
  'Funeral Pyre':{m:'FuneralPyre',y:.85,kick:.5,glow:'#d050a0',at:[['fire',0,.6,0,.3,10],['wisp',0,.5,0,.35,4],['smoke',0,1,0,.2,3]]},
@@ -160,6 +182,10 @@ export function createTowers(G){
   cold:p=>spark(...p,R(.25),R(-.02,-.15),R(.25),R(1.6,.9),.35,.7,'#7fc4dc',.2,0,.8),
   cloud:p=>spark(...p,R(.2),R(.08),R(.2),R(1.8,1.1),.35,.6,'#a8c4b8',.3,2,.8),
   wisp:p=>spark(...p,R(.12),R(.6,.25),R(.12),R(1.2,.7),.16,.04,'#b060ff',2.2,0,.6),
+  fog:p=>spark(...p,R(.15),R(.06),R(.15),R(2.2,1.3),.4,.85,'#2a1a3c',.6,2,.7),
+  red:p=>spark(...p,R(.08),R(.4,.15),R(.08),R(1.1,.6),.1,.03,'#ff3040',2.6,0,.6),
+  blood:p=>spark(...p,0,-.1,0,.6,.08,.05,'#e01828',1.6,0,.1,-3),
+  soulfire:p=>spark(...p,R(.06),R(.9,.5),R(.06),R(.6,.35),.2,.04,'#b050ff',1.8,1,.7,.4),
   zap:p=>{spark(...p,R(2.4),R(1.4),R(2.4),R(.16,.08),.07,.02,'#d8c8ff',6);if(Math.random()<.25)spark(...p,R(.1),R(.1),R(.1),.12,.3,.1,'#8f62ff',2.4)},
   gust:p=>{const a=R(PI);spark(...p,-Math.sin(a)*1.2,R(.9,.2),Math.cos(a)*1.2,R(.9,.5),.1,.02,'#c8fff4',1.6,0,.9)},
   rune:p=>spark(...p,R(.1),R(.6,.25),R(.1),R(1.2,.7),.1,.03,'#d890ff',3.4,0,.4),
@@ -179,12 +205,17 @@ export function createTowers(G){
   if(t.name==='Quakeheart')ringOf(5,(a,i)=>G.model('rock'+i%3,t.x+Math.cos(a)*.52*s,(.95+.09*Math.sin(k*2+i*2))*s,t.y+Math.sin(a)*.52*s,(.15+.04*(i%2))*s,{ry:a*2,rx:i,ink:'#7a684f'}),k*.7)
   if(t.name==='Sun Emperor')ringOf(3,(a)=>{const p=local(t,ry,Math.cos(a)*.58,1.0+Math.sin(a)*.58,-.2,s);put('glow','orb',p[0],p[1]+.1,p[2],.08,.08,.08,'#fff0a0',{k:3})},k*.6)
   if(t.name==='Hall of Lanterns')put('glow','orb',t.x,1.6*s,t.y,.12*b,.14*b,.12*b,'#fff0c0',{k:2.4})
+  if(t.name==='Judgement Spire')put('glow','hair',t.x,.32*s,t.y,.62,.62,4,'#ffe090',{rx:PI/2,k:1.2+.5*Math.sin(k*2)})
+  if(t.name==='Sanctum')ringOf(4,a=>{const p=local(t,0,Math.sin(a)*.5,1.0+.05*Math.sin(k*2+a),Math.cos(a)*.5,s);put('glow','shard',...p,.07,.18,.07,'#ffe9a0',{ry:a,k:2})},k*.35)
+  if(t.name==='Guardian Shrine')put('glow','hair',t.x,1.4*s,t.y,.44,.44,3,'#ffe08a',{rx:PI/2+.12*Math.sin(k),k:1.6})
+  if(t.name==='Doom Obelisk')ringOf(3,(a,i)=>put('glow','box',t.x+Math.cos(a)*.42*s,(.7+.2*i)*s,t.y+Math.sin(a)*.42*s,.03,.13,.08,'#c050ff',{ord:'YXZ',ry:PI/2-a,k:2}),-k*.6)
+  if(t.name==='Death Bell'&&since<1){const f=1-since;put('glow','hair',t.x,.62*s,t.y,(.7+1.4*since)*s,(.7+1.4*since)*s,4,'#c070ff',{rx:PI/2,k:2.2*f})}
   if(t.name==='Heart of the Sun')ringOf(6,(a,i)=>put('glow','spike',t.x+Math.cos(a)*.42*s,1.0*s+.05*Math.sin(k*3+i),t.y+Math.sin(a)*.42*s,.05,.2,.05,'#ffc040',{k:2.4}),k*.8)
   if(t.name==='Meteor Throne'||t.name==='Blizzard Orb')ringOf(4,(a,i)=>G.model('rock'+i%3,t.x+Math.cos(a)*.44*s,(.95+.1*Math.sin(k*1.7+i*2))*s,t.y+Math.sin(a)*.44*s,(.1+.03*(i%2))*s,{ry:a*2,rx:i,ink:t.name==='Blizzard Orb'?'#bfe8fa':'#5a463c'}),k*.5)
   if(t.name==='Frozen Time')ringOf(3,(a)=>{const p=local(t,ry,Math.cos(a)*.52,.8+Math.sin(a)*.52,.02,s);put('glow','shard',p[0],p[1]+.1,p[2],.06,.14,.06,'#c8b0ff',{k:2.4})},-k*.25)
   if(t.name==='Conductor Reef'&&!G.quiet&&Math.sin(k*17+t.x)*Math.sin(k*5.3)>.7)ribbon([t.x,1.25*s,t.y],[t.x+R(.45),.2,t.y+R(.45)],.03,1.3,.2,Math.floor(k*14),'#b8a0ff')
-  const c=mouth(t);charge(t,m,o.glow,c,s)
-  if(since<.1){const f=1-since/.1;put('glow','orb',...c,.45*f*o.kick**.5,.45*f*o.kick**.5,.45*f*o.kick**.5,o.glow,{k:4})}
+  const c=mouth(t);if(!o.dry)charge(t,m,o.glow,c,s)
+  if(since<.1){const f=(1-since/.1)*(o.dry?.4:1);put('glow','orb',...c,.45*f*o.kick**.5,.45*f*o.kick**.5,.45*f*o.kick**.5,o.glow,{k:4})}
  }
  // Jade that has slept long enough: one ring and drifting light, then a second ring with turning seals.
  function wake(t){

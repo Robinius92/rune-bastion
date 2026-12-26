@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, live seit 26.12.2026. Live ist 6.0 (Branch `claude/wonderful-shannon-07d1u5`), 6.1 entsteht auf `main`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, live seit 26.12.2026. Live ist 6.0 (Branch `claude/wonderful-shannon-07d1u5`), 6.1 mit Klassenregeln für alle zwölf Klassen liegt auf `main`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -14,7 +14,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js` und `node sim/unit62.js`, am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js` und `node sim/unit63.js`, am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
@@ -25,7 +25,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - `game/game.js`: alle Regeln, läuft auch ohne Browser (`Rune`). Wichtig: roster, natures (Schuleigenschaften), masteries (Stufe III), hybrids, triples mit rite(), ultimateStats mit reign(), ways (Wege), strikes, shape() (baut einen Turm aus Bauplan, Meisterschaft und Weg)
 - Oberfläche: `ui.js`, `control.js`, `deck.js`, `hud.js`, `depth.js`, `core.css`
 - Grafik (three.js): `gfx`, `surface`, `scene`, `towers`, `foes`, `fx`, `world` (`.mjs`)
-- `game/models.mjs`: gepackte 3D-Modelle, nie von Hand ändern und nicht ganz einlesen (6 MB)
+- `game/models.mjs`: gepackte 3D-Modelle, nie von Hand ändern und nicht ganz einlesen (14 MB)
 - `sculpt/`: Python-Quellen der Modelle (numpy, scipy, scikit-image, fast-simplification). Einzelnes Modell: `python3 sculpt/run.py <Modul> <Nr>`, dann `python3 sculpt/packadd.py <Name>`. `pack.py` nur verwenden, wenn alle Modelle in `out/` liegen, sonst gehen die anderen verloren
 - `tex/make.py`: Oberflächentexturen
 - Nach Änderungen die Versionsnummer `?v=` in `index.html` und `control.js` erhöhen, sonst lädt der Browser alte Dateien
@@ -48,10 +48,16 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Die übrigen neun Klassen sollen in einem Projekt mit Threads entstehen, gestartet aus einem normalen Chat mit Starttext
 
 - 6.1: Torvak bekommt Überspannung (nicht Stromkreis mit Leitungen), Zephyra Auftrieb, Selyra Déjà-vu. Alle Stufe-II- und Stufe-III-Ideen dazu hat er freigegeben
+- 6.1: Aldren (Kreuzfeuer), Aurelia (Lichtstrahlen) und Morvane (verfluchter Boden) hat er am 26.12.2026 freigegeben. Er hat Claude erlaubt, PRs selbst nach `main` zusammenzuführen, live geht trotzdem nichts ohne ihn
 - 6.1: Vaelkor bekommt Glutstraße, Ilyne Durchfrieren, Maris Strömung („Alle drei so bauen“)
 - Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
 ## Stand
+- 6.1 (nicht live, über PR 2 in `main`): Klassenregeln für Aldren (Steel), Aurelia (Light), Morvane (Shadow), sieben Stufe-II-Fähigkeiten je Schule, neue Meisterschaften (Anchor chain, Shot down, Awe, Harvest of souls), 21 neue Modelle (`sculpt/schools.py`) mit eigenen Geschossen und Einschlägen
+  - Steel, Kreuzfeuer (`crossfire`): Treffer von gegenüberliegenden Seiten reißen die Rüstung auf, von drei Seiten rundum ist der Gegner umzingelt und bleibt 0,8 s stehen, danach 6 s Pause je Gegner. Grundschaden dafür 8 % niedriger
+  - Light, Lichtstrahlen (`shine`, `burn6`): Zwei Light-Türme in Reihe, Spalte oder Diagonale bis 4 Felder verbindet ein Strahl über die Straße, der markiert und brennt. Kreuzung brennt dreifach. Die Diagonale kam dazu, weil sich gerade Strahlen auf 7 von 8 Karten nie kreuzen könnten
+  - Shadow, verfluchter Boden (`bury`, `haunt`): Tode in Reichweite zählen je Straßenfeld für die ganze Partie, Schwellen 12, 42, 105 (`curseAt`): bremst, Hände halten fest, ein Geist je Welle. Grundschaden dafür 15 % niedriger
+- Balance dieser drei auf Veteran, simuliert, vor dem Zusammenführen mit Storm, Wind und Arcane, gezielt / gemischt (je 96 Partien, rund ±10 Punkte): Aldren 68 / 66, Aurelia 71 / 72, Morvane 78 / 60 %. Vorher auf 6.0: 60 / 68, 53 / 61, 42 / 65 %
 - 6.1 (nicht live, über PR 1 in `main`): Klassenregeln für Torvak (Storm), Zephyra (Wind), Selyra (Arcane), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/skies.py`), eigene Geschosse und Einschläge. Hybride und Ultimates behalten ihre alten Modelle
   - Storm, Überspannung: Storm-Treffer laden den Gegner, bei 5 Ladungen (`voltsAt`) entlädt er sich auf seine Nachbarn
   - Wind, Auftrieb: Treffer von drei verschiedenen Wind-Türmen heben einen Gegner hoch, beim Aufprall gibt es Schaden im Umkreis. Solange er schwebt, treffen ihn alle Türme. Es zählen einzelne Türme, nicht Sorten
@@ -85,14 +91,14 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.1: Robins Eindruck steht aus. Danach mit den Branches der anderen Klassen nacheinander zusammenführen. `game/models.mjs` dabei nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
+- 6.1: Vaelkor nutzt Shadow und kam mit dem niedrigeren Shadow-Schaden auf 46 / 31 % (je 48 Partien, rund ±14), vor seinem eigenen Ausbau. Beim Endabgleich prüfen
+- 6.1: Robins Eindruck steht aus. Alle neun Klassen sind auf `main` zusammengeführt. `game/models.mjs` beim Zusammenführen von Branches nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
 - 6.1: Bei Selyra und Torvak schlägt gemischtes Bauen das gezielte noch deutlicher als bisher (Balance-Thread)
 - Ziel verfehlt: Der Bot, der alles gleichmäßig mischt, gewinnt öfter als der gezielt bauende (69 zu 56 %). Die Turmwahl zählt also noch zu wenig. Schärfere Rüstungstabelle brachte nichts (je 48 Partien). Nur eine Turmsorte bauen verliert dagegen klar (21 %, 48 Partien, vor den letzten Anpassungen)
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
 - 6.1: Ilyne und Maris liegen klar über dem Ziel von 60 %. Angeglichen wird, wenn alle Klassen zusammengeführt sind (Balance-Thread)
-- `game/models.mjs` wächst mit jeder Klasse (jetzt 12 MB), das Laden dauert entsprechend länger
-- Übrige drei Klassen (Steel, Light, Shadow, in einem anderen Thread) mit Klassenregeln, Stufe-II-Fähigkeiten und eigenen Modellen
+- `game/models.mjs` wächst mit jeder Klasse (jetzt 14 MB), das Laden dauert entsprechend länger
 - Schwierigkeit bei der Kartenwahl anzeigen (gewünscht, erst wenn die Werte endgültig sind)
 - Auf Veteran: Thorn Spiral ist jetzt die schwerste Karte. Aldren und Neressa zu stark, Selyra und Bramm zu schwach
 - Echtes Handy und echte Grafikkarte sind ungetestet
