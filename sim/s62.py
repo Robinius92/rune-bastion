@@ -1,4 +1,4 @@
-# Bilder für 6.1: python3 sim/s61.py <Governor-Nummer>  -> out/line<Nr>.png (Türme) und out/act<Nr>-<k>.png (Kampf)
+# Bilder für 6.1 (Fire, Frost, Water): python3 sim/s62.py <Governor-Nummer>  -> out/line<Nr>.png (Türme) und out/act<Nr>-<k>.png (Kampf)
 import asyncio,sys
 exec(open('sim/look.py').read().split('import os')[0])
 G=int(sys.argv[1])
