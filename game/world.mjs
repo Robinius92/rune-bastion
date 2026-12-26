@@ -159,7 +159,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
    if(hover){hoop(hover.u,hover.v,s.radius,c,2.6);put('pool','quad',hover.u,.05,hover.v,s.radius*2,s.radius*2,1,c,{rx:-PI/2,k:.55})
     for(const e of g.enemies)if(e.hp>0&&Math.hypot(e.x-hover.u,e.y-hover.v)<=s.radius)put('glow','ring',e.x,.07,e.y,.8,.8,.4,c,{rx:PI/2,k:2.4})}
   }
-  for(const b of g.blocks||[])foes.block(b,g,step,angle)
+  for(const b of g.blocks||[])if(!b.rock&&!b.menhir)foes.block(b,g,step,angle)
   for(const a of g.allies)foes.ally(a,step)
   for(const e of g.enemies)foes.monster(e,g,step,angle)
   // The haze starts behind the map at any distance, so it can never swallow the board.

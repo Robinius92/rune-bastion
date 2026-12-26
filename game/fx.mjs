@@ -115,7 +115,7 @@ export function createFx(G,towers){
  function bonds(g){
   const list=g.towers.filter(t=>t.bastion>1);if(!list.length)return
   for(const t of list){pooled(t.x,t.y,.85,'#ff9a30',.12+.06*t.bastion)
-   for(const o of list){const dx=o.x-t.x,dy=o.y-t.y;if(!(dx===1&&dy===0||dx===0&&dy===1))continue
+   for(const o of list){const dx=o.x-t.x,dy=o.y-t.y;if(o.keep!==t.keep||!(dx===1&&dy===0||dx===0&&dy===1))continue
     const x=t.x+dx/2,z=t.y+dy/2,ry=dx?0:PI/2,k=1.4+.5*Math.sin(G.clock*2.2+x*3+z)
     put('stone','box',x,.17,z,.34,.34,.3,'#74664f',{ry});for(const d of [-1,1])put('stone','box',x+(dx?0:d*.1),.38,z+(dx?d*.1:0),.3,.1,.08,'#8a7a60',{ry});put('glow','box',x,.345,z,.24,.012,.06,'#ffb24a',{ry,k});put('glow','box',x+(dx?0:.156),.18,z+(dx?.156:0),.06,.14,.012,'#ffb24a',{ry,k})}}
  }
@@ -371,6 +371,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
   for(const f of g.fires){
    if(f.frost){const s=f.x*7+f.y*3,a=Math.min(1,f.time);put('ice','orb',f.x,-.01,f.y,1.05*a,.05,1.05*a,'#9fdcf8');for(let i=0;i<3;i++)put('ice','crystal',f.x+.3*Math.cos(s+i*2.1),0,f.y+.3*Math.sin(s+i*2.1),.1,.2*a,.1,'#d0f2ff',{rz:.3*(i-1)});continue}
    if(f.acid){const a=Math.min(1,f.time),s=f.x*5+f.y*9;put('ice','orb',f.x,-.01,f.y,1.02*a,.07,1.02*a,'#6fae1c');pooled(f.x,f.y,.9,'#9dff2c',.6*a,.03);if(Math.random()<dt*(G.quiet?2:8))spark(f.x+R(.35),.06,f.y+R(.35),0,R(.6,.2),0,.6,.12,.03,'#c4ff4a',2,0,1);continue}
+   if(f.scree){const a=Math.min(1,f.time),s=f.x*5+f.y*3;for(let i=0;i<7;i++){const t=s+i*2.4,q=.12+.05*i;put('stone',i%2?'rock':'rock2',f.x+Math.cos(t)*q,.02,f.y+Math.sin(t)*q,(.2-.015*i)*a,.16*a,.2*a,i%3?'#8a7660':'#6b5c4a',{ry:t})}continue}
    if(f.rock){for(let i=0;i<6;i++){const a=i*1.05,q=.18+.55*(i%2);put('stone',i%2?'rock':'rock2',f.x+Math.cos(a)*q,.2,f.y+Math.sin(a)*q,.5,.62,.5,i%3?'#8a7660':'#6b5c4a',{ry:i*1.7})}continue}
    if(f.tar){const a=Math.min(1,f.time),s=f.x*5+f.y*3;pooled(f.x,f.y,1.1,'#ff4a10',.32*a,.03);put('stone','orb',f.x,.02,f.y,1.02,.07,1.02,'#120c0b');for(let i=0;i<3;i++){const t=s+i*2.1;put('glow','orb',f.x+.26*Math.cos(t),.045,f.y+.26*Math.sin(t),.34,.05,.16,'#ff6a1c',{ry:t,k:(1+.5*Math.sin(G.clock*4+t))*a})}for(let i=0;i<2;i++)if(Math.random()<dt*(G.quiet?5:22))spark(f.x+R(.45),.1,f.y+R(.45),R(.06),R(1.2,.5),R(.06),R(.7,.36),i?.4:.5,i?.08:.9,i?'#ff8a2c':'#1c1512',i?1.6:.8,i?1:2,.7,.4);continue}
    if(f.lava){ // molten rock with a crust that closes as it cools
@@ -382,6 +383,8 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
    pooled(f.x,f.y,1.05,'#ff5512',.9+.14*Math.sin(G.clock*13+f.x),.03)
    if(Math.random()<dt*(G.quiet?6:26)){const a=R(PI),r=R(.52,0);spark(f.x+Math.cos(a)*r,.1,f.y+Math.sin(a)*r,R(.06),R(.95,.45),R(.06),R(.6,.32),.44,.1,'#ff8a2c',1.4,1,.7,.4)}
   }
+  // Toadstools: small red caps that glow until somebody steps on them.
+  for(const c of g.caps||[])for(let i=0;i<3;i++){const t=c.x*7+c.y*3+i*2.1,q=i?.17:0,k=i?.6:1,x=c.x+Math.cos(t)*q,z=c.y+Math.sin(t)*q;put('stone','orb',x,.09*k,z,.07*k,.2*k,.07*k,'#d8cfa8');put('ice','orb',x,.2*k,z,.27*k,.14*k,.27*k,'#8a1f4a');if(!i)pooled(x,z,.45,'#9dff2c',.55+.15*Math.sin(G.clock*3+t),.03)}
   for(const q of g.effects||[])travel(q,dt)
   if(g.active)for(const t of g.towers)if(t.ultimate&&!(t.blocked>0))reign(t,g,dt)
   for(const t of g.towers)if(t.vines)thorn(t,g)

@@ -42,7 +42,7 @@ function swell(g,w){
  return 1+(g.veteran?.65:.42)*k
 }
 // 6.0: less gold late in a run, so the late waves are softer as well.
-const relief=w=>1-.4*Math.min(1,Math.max(0,(w-8)/22))
+const relief=w=>1-.46*Math.min(1,Math.max(0,(w-8)/18))
 function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
