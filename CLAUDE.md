@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9.2 vom 26.12.2026.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.0 vom 26.12.2026, live seit 26.12.2026. Der Code liegt auf dem Branch `claude/wonderful-shannon-07d1u5`, noch nicht auf `main`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -14,10 +14,11 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js` und `node sim/unit57.js`, am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js` und `node sim/unit61.js`, am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
+- Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
-- Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`. Ausgabe in `out/`
+- Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane). Ausgabe in `out/`
 - `sim/unit.js`, `s54.py`, `s55.py` sind ältere Prüfungen und können nicht mehr passen
 
 ## Aufbau
@@ -41,7 +42,29 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Den Dragon Shrine findet er besonders gelungen
 - Abgelehnt: steuerbarer Held, Koop als Schwerpunkt, gegnerischer Feldherr, Schwur oder Bund für ein oder zwei Schulen, Beutestücke für Türme, Türme mit Geschichte, sich verändernde Karten, tägliche Herausforderung, Weiterspielen nach dem Sieg, 60 Wellen
 
+- 6.0: mehr strategische Tiefe und unterschiedliche Spielweise je Klasse, aber keine neuen Knöpfe und kein Drücken im richtigen Moment. Die Türme tragen die Regeln selbst
+- 6.0: Klassenregeln geben nur Boni, keine Strafen, mit kleinen Schwellen
+- Nichts geht live, bevor er es gesehen hat
+- Die übrigen neun Klassen sollen in einem Projekt mit Threads entstehen, gestartet aus einem normalen Chat mit Starttext
+
+- 6.1: Torvak bekommt Überspannung (nicht Stromkreis mit Leitungen), Zephyra Auftrieb, Selyra Déjà-vu. Alle Stufe-II- und Stufe-III-Ideen dazu hat er freigegeben
+
 ## Stand
+- 6.1 (nicht live, Branch `claude/project-thread-7txhdy`): Klassenregeln für Torvak (Storm), Zephyra (Wind), Selyra (Arcane), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/skies.py`), eigene Geschosse und Einschläge. Hybride und Ultimates behalten ihre alten Modelle
+  - Storm, Überspannung: Storm-Treffer laden den Gegner, bei 5 Ladungen (`voltsAt`) entlädt er sich auf seine Nachbarn
+  - Wind, Auftrieb: Treffer von drei verschiedenen Wind-Türmen heben einen Gegner hoch, beim Aufprall gibt es Schaden im Umkreis. Solange er schwebt, treffen ihn alle Türme. Es zählen einzelne Türme, nicht Sorten
+  - Arcane, Déjà-vu: Arcane-Treffer hinterlassen Runen. Bei 10 (`runesAt`) springt der Gegner zurück und nimmt auf dem schon gegangenen Weg mehr Schaden (10 % je Feld, höchstens 40 %)
+  - Overload (Capacitor) behält seine Ladung von Schuss zu Schuss, weil er sonst fast nie voll wurde
+- Balance 6.1 auf Veteran, simuliert, gezielt / gemischt (je 64 Partien, rund ±12 Punkte): Selyra 50 / 84, Torvak 58 / 89, Zephyra 77 / 63 %. Zusammen rund 67, 73 und 70 %, also über dem Ziel von 60 %. Schwächere Werte änderten nichts messbar
+- Normal 6.1, gezielt, mit leicht schwächeren Werten als jetzt (je 32): Selyra 53, Torvak 53, Zephyra 88 %
+- 6.0, erstes Paket: Klassenregeln für Bramm (Stone), Neressa (Venom), Jinhai (Jade). Die anderen neun sind noch auf dem Stand von 5.9
+  - Stone, Bastion: Stone-Türme, die sich berühren (auch über Eck). Ab 2 löst eine Betäubung eine Salve aus, ab 3 entsteht eine Barrikade auf der Straße, mit 4 eine stärkere
+  - Venom, Reaktionen: Gift + Sporen wurzelt fest, Sporen + Säure macht eine Giftwolke, Säure + Gift löst 5 s die Rüstung auf. Danach 3,5 s Pause je Gegner
+  - Jade, Erwachen: Türme erwachen nach 5 und nach 12 Wellen und bekommen dabei eigene Fähigkeiten
+  - Stufe II bringt bei diesen Schulen eine Fähigkeit (`adepts`), einige Türme und Meisterschaften sind neu. 22 neue Modelle, eigene Geschosse und Einschläge
+- 6.0, Gold: weniger Gold je Kill und Welle, Gegner ab Welle 8 schwächer (`relief`), jeder Turm über 12 kostet 8 % mehr (`crowd6`). Am Ende rund 34 statt 42 Türme
+- Balance 6.0, simuliert: Veteran gezielt 56 %, gleichmäßig gemischt 69 % (je 192 Partien), Normal gezielt 69 % (96). Veteran je Governor, beide Spielweisen zusammen (je 32, rund ±17 Punkte): Selyra 44, Bramm 47, Morvane 50, Zephyra 53, Torvak 56, Vaelkor 59, Aurelia 59, Maris 63, Ilyne 72, Jinhai 72, Neressa 84, Aldren 91 %
+- Karten auf Veteran 6.0, beide Spielweisen zusammen (je 48, rund ±14): Twin Gates 69, Westwatch 79, Serpent Pass 60, Ember Gorge 58, Fjordwatch 63, Thorn Spiral 46, Twin Coil 63, Labyrinth 63 %
 - 12 Governors, darunter Maris (Water) und Jinhai (Jade), seit 5.7
 - Alle Hybride, Dreierkombis (5.7) und zwölf Ultimates (5.8) haben eigene Mechaniken
 - 5.9: „All <Turm>“ und „All towers“ upgraden mehrere Türme auf einmal
@@ -54,7 +77,13 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- Schwierigkeit bei der Kartenwahl anzeigen (vorgeschlagen, unbeantwortet)
-- Auf Veteran: Ember Gorge entschärfen, Neressa ist weiter die stärkste, Selyra und Zephyra knapp unter dem Ziel
+- 6.1: Robins Eindruck steht aus. Danach mit den Branches der anderen Klassen nacheinander zusammenführen. `game/models.mjs` dabei nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
+- 6.1: Bei Selyra und Torvak schlägt gemischtes Bauen das gezielte noch deutlicher als bisher (Balance-Thread)
+- Ziel verfehlt: Der Bot, der alles gleichmäßig mischt, gewinnt öfter als der gezielt bauende (69 zu 56 %). Die Turmwahl zählt also noch zu wenig. Schärfere Rüstungstabelle brachte nichts (je 48 Partien). Nur eine Turmsorte bauen verliert dagegen klar (21 %, 48 Partien, vor den letzten Anpassungen)
+- Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
+- Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
+- Übrige sechs Klassen (Steel, Light, Shadow, Fire, Frost, Water, in anderen Threads) mit Klassenregeln, Stufe-II-Fähigkeiten und eigenen Modellen
+- Schwierigkeit bei der Kartenwahl anzeigen (gewünscht, erst wenn die Werte endgültig sind)
+- Auf Veteran: Thorn Spiral ist jetzt die schwerste Karte. Aldren und Neressa zu stark, Selyra und Bramm zu schwach
 - Echtes Handy und echte Grafikkarte sind ungetestet
 - Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen

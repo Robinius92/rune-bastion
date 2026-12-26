@@ -149,7 +149,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
    if(hover&&(!drag||!drag.moved)&&hover.x>=0&&hover.x<13&&hover.y>=0&&hover.y<9){
     const {x,y}=hover,ok=!g.buildError(buy.id,x,y)
     put('glow','ring',x,.07,y,.98,.98,.5,ok?'#8fffc8':'#ff5a48',{rx:PI/2,k:1.8})
-    if(ok){towers.structure({...buy,x,y,level:1,chain:buy.chain||[buy.element]});if(buy.range&&!buy.global)hoop(x,y,buy.range,'#ffe08a');if(buy.near)hoop(x,y,buy.near,'#ff6a50')
+    if(ok){towers.structure({...buy,x,y,level:1,ghost:true,chain:buy.chain||[buy.element]});if(buy.range&&!buy.global)hoop(x,y,buy.range,'#ffe08a');if(buy.near)hoop(x,y,buy.near,'#ff6a50')
      if(buy.aura)for(const b of g.towers)if(b.damage&&Math.hypot(b.x-x,b.y-y)<=buy.range)link({x,y},b,INK[buy.element][2])
      if(!buy.aura)for(const b of g.towers)if(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range)link(b,{x,y},INK[b.element][2])}
    }
@@ -159,7 +159,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
    if(hover){hoop(hover.u,hover.v,s.radius,c,2.6);put('pool','quad',hover.u,.05,hover.v,s.radius*2,s.radius*2,1,c,{rx:-PI/2,k:.55})
     for(const e of g.enemies)if(e.hp>0&&Math.hypot(e.x-hover.u,e.y-hover.v)<=s.radius)put('glow','ring',e.x,.07,e.y,.8,.8,.4,c,{rx:PI/2,k:2.4})}
   }
-  for(const b of g.blocks||[])foes.block(b,g,step,angle)
+  for(const b of g.blocks||[])if(!b.rock&&!b.menhir)foes.block(b,g,step,angle)
   for(const a of g.allies)foes.ally(a,step)
   for(const e of g.enemies)foes.monster(e,g,step,angle)
   // The haze starts behind the map at any distance, so it can never swallow the board.

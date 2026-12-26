@@ -10,7 +10,56 @@ export const INK={
  Shadow:['#322840','#4a3860','#c46bff'],Wind:['#2f4644','#5f8f88','#9dfff0'],Water:['#2c4452','#5f7f8e','#5fd8ff'],Jade:['#33443a','#7f8f80','#6dffa8']}
 export const size=t=>[.86,1,1.14][(t.level||1)-1]*(t.big?1.16:1)*(t.ultimate?1.3:1)
 const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Stone:1.2,Light:1.66,Shadow:1.2,Wind:1.36,Water:1.2,Jade:1.2}
-export const muzzle=t=>!t?1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
+/* Towers with a body of their own. y muzzle height, out its reach forward, aim: the body turns to its target,
+   kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second]. */
+export const OWN={
+ 'Siege Works':{m:'SiegeWorks',y:.72,out:.36,kick:.7,glow:'#ff8a30',at:[['smoke',0,.8,.3,.3,1.4]]},
+ 'Quagmire':{m:'Quagmire',y:.5,kick:.5,glow:'#7fc020',at:[['bubble',0,.14,0,.36,6],['spore',0,.3,0,.3,1]]},
+ 'Caldera':{m:'Caldera',y:.75,kick:.6,glow:'#ff4a10',at:[['fire',0,.66,0,.1,9],['ember',0,.7,0,.1,5],['smoke',0,.95,0,.1,2.4]]},
+ 'Plague Mortar':{m:'PlagueMortar',y:.92,out:.2,aim:1,kick:1.5,glow:'#8fe020',at:[['spore',0,.9,.2,.16,5],['drip',0,.6,.42,.14,3]]},
+ 'World Cannon':{m:'WorldCannon',y:1.4,out:.36,aim:1,kick:2,glow:'#ff7a20',at:[['ember',0,1.42,.34,.08,4],['smoke',0,1.45,.34,.06,1.6]]},
+ 'Burning Mire':{m:'BurningMire',y:.7,kick:.4,glow:'#ff5a10',at:[['fire',.12,1.02,.32,.04,5],['fire',-.3,1.08,-.2,.05,5],['fire',.28,.9,-.22,.05,5],['fire',-.32,.92,.1,.05,5],['smoke',0,1.2,0,.25,3],['ember',0,.3,0,.3,3]]},
+ 'Quakeheart':{m:'Quakeheart',y:.75,kick:1.1,glow:'#ff7a1a',at:[['dust',0,.25,0,.4,5],['ember',0,.7,0,.24,4]]},
+ 'Avalanche':{m:'Avalanche',y:.6,out:.4,kick:.9,glow:'#e0a060',at:[['dust',0,.2,.3,.3,1.2]]},
+ 'Rot Throne':{m:'RotThrone',y:.95,out:.12,kick:.4,glow:'#9a40e0',at:[['wisp',0,.2,.1,.4,5],['spore',0,.25,.2,.35,2]]},
+ 'Rotfrost Mire':{m:'RotfrostMire',y:.8,kick:.4,glow:'#6fe0a0',at:[['cold',0,.2,0,.4,4],['spore',0,.4,0,.35,3]]},
+ 'Deathfrost Maw':{m:'DeathfrostMaw',y:.55,out:.25,kick:.8,glow:'#a070ff',at:[['cold',0,.5,.2,.25,4],['drip',0,.75,.34,.2,2],['wisp',0,.3,.1,.4,3]]},
+ 'Grave Colossus':{m:'GraveColossus',y:1.4,out:.1,kick:1,glow:'#8fd030',at:[['wisp',0,.2,.1,.45,3],['spore',0,.6,.2,.2,2]]},
+ 'Bog Glacier':{m:'BogGlacier',y:.6,kick:.5,glow:'#5fc8d0',at:[['cold',0,.3,.2,.45,5],['drip',0,.5,.35,.08,3]]},
+ 'Sporeheart':{m:'Sporeheart',y:.75,kick:.6,glow:'#9dff2c',at:[['spore',0,1,0,.5,9],['spore',0,.45,.2,.4,4]],beat:['#b8ff40',.62,.15,.24]},
+ 'Plague Cauldron':{m:'PlagueCauldron',y:.85,kick:.7,glow:'#8fe020',at:[['bubble',0,.8,0,.2,8],['spore',0,.9,0,.2,3],['fire',0,.14,0,.14,4]]},
+ 'Spark Coil':{m:'SparkCoil',y:1.17,kick:.4,glow:'#9a7cff',at:[['zap',0,1.05,0,.2,5]]},
+ 'Storm Rod':{m:'StormRod',y:1.55,kick:.35,glow:'#9a7cff',at:[['zap',0,1.5,0,.16,4]]},
+ 'Conductor':{m:'Conductor',y:1.2,kick:.4,glow:'#8f62ff',at:[['zap',0,.85,0,.18,7]]},
+ 'Tempest Spire':{m:'TempestSpire',y:1.4,kick:.4,glow:'#7a5cff',at:[['zap',0,1,0,.36,4],['cloud',0,1.25,0,.35,3]]},
+ 'Static Field':{m:'StaticField',y:.45,kick:.5,glow:'#8f62ff',at:[['zap',0,.5,0,.42,10]],beat:['#d8c8ff',.42,0,.2]},
+ 'Thunderhead':{m:'Thunderhead',y:.95,kick:.8,glow:'#9a7cff',at:[['zap',0,.95,0,.3,9]],beat:['#efe8ff',.95,0,.34]},
+ 'Capacitor':{m:'Capacitor',y:1.0,kick:.6,glow:'#8f62ff',at:[['zap',0,.98,0,.2,5]]},
+ 'Wind Harp':{m:'WindHarp',y:.85,out:.2,aim:1,kick:.35,glow:'#5fd8c8',at:[['gust',0,.6,0,.3,4]]},
+ 'Vortex':{m:'Vortex',y:.6,kick:.5,glow:'#5fd8c8',at:[['gust',0,.3,0,.35,12]]},
+ 'Sky Net':{m:'SkyNet',y:.95,kick:.8,glow:'#7fd0c4',at:[['gust',0,.7,0,.2,3]]},
+ 'Cyclone':{m:'Cyclone',y:1.15,kick:.5,glow:'#4fd0c0',at:[['gust',0,.8,0,.3,10]]},
+ 'Slipstream':{m:'Slipstream',y:1,kick:0,glow:'#7fe0d4',at:[['gust',0,.9,0,.45,8]]},
+ 'Gale Cannon':{m:'GaleCannon',y:.72,out:.46,aim:1,kick:1.5,glow:'#4fd0c0',at:[['gust',0,.75,.4,.14,5]]},
+ 'Eagle Aerie':{m:'EagleAerie',y:1.1,kick:0,glow:'#7fd0c4',at:[['gust',0,.8,0,.35,2]]},
+ 'Rune Eye':{m:'RuneEye',y:.98,out:.22,aim:1,kick:.3,glow:'#c060ff',at:[['rune',0,.7,0,.35,2]]},
+ 'Mana Well':{m:'ManaWell',y:.75,kick:.3,glow:'#a050ff',at:[['rune',0,.35,0,.2,6]]},
+ 'Hexing Prism':{m:'HexingPrism',y:1,kick:.4,glow:'#c060ff',at:[['rune',0,.7,0,.25,4]]},
+ 'Void Prism':{m:'VoidPrism',y:.85,kick:.5,glow:'#8a30e0',at:[['wisp',0,.3,0,.4,6]]},
+ 'Time Gate':{m:'TimeGate',y:.82,kick:.4,glow:'#b050ff',at:[['rune',0,.8,.1,.3,6]]},
+ 'Arcane Barrage':{m:'ArcaneBarrage',y:.9,out:.2,aim:1,kick:1,glow:'#c060ff',at:[['rune',0,.95,.2,.25,5]]},
+ 'Leyline Obelisk':{m:'LeylineObelisk',y:1.42,kick:.3,glow:'#c060ff',at:[['rune',0,.25,0,.45,7]],beat:['#f0c8ff',1.38,0,.16]},
+ 'Koi Palace':{m:'KoiPalace',y:.95,kick:.4,glow:'#4fc8e8',at:[['drop',.05,1.1,.1,.2,6],['ember',0,.5,0,.2,.6]]},
+ 'Dragon Kiln':{m:'DragonKiln',y:1.18,out:.4,aim:1,kick:.9,glow:'#ff7a20',at:[['smoke',0,1.3,0,.06,3],['ember',0,1.2,0,.07,4],['fire',0,1.13,.46,.03,4]]},
+ 'Hall of Lanterns':{m:'HallofLanterns',y:1.2,kick:.4,glow:'#ffa040',at:[['ember',0,.9,0,.45,3]]},
+ "Alchemist's Furnace":{m:'AlchemistsFurnace',y:1.12,kick:.7,glow:'#ffb030',at:[['fire',0,.12,0,.18,6],['gold',0,1.1,0,.12,5]]},
+ 'Gate of Mercy':{m:'GateofMercy',y:.55,out:.1,kick:.3,glow:'#7fffd8',at:[['gold',0,.5,.05,.25,2]],beat:['#8dffe0',.52,0,.16]},
+ 'Sun Emperor':{m:'SunEmperor',y:1,kick:.3,glow:'#ffc040',at:[['gold',0,1,-.15,.4,6]]},
+ 'Celestial Dragon':{m:'CelestialDragon',y:1.35,out:.45,aim:1,kick:.6,glow:'#5fffa0',at:[['gold',0,.8,0,.45,4],['cloud',0,.25,0,.4,2]]}}
+// Shots of these schools, and of these two sites, move the body.
+const LIVELY=new Set(['Stone','Venom','Jade'])
+const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)
+export const muzzle=t=>!t?1:own(t)?own(t).y*scale(t)+.1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
 
 export function createTowers(G){
  const {put,pooled,spark,ribbon}=G
@@ -22,6 +71,8 @@ export function createTowers(G){
  }
  function gun(t){
   const {x,y:z,level:l=1}=t,s=size(t),big=t.big||t.ultimate,trim=TRIM[t.branch]||'#ffc46b',ink=INK[t.element],top=muzzle(t)
+  if(own(t))return
+  if(LIVELY.has(t.element))return plinth(x,z,ink,l,trim)
   plinth(x,z,ink,l,trim);G.model(t.element.toLowerCase()+(big||l>2||t.chain?.length>1?'B':'A'),x,.13,z,s*(big||l>2?1:1.04),{ry:t.element==='Light'||t.element==='Wind'?.35:t.element==='Jade'?.3:h2(x,z)>.5?0:PI/2*Math.floor(h2(z,x)*4)*(t.element==='Steel'?0:1)})
   if(t.branch)put('glow','ring',x,.27,z,.98,.98,.24,trim,{rx:PI/2,k:1.4})
   // Fused elements sit as gems on the corners, one pair per element.
@@ -34,14 +85,89 @@ export function createTowers(G){
  function site(t){
   const {x,y:z,level:l=1}=t,i=INK[t.element]
   plinth(x,z,i,l,'#ffd27a')
-  G.model('site'+t.model.replace(/ /g,''),x,.0,z,1.02)
+  if(!LIVELY.has(t.element))G.model('site'+t.model.replace(/ /g,''),x,.0,z,1.02)
   if(l>1)for(const a of [-1,1])put('metal','spike',x+a*.4,.4,z+.4,.08,.36,.08,gold)
   if(l>2)for(const a of [-1,1])put('glow','orb',x+a*.4,.62,z+.4,.08,.1,.08,i[2],{k:2.4})
  }
  function structure(t){
   const {x,y:z}=t
-  if(t.site)return site(t)
-  gun(t)
+  if(own(t))mount(t);else if(t.site)site(t);else gun(t)
+  if(t.ghost)body(t,.35,9)
+ }
+ // Base of a great tower: the level shows as gilded posts with lights.
+ function mount(t){
+  const {x,y:z,level:l=1}=t,c=OWN[t.name].glow
+  plinth(x,z,INK[t.element],l,TRIM[t.branch]||'#ffc46b');G.shade(x,z,.9,.6)
+  if(l>1)for(const a of l>2?[.785,2.356,3.927,5.498]:[.785,5.498]){const u=x+Math.sin(a)*.62,v=z+Math.cos(a)*.62;put('metal','tower',u,.16,v,.12,.32,.12,gold);put('glow','shard',u,.42,v,.09,.22,.09,c,{k:2.2})}
+ }
+ /* ---------- bodies that answer to their own shots ---------- */
+ const shots=new WeakMap(),rest=t=>t.element==='Jade'?.3:h2(t.x,t.y)>.5?0:PI/2*Math.floor(h2(t.y,t.x)*4)
+ // cd jumps up when a tower acts, so no rule has to tell the graphics.
+ function mark(t){let m=shots.get(t);if(!m)shots.set(t,m={cd:t.cd||0,at:-9,span:t.rate||1});const cd=t.cd||0;if(cd>m.cd+.02){m.at=G.clock;m.span=cd}m.cd=cd;return m}
+ const local=(t,yaw,a,h,f,s=1)=>[t.x+(a*Math.cos(yaw)+f*Math.sin(yaw))*s,h*s,t.y+(f*Math.cos(yaw)-a*Math.sin(yaw))*s]
+ function yawOf(t,dt){let yaw=turning.get(t)??.35;const want=aims.get(t)??.35,d=((want-yaw+PI)%TAU+TAU)%TAU-PI;yaw+=d*Math.min(1,dt*12);turning.set(t,yaw);return yaw}
+ function body(t,yaw,since){
+  const o=own(t),jolt=since<.7?Math.exp(-since*8)*Math.cos(since*16):0,{x,y:z,level:l=1}=t
+  if(o){
+   const s=scale(t),k=o.kick*jolt,a=aims.get(t)??0
+   G.model('own'+o.m,x-Math.sin(a)*.045*k,.1,z-Math.cos(a)*.045*k,s,{h:s*(1-.05*k),ry:o.aim?yaw:t.element==='Jade'?.25:0,rx:o.aim?-.06*k:0})
+   if(!G.gpu)put('stone','tower',x,.6*s,z,.8*s,1.1*s,.8*s,INK[t.element][1]);return
+  }
+  if(!t.site){const s=size(t),big=t.big||t.ultimate,b=big||t.chain?.length>1;G.model(t.element.toLowerCase()+(b||l>2&&t.element!=='Jade'?'B':'A'),x,.13,z,s*(b||l>2?1:1.04)*(1+.02*jolt),{ry:rest(t),h:s*(1-.05*jolt)});if(l>2&&t.element==='Jade'&&!b)ringOf(4,a=>{put('metal','spike',x+Math.cos(a)*.5,.4,z+Math.sin(a)*.5,.09,.5,.09,gold);put('glow','orb',x+Math.cos(a)*.5,.7,z+Math.sin(a)*.5,.09,.11,.09,'#8dffb8',{k:2.4})},.785);return}
+  const throws=t.model==='Sky Catapult',ry=throws?yaw:0,s=1.02
+  G.model('site'+t.model.replace(/ /g,''),x-Math.sin(ry)*(throws?.04*jolt:0),0,z-Math.cos(ry)*(throws?.04*jolt:0),s,{ry,h:s*(1-(throws?0:.05*jolt))})
+  if(throws){ // the arm whips over, then is winched back down
+   const a=since<.1?-.95+1.75*(since/.1):since<1.1?.8-1.75*((since-.1)/1)**.8:-.95,at=len=>local(t,ry,0,.95+Math.cos(a)*len,Math.sin(a)*len),m=at(.22),e=at(.72),q=at(-.3)
+   put('stone','tube',m[0],m[1],m[2],.09,1.05,.09,'#6e4a30',{ord:'YXZ',ry,rx:a});put('metal','box',q[0],q[1],q[2],.3,.24,.2,'#4b5058',{ord:'YXZ',ry,rx:a});put('metal','bowl',e[0],e[1]-.05,e[2],.4,.2,.4,'#6b5a48',{ord:'YXZ',ry,rx:a})
+   if(since>.75)put('stone','rock',e[0],e[1]+.1,e[2],.32,.3,.32,'#a08c70')
+  }
+  if(t.model==='Temple Gong'){ // the disc hangs from the beam and swings
+   const a=since<2.4?.55*Math.exp(-since*1.7)*Math.sin(since*9):0,at=(d,f=0)=>[x,(.94-d*Math.cos(a)+f*Math.sin(a))*s,z+(d*Math.sin(a)+f*Math.cos(a))*s],c=at(.36),b=at(.36,.03),hot=Math.max(0,1-since*1.6)
+   put('metal','orb',...c,.5,.5,.06,'#d2a850',{rx:-a});put('metal','ring',...c,.5,.5,1,'#e0b050',{rx:-a});put('metal','orb',...b,.15,.15,.07,'#e8bc5c',{rx:-a});for(const u of [-.12,.12]){const r=at(.08);put('stone','tube',x+u,r[1],r[2],.015,.16,.015,'#3c2c20',{rx:-a})}
+   if(hot>0)put('glow','ring',...c,.54+.5*(1-hot),.54+.5*(1-hot),.6,'#ffd870',{rx:-a,k:2.6*hot})
+  }
+ }
+ const DRIFT={
+  fire:p=>spark(...p,R(.06),R(.8,.4),R(.06),R(.6,.35),.24,.05,'#ff7a20',1.3,1,.7,.4),
+  ember:p=>spark(...p,R(.25),R(1.2,.5),R(.25),R(1.1,.5),.06,.02,'#ffb457',5),
+  smoke:p=>spark(...p,R(.12),R(.5,.25),R(.12),R(1.8,1.1),.28,.75,'#241c1c',.8,2,.6),
+  dust:p=>spark(...p,R(.1),R(-.05,-.3),R(.1),R(1,.6),.12,.2,'#8a7458',.6,2,.6),
+  bubble:p=>spark(...p,R(.05),R(.25,.05),R(.05),R(.7,.4),.05,.14,'#b8ff50',2),
+  spore:p=>spark(...p,R(.2),R(.3,.05),R(.2),R(2.2,1.2),.08,.03,'#b8ff50',2.8,0,.6),
+  drip:p=>spark(...p,0,-.1,0,.6,.09,.05,'#a8ff30',2.2,0,.1,-3),
+  drop:p=>spark(...p,R(.3),R(.5,.1),R(.3),.6,.08,.04,'#c8f4ff',1.8,0,.4,-4),
+  cold:p=>spark(...p,R(.25),R(-.02,-.15),R(.25),R(1.6,.9),.35,.7,'#7fc4dc',.2,0,.8),
+  cloud:p=>spark(...p,R(.2),R(.08),R(.2),R(1.8,1.1),.35,.6,'#a8c4b8',.3,2,.8),
+  wisp:p=>spark(...p,R(.12),R(.6,.25),R(.12),R(1.2,.7),.16,.04,'#b060ff',2.2,0,.6),
+  zap:p=>{spark(...p,R(2.4),R(1.4),R(2.4),R(.16,.08),.07,.02,'#d8c8ff',6);if(Math.random()<.25)spark(...p,R(.1),R(.1),R(.1),.12,.3,.1,'#8f62ff',2.4)},
+  gust:p=>{const a=R(PI);spark(...p,-Math.sin(a)*1.2,R(.9,.2),Math.cos(a)*1.2,R(.9,.5),.1,.02,'#c8fff4',1.6,0,.9)},
+  rune:p=>spark(...p,R(.1),R(.6,.25),R(.1),R(1.2,.7),.1,.03,'#d890ff',3.4,0,.4),
+  gold:p=>spark(...p,R(.1),R(.35,.1),R(.1),R(1.3,.7),.08,.02,'#ffd870',4)}
+ // Light gathers at the muzzle over the last third of the wait, then the shot lets it go.
+ function charge(t,m,c,at,s){
+  const cd=t.cd||0,left=cd/(m.span||1);if(!t.damage||!(cd>0)||left>.4)return
+  const p=1-left/.4,w=(.06+.2*p)*s;put('glow','orb',...at,w,w,w,c,{k:1.2+2.4*p})
+  if(!G.quiet&&Math.random()<p*.3){const a=R(PI),r=.35*s;spark(at[0]+Math.cos(a)*r,at[1]+R(.2),at[2]+Math.sin(a)*r,-Math.cos(a)*1.4,0,-Math.sin(a)*1.4,.24,.09,.03,c,3)}
+ }
+ function mouth(t){const o=own(t),yaw=aims.get(t)??.35;if(!o)return t.model==='Sky Catapult'?local(t,yaw,0,1.6,.3):[t.x,muzzle(t),t.y];return local(t,yaw,0,muzzle(t),(o.out||0)*scale(t))}
+ function great(t,dt,yaw,since,m){
+  const o=own(t),s=scale(t),k=G.clock,ry=o.aim?yaw:t.element==='Jade'?.25:0,b=1+.12*Math.sin(k*2.6+t.x+t.y*2)
+  pooled(t.x,t.y,1.05*s,o.glow,.32*b)
+  if(!G.quiet)for(const [kind,a,h,f,w,n] of o.at||[])if(Math.random()<dt*n){const p=local(t,ry,a+R(w),h+R(w*.3),f+R(w),s);p[1]+=.1;DRIFT[kind](p)}
+  if(o.beat){const [c,h,f,w]=o.beat,q=w*s*(1+.18*Math.max(0,Math.sin(k*3.4))**4),p=local(t,ry,0,h,f,s);put('glow','orb',p[0],p[1]+.1,p[2],q,q*1.15,q*.8,c,{k:1.4})}
+  if(t.name==='Quakeheart')ringOf(5,(a,i)=>G.model('rock'+i%3,t.x+Math.cos(a)*.52*s,(.95+.09*Math.sin(k*2+i*2))*s,t.y+Math.sin(a)*.52*s,(.15+.04*(i%2))*s,{ry:a*2,rx:i,ink:'#7a684f'}),k*.7)
+  if(t.name==='Sun Emperor')ringOf(3,(a)=>{const p=local(t,ry,Math.cos(a)*.58,1.0+Math.sin(a)*.58,-.2,s);put('glow','orb',p[0],p[1]+.1,p[2],.08,.08,.08,'#fff0a0',{k:3})},k*.6)
+  if(t.name==='Hall of Lanterns')put('glow','orb',t.x,1.6*s,t.y,.12*b,.14*b,.12*b,'#fff0c0',{k:2.4})
+  const c=mouth(t);charge(t,m,o.glow,c,s)
+  if(since<.1){const f=1-since/.1;put('glow','orb',...c,.45*f*o.kick**.5,.45*f*o.kick**.5,.45*f*o.kick**.5,o.glow,{k:4})}
+ }
+ // Jade that has slept long enough: one ring and drifting light, then a second ring with turning seals.
+ function wake(t){
+  const n=t.awake|0;if(n<1)return
+  const {x,y:z}=t,k=G.clock,c='#6dffa8',h=muzzle(t)
+  put('glow','hair',x,.09,z,1.12,1.12,4,c,{rx:PI/2,k:1.3+.3*Math.sin(k*2+x)});pooled(x,z,.95,'#2fd07a',.3+.15*n)
+  ringOf(n>1?4:2,(a,i)=>{const u=x+Math.cos(a)*.6,v=z+Math.sin(a)*.6,y=.45+.08*Math.sin(k*2+i*2);put('metal','box',u,y,v,.09,.15,.025,'#4fb07c',{ord:'YXZ',ry:PI/2-a});put('glow','box',u,y,v,.045,.09,.034,c,{ord:'YXZ',ry:PI/2-a,k:2.4})},k*.6)
+  if(n>1){put('glow','hair',x,h+.35,z,.62,.62,4,'#ffe08a',{rx:PI/2+.14*Math.sin(k),ry:.14*Math.cos(k),k:1.8});if(!G.quiet&&Math.random()<.06)spark(x+R(.45),.2,z+R(.45),0,R(.8,.4),0,1.2,.1,.02,'#ffe08a',3.6,0,.4)}
  }
 
  /* ---------- moving parts ---------- */
@@ -59,6 +185,13 @@ export function createTowers(G){
  }
  function pulse(t,dt){
   const {x,y:z,level:l=1}=t,q=G.quiet,k=G.clock,ph=x*1.7+z*2.3,s=size(t)
+  if(LIVELY.has(t.element)||own(t)){
+   const m=mark(t),since=G.clock-m.at,yaw=yawOf(t,dt);body(t,yaw,since)
+   if(t.blocked>0){put('ice','crystal',x,.02,z,1.05,1.7,1.05,'#a8dcff',{k:.8});return}
+   wake(t)
+   if(own(t)){if(t.tempered||t.triple)aura(t);return great(t,dt,yaw,since,m)}
+   if(t.damage){const c=INK[t.element][2],at=mouth(t);if(!t.spell)charge(t,m,c,at,.8);if(since<.09&&t.mode!=='pulse'){const f=.34*(1-since/.09);put('glow','orb',...at,f,f,f,c,{k:3.6})}}
+  }
   if(t.blocked>0){put('ice','crystal',x,.02,z,1.05,1.7,1.05,'#a8dcff',{k:.8});return}
   if(t.tempered)aura(t)
   if(t.site){
@@ -132,5 +265,5 @@ export function createTowers(G){
   if(t.triple){aura(t);const h=y+.5;put('metal','ring',x,h,z,.42,.42,.8,'#ffcf5a',{rx:PI/2+.12*Math.sin(k*2)});ringOf(3,(a,i)=>put('glow','shard',x+Math.cos(a)*.3,h+.06,z+Math.sin(a)*.3,.15,.34,.15,INK[t.chain[i]][2],{ry:k,k:2.6}),k*.9);pooled(x,z,1.3,'#ffc850',.26)}
   if(t.ultimate||t.triple)put('glow','hair',x,y*.6,z,1.5,1.5,3,INK[t.element][2],{rx:PI/2+.2,ry:.3*Math.sin(k),k:1.6})
  }
- return {structure,pulse,aimAt}
+ return {structure,pulse,aimAt,mouth}
 }
