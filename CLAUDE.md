@@ -37,7 +37,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Entscheidungen des Nutzers
 - Überlegtes Bauen muss besser abschneiden als wahlloses Mischen
 - Triple-Türme sollen stark bleiben, aber früher kommen
-- Er spielt immer Veteran. Balance daher dort beurteilen (`vet` statt `n` beim Bot), Normal nur gegenprüfen. Zielwert Veteran rund 60 % Bot-Siege
+- Er spielt immer Veteran. Balance daher dort beurteilen (`vet` statt `n` beim Bot), Normal nur gegenprüfen. Zielwert Veteran rund 60 % Bot-Siege mit dem alten Bot. Mit dem klügeren Bot entspricht dem rund 72 % (so schwer wie 6.0)
 - Grafik hat Vorrang, realistisch und düster mit kräftigen Zauberfarben
 - Upgrades, die nur Schaden bringen, und teurere Türme, die nur stärkere Mischungen sind, findet er langweilig
 - Jede Schule hat eine Stärke und einen Preis. Fire und Stone treffen keine Flieger, Flieger kommen erst ab Welle 10, Hybride sind frei von diesen Schwächen
@@ -57,21 +57,24 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Stand
 - 6.1, große Türme: Hybride, Triples und Ultimates zahlen keinen Aufschlag ab 12 Türmen (`surcharge`). Ein Triple braucht drei Schulen und zwei beliebige Hallen, also 4 statt 5 Wood. Zielverlauf: Hybrid um Welle 11 bis 13, Triple um 16 bis 20, Ultimate ab etwa 26
 - 6.1, Thorn Spiral: Gegner sind dort 12 statt 22 % schneller
-- Balance aller zwölf Klassen zusammen, simuliert auf Veteran mit dem klügeren Bot (je 384 Partien, je Klasse 32, rund ±12 bis 17): gezielt 89 %, gemischt 75 %. Gezielt: Bramm 63, Vaelkor 75, Aldren 88, Jinhai 88, Ilyne 91, Neressa 91, Zephyra 91, Morvane 94, Selyra 97, Maris 97, Torvak 100, Aurelia 100 %. Karten gezielt 81 bis 94 %, Thorn Spiral 92 %
+- 6.1, Schwierigkeit: Gegner auf Veteran haben mehr Leben, ansteigend bis +35 % ab Welle 20 (`mettle`). Normal ist davon nicht betroffen, von den angeglichenen Klassenwerten schon
+- 6.1, Klassen angeglichen: schwächer Selyra (beide Wege, Astral Focus, Déjà-vu 8 % je Feld bis 32 %), Aurelia (beide Wege, Morning Star), Maris (beide Wege), Light allgemein (Markierung 25 statt 30 %, Guardian Shrine 15 %, Strahlen, Dawn Lance, Lightkeeper). Stärker Vaelkor (Fire 40 statt 25 % mehr Schaden, Ausbruch ab Hitze 7, beide Wege) und Shadow (8 statt 15 % Abzug, Geist ab 85 Toden, sonst käme er bei den zäheren Gegnern kaum noch vor)
+- Balance 6.1 auf Veteran, simuliert (gezielt 768 Partien, gemischt 384): gezielt 74 %, gemischt 47 %. Gezielt je Klasse (je 64, rund ±11 Punkte): Morvane 66, Bramm 67, Jinhai 70, Vaelkor 72, Zephyra 72, Aldren 73, Selyra 73, Torvak 73, Maris 75, Neressa 77, Aurelia 77 (96 Partien nach letzter Anpassung), Ilyne 78 %. Karten (je 96, rund ±9): Ember Gorge 61, Thorn Spiral 65, Serpent Pass 71, Fjordwatch 72, Twin Coil 76, Labyrinth 78, Twin Gates 82, Westwatch 84 %. Normal gezielt 95 % (96)
+- Der Bot baut jetzt ab Welle 6 genug Türme gegen Flieger. Bramm verlor vorher fast nur an Flieger, weil der Bot sie vergaß, nicht weil die Klasse zu schwach wäre
 - 6.1 (nicht live, über PR 2 in `main`): Klassenregeln für Aldren (Steel), Aurelia (Light), Morvane (Shadow), sieben Stufe-II-Fähigkeiten je Schule, neue Meisterschaften (Anchor chain, Shot down, Awe, Harvest of souls), 21 neue Modelle (`sculpt/schools.py`) mit eigenen Geschossen und Einschlägen
   - Steel, Kreuzfeuer (`crossfire`): Treffer von gegenüberliegenden Seiten reißen die Rüstung auf, von drei Seiten rundum ist der Gegner umzingelt und bleibt 0,8 s stehen, danach 6 s Pause je Gegner. Grundschaden dafür 8 % niedriger
   - Light, Lichtstrahlen (`shine`, `burn6`): Zwei Light-Türme in Reihe, Spalte oder Diagonale bis 4 Felder verbindet ein Strahl über die Straße, der markiert und brennt. Kreuzung brennt dreifach. Die Diagonale kam dazu, weil sich gerade Strahlen auf 7 von 8 Karten nie kreuzen könnten
-  - Shadow, verfluchter Boden (`bury`, `haunt`): Tode in Reichweite zählen je Straßenfeld für die ganze Partie, Schwellen 12, 42, 105 (`curseAt`): bremst, Hände halten fest, ein Geist je Welle. Grundschaden dafür 15 % niedriger
+  - Shadow, verfluchter Boden (`bury`, `haunt`): Tode in Reichweite zählen je Straßenfeld für die ganze Partie, Schwellen 12, 42, 85 (`curseAt`): bremst, Hände halten fest, ein Geist je Welle. Grundschaden dafür 8 % niedriger
 - Balance dieser drei auf Veteran, simuliert, vor dem Zusammenführen mit Storm, Wind und Arcane, gezielt / gemischt (je 96 Partien, rund ±10 Punkte): Aldren 68 / 66, Aurelia 71 / 72, Morvane 78 / 60 %. Vorher auf 6.0: 60 / 68, 53 / 61, 42 / 65 %
 - 6.1 (nicht live, über PR 1 in `main`): Klassenregeln für Torvak (Storm), Zephyra (Wind), Selyra (Arcane), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/skies.py`), eigene Geschosse und Einschläge. Hybride und Ultimates behalten ihre alten Modelle
   - Storm, Überspannung: Storm-Treffer laden den Gegner, bei 5 Ladungen (`voltsAt`) entlädt er sich auf seine Nachbarn
   - Wind, Auftrieb: Treffer von drei verschiedenen Wind-Türmen heben einen Gegner hoch, beim Aufprall gibt es Schaden im Umkreis. Solange er schwebt, treffen ihn alle Türme. Es zählen einzelne Türme, nicht Sorten
-  - Arcane, Déjà-vu: Arcane-Treffer hinterlassen Runen. Bei 10 (`runesAt`) springt der Gegner zurück und nimmt auf dem schon gegangenen Weg mehr Schaden (10 % je Feld, höchstens 40 %)
+  - Arcane, Déjà-vu: Arcane-Treffer hinterlassen Runen. Bei 10 (`runesAt`) springt der Gegner zurück und nimmt auf dem schon gegangenen Weg mehr Schaden (8 % je Feld, höchstens 32 %)
   - Overload (Capacitor) behält seine Ladung von Schuss zu Schuss, weil er sonst fast nie voll wurde
 - Balance 6.1 auf Veteran, simuliert, gezielt / gemischt (je 64 Partien, rund ±12 Punkte): Selyra 50 / 84, Torvak 58 / 89, Zephyra 77 / 63 %. Zusammen rund 67, 73 und 70 %, also über dem Ziel von 60 %. Schwächere Werte änderten nichts messbar
 - Normal 6.1, gezielt, mit leicht schwächeren Werten als jetzt (je 32): Selyra 53, Torvak 53, Zephyra 88 %
 - 6.1 (nicht live): Klassenregeln für Vaelkor (Fire), Ilyne (Frost), Maris (Water), Stufe-II-Fähigkeiten für alle ihre Türme, 21 neue Modelle (`sculpt/crowns2.py`), eigene Geschosse und Einschläge
-  - Fire, Glutstraße: jeder Angriff heizt die Straße unter den Opfern. Ab Hitze 4 (`burnAt`) brennt sie, ab 8 (`eruptAt`) bricht sie aus, wenn zwei verschiedene Fire-Türme geheizt haben. Flieger bleiben Vaelkors Schwäche
+  - Fire, Glutstraße: jeder Angriff heizt die Straße unter den Opfern. Ab Hitze 4 (`burnAt`) brennt sie, ab 7 (`eruptAt`) bricht sie aus, wenn zwei verschiedene Fire-Türme geheizt haben. Flieger bleiben Vaelkors Schwäche
   - Frost, Durchfrieren: 5 Kälte (`coldAt`, Champions 7) frieren einen Gegner kurz ein und geben Kälte an Nachbarn weiter. Bosse werden nur gebremst
   - Water, Strömung: wo zwei Water-Türme dieselbe Straße erreichen, bremst eine Strömung nasse Bodentruppen (`drift`), ab drei zieht alle 10 s (`whirlEvery`) ein Strudel sie zusammen und zurück
   - Phoenix Roost, Whiteout (Hail Dome) und Monsoon (Rainmaker) arbeiten anders als in 6.0. Grundwerte von Fire, Frost und Water sind unverändert
@@ -97,7 +100,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
 ## Offen
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
-- Veteran ist mit den neuen Klassen zu leicht. Gegner anheben und Klassen angleichen: Vorschlag an Robin, Ja steht aus. Bramm und Vaelkor sind am schwächsten
+- Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
 - 6.1: Robins Eindruck steht aus. Alle neun Klassen sind auf `main` zusammengeführt. `game/models.mjs` beim Zusammenführen von Branches nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus

@@ -43,7 +43,9 @@ function swell(g,w){
 }
 // 6.0: less gold late in a run, so the late waves are softer as well.
 const relief=w=>1-.5*Math.min(1,Math.max(0,(w-8)/18))
-function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)}
+// 6.1: all twelve schools have a rule of their own now. Veteran grows tougher with them, in full from wave 20 on.
+const mettle=(g,w)=>g.veteran?1+.35*Math.min(1,w/20):1
+function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)*mettle(g,w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
  if(i<0)return basePressure(g,39)
@@ -333,10 +335,10 @@ const roster={
   {name:'Trebuchet',model:'Sky Catapult',cost:330,damage:270,rate:3.2,range:6,near:2.4,type:'Siege',hits:'g',splash:[1.6,.8],crowds:true},
   {name:'Great Wall',model:'Great Wall',cost:340,rate:9,range:2,hits:'g',mode:'wall',stand:16}],
  Light:[
-  {name:'Lightkeeper',cost:65,damage:17,rate:.8,range:2.7,type:'Holy',hits:'b',reveal:true},
-  {name:'Guardian Shrine',model:'Guardian Shrine',cost:120,range:1.6,mode:'aura',aura:{damage:.2}},
+  {name:'Lightkeeper',cost:65,damage:15,rate:.8,range:2.7,type:'Holy',hits:'b',reveal:true},
+  {name:'Guardian Shrine',model:'Guardian Shrine',cost:120,range:1.6,mode:'aura',aura:{damage:.15}},
   {name:'Sun Beacon',model:'Beacon',cost:90,rate:3.5,range:3.2,hits:'b',mode:'cast',spell:'flare',n:3,last:4},
-  {name:'Dawn Lance',cost:360,damage:94,rate:1,range:3.4,type:'Holy',hits:'b',pierce:[3,.8]},
+  {name:'Dawn Lance',cost:360,damage:80,rate:1,range:3.4,type:'Holy',hits:'b',pierce:[3,.8]},
   {name:'Sanctum',model:'Sanctum',cost:420,range:0,mode:'bless',bless:1,heal:5,max:1},
   {name:'Judgement Spire',model:'Judgement',cost:360,damage:100,rate:1.2,range:3.3,type:'Holy',hits:'b',opener:[.7,2.2]},
   {name:'Reliquary',model:'Reliquary',cost:380,range:0,mode:'ward',ward:1,max:1}],
@@ -376,20 +378,20 @@ const roster={
 // What a school is good at, all of its towers are good at, and all of them pay for it.
 // Hybrids, triples and ultimates are free of both: they are the reward for combining.
 // Cursed ground: deaths on one road tile until it slows, grasps, and sends a ghost.
-const curseAt=[12,42,105]
+const curseAt=[12,42,85]
 // Fire: the road remembers heat.  Frost: cold adds up on the enemy.  Water: overlapping ranges make a current.
-const hotAt=2,burnAt=4,eruptAt=8,coldAt=5,whirlEvery=10,drift=.92
+const hotAt=2,burnAt=4,eruptAt=7,coldAt=5,whirlEvery=10,drift=.92
 const voltsAt=5,runesAt=10
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target. Crossfire: hits by Steel towers from opposite sides crack it far deeper, and hits from three sides around it surround the enemy and stop it for a moment',minus:'25% less damage to bosses',shape(t){t.damage=Math.round(t.damage*.92);t.crack??=[.1,2];t.bossX??=.75}},
- Fire:{plus:'always hits an area, 25% more damage. Every attack heats the road under its victims: hot road burns, and road that two different Fire towers have heated erupts, strikes everyone around and heats the tiles beside it',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
+ Fire:{plus:'always hits an area, 40% more damage. Every attack heats the road under its victims: hot road burns, and road that two different Fire towers have heated erupts, strikes everyone around and heats the tiles beside it',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.4);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
  Frost:{plus:'every hit slows and leaves cold behind. Whoever has taken '+coldAt+' colds freezes solid for a moment and passes cold on to everyone close by',minus:'10% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
  Storm:{plus:'longest range, every shot jumps to another enemy. Every hit leaves a charge, at '+voltsAt+' charges the enemy discharges into everyone near it. What the dice deny a hit is not lost, it waits in the charge',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
  Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
- Arcane:{plus:'every hit switches off abilities for a second and writes a rune, '+runesAt+' runes throw the enemy back a tile. Whoever walks a stretch of road again takes 10% more from all towers there for each tile it was thrown, up to 40%',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
+ Arcane:{plus:'every hit switches off abilities for a second and writes a rune, '+runesAt+' runes throw the enemy back a tile. Whoever walks a stretch of road again takes 8% more from all towers there for each tile it was thrown, up to 32%',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
  Stone:{plus:'25% more damage, every sixth hit stuns. Stone towers that touch form a bastion: from 2 on, a stun by one makes the others fire at once, from 3 on they raise a barricade on the road, stronger with 4',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
- Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more. Two Light towers in one row, column or diagonal, four tiles apart at most, join in a beam across the road that marks and burns. Where two beams cross, it burns three times as hot',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
- Shadow:{plus:'grows with every death in range, past any armor. Deaths in its range curse the road where they happen, for the whole run: '+curseAt[0]+' on one tile slow ground troops there by a sixth, after '+curseAt[1]+' hands reach out and hold them, after '+curseAt[2]+' a ghost rises there in every wave',minus:'10% shorter range, 15% less damage of its own',shape(t){t.damage=Math.round(t.damage*.85);t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
+ Light:{plus:'every hit reveals and marks for a second: everyone deals 25% more. Two Light towers in one row, column or diagonal, four tiles apart at most, join in a beam across the road that marks and burns. Where two beams cross, it burns three times as hot',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
+ Shadow:{plus:'grows with every death in range, past any armor. Deaths in its range curse the road where they happen, for the whole run: '+curseAt[0]+' on one tile slow ground troops there by a sixth, after '+curseAt[1]+' hands reach out and hold them, after '+curseAt[2]+' a ghost rises there in every wave',minus:'10% shorter range, 8% less damage of its own',shape(t){t.damage=Math.round(t.damage*.92);t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
  Wind:{plus:'fast, 1.5× damage against flyers. Three different Wind towers on one enemy within 3 s lift it off the ground, its fall hurts everyone beside it',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost. Where two Water towers reach the same road, a current slows soaked ground troops further, and where three do, a whirlpool drags them together and back',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
  Jade:{plus:'every wave a tower stands adds 4% damage, up to +40%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.4]}}
@@ -399,13 +401,13 @@ for(const el in roster)for(const t of roster[el])if(shoots(t))natures[el].shape(
 // how it does it in reign(), rite() and travel().
 const ultimateStats={
  Aldren:{damage:115,rate:.8,range:3.8,type:'Pierce',multi:4,crack:[.25,3],rite:['march',18],column:5},
- Selyra:{damage:130,rate:.25,range:20,global:true,type:'Chaos',focus:[.2,3]},
+ Selyra:{damage:115,rate:.25,range:20,global:true,type:'Chaos',focus:[.2,3]},
  Vaelkor:{damage:170,rate:1.1,range:3.4,type:'Siege',splash:[1.6,.6],burn:[.2,3],sun:.26},
  Ilyne:{damage:80,rate:1.1,range:3.3,type:'Magic',mode:'pulse',slow:2.5,glaciate:1.2},
  Torvak:{damage:140,rate:.8,range:4.5,type:'Magic',chain:[5,.6],sky:70},
  Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:2.3,vines:2},
  Morvane:{damage:380,rate:1,range:3.4,type:'Chaos',bossX:1.6,moon:8},
- Aurelia:{damage:170,rate:.8,range:3.8,type:'Holy',splash:[1.6,.6],mark:3,reveal:true,dawn:4},
+ Aurelia:{damage:125,rate:.8,range:3.8,type:'Holy',splash:[1.6,.6],mark:3,reveal:true,dawn:4},
  Bramm:{damage:380,rate:1.4,range:3.2,type:'Siege',splash:[1.6,.6],stun:[3,.6],rite:['chasm',16],chasm:4},
  Zephyra:{damage:95,rate:.7,range:4.3,type:'Pierce',multi:4,airX:2,rite:['hurricane',17],eye:6},
  Maris:{damage:85,rate:1,range:3.4,type:'Siege',mode:'pulse',wet:5,back:[5,1],rite:['leviathan',10],prey:6},
@@ -649,7 +651,7 @@ function describe(t){
  if(t.roll)s.push('Every '+t.rate+' s it sends a boulder '+t.roll+' tiles up the road, toward the gate. It hits every ground enemy on its way and knocks it back. Each upgrade adds a tile.')
  if(t.lift)s.push('Every '+t.rate+' s a whirlwind lifts the densest group off the ground for '+t.lift[1]+' s and drops it for the same damage again. Lifted enemies count as flyers: anti-air hits them, ground-only towers cannot. Not on bosses or Thaw riders.')
  if(t.spell==='hex')s.push('Every '+t.rate+' s it turns the '+(t.n>1?t.n+' toughest regular enemies':'toughest regular enemy')+' in range into '+(t.n>1?'frogs':'a frog')+' for '+t.last+' s: slow, helpless, no healing, 40% more damage taken. Not on bosses or machines.')
- if(t.spell==='flare')s.push('Every '+t.rate+' s it marks the '+t.n+' toughest enemies in range for '+t.last+' s: everyone deals 30% more to them. Reveals the invisible.')
+ if(t.spell==='flare')s.push('Every '+t.rate+' s it marks the '+t.n+' toughest enemies in range for '+t.last+' s: everyone deals 25% more to them. Reveals the invisible.')
  if(t.spell==='rewind')s.push('Every '+t.rate+' s it throws the first '+t.n+' enemies in range back '+t.last+' tiles.')
  if(t.rain)s.push('Every '+t.rate+' s a storm falls on the densest group and hits everything within '+t.rain[0]+' tiles twice a second for '+t.rain[1]+' s.')
  if(t.mode==='pulse')s.push('Hits every enemy in range at once. Place it on a bend.')
@@ -674,7 +676,7 @@ function describe(t){
  if(t.bossX)s.push(t.bossX+'× damage against bosses.')
  if(t.exec)s.push('Kills regular enemies below '+pc(t.exec)+' health.')
  if(t.feast)s.push('Every death nearby adds '+(t.feast[0]*100).toFixed(1)+'% damage for good, up to +'+pc(t.feast[1])+'.')
- if(t.mark)s.push('Marks for '+t.mark+' s: everyone deals 30% more to that enemy.')
+ if(t.mark)s.push('Marks for '+t.mark+' s: everyone deals 25% more to that enemy.')
  if(t.crack)s.push('Cracks armor: all towers deal '+pc(t.crack[0])+' more for '+t.crack[1]+' s.')
  if(t.silence)s.push('Switches off special abilities for '+t.silence+' s.')
  if(t.blight)s.push('Stops healing.')
@@ -867,14 +869,14 @@ const ways={
   W('The Besieger','Combat towers for 300 gold or more deal 35% more and see 10% further.','Cheaper combat towers deal 30% less.',t=>{if(hit(t)){if(t.cost>=300){t.force*=1.35;t.range*=1.1}else t.force*=.7}},{},
    ['Wide blast','Every blast of a big tower reaches 0.5 tiles further. Those without one get a small blast.',t=>{if(hit(t)&&t.cost>=300&&t.mode==='shot')t.splash=t.splash?plus(t.splash,0,.5):[.8,.4]}],['Long barrels','Big towers see another 15% further.',t=>{if(hit(t)&&t.cost>=300)t.range*=1.15}],['Master gunners','Every fifth attack of a big tower stuns for 0.7 s.',t=>{if(hit(t)&&t.cost>=300&&!t.stun)t.stun=[5,.7]}])],
  Selyra:[
-  W('The Chronicler','Everything that throws enemies back throws them 60% further.','Arcane towers deal 8% less.',own('Arcane',t=>{t.force*=.92}),{push:.6},
-   ['Torn time','Whoever is thrown back loses 4% of their health per tile, bosses a tenth of that.',null,{torn:.04}],['Echo','Every strike repeats itself after 1.5 s with 50% of its force.',null,{echo:.5}],['Borrowed hours','All towers attack 15% faster.',null,{haste:.15}]),
-  W('The Hoarder','You can hold 200 mana. Every mana you hold gives all towers +0.35% damage.','Strikes cost 50% more.',null,{manaCap:100,manaPower:.0035,strikeCost:.5},
-   ['Condensation','Every kill gives 0.4 mana.',null,{killMana:.4}],['Overcharge','Above 120 mana, all towers attack 20% faster.',null,{overcharge:.2}],['The abyss','Arcane towers deal Chaos damage: no armor and no ward stops it.',own('Arcane',t=>{if(hit(t))t.type='Chaos'})])],
+  W('The Chronicler','Everything that throws enemies back throws them 40% further.','Arcane towers deal 8% less.',own('Arcane',t=>{t.force*=.92}),{push:.4},
+   ['Torn time','Whoever is thrown back loses 3% of their health per tile, bosses a tenth of that.',null,{torn:.03}],['Echo','Every strike repeats itself after 1.5 s with 50% of its force.',null,{echo:.5}],['Borrowed hours','All towers attack 15% faster.',null,{haste:.15}]),
+  W('The Hoarder','You can hold 200 mana. Every mana you hold gives all towers +0.25% damage.','Strikes cost 50% more.',null,{manaCap:100,manaPower:.0025,strikeCost:.5},
+   ['Condensation','Every kill gives 0.4 mana.',null,{killMana:.4}],['Overcharge','Above 120 mana, all towers attack 15% faster.',null,{overcharge:.15}],['The abyss','Arcane towers deal Chaos damage: no armor and no ward stops it.',own('Arcane',t=>{if(hit(t))t.type='Chaos'})])],
  Vaelkor:[
-  W('The Volcano','Burning ground lasts twice as long and burns 60% hotter.','Fire towers hit 12% weaker.',own('Fire',t=>{t.force*=.88}),{fireTime:1,fireHeat:.6},
+  W('The Volcano','Burning ground lasts twice as long and burns 60% hotter.','Fire towers hit 5% weaker.',own('Fire',t=>{t.force*=.95}),{fireTime:1,fireHeat:.6},
    ['Wildfire','Whoever dies in the fire sets their tile ablaze.',null,{wildfire:1}],['Tar','Burning ground slows.',null,{fireSlow:1}],['Ember skin','Enemies on burning ground take 25% more from all towers.',null,{fireMark:.25}]),
-  W('The Phoenix','All Fire towers hit flyers as well, with 1.5× damage.','Burning ground lasts half as long.',own('Fire',t=>{if(hit(t)){t.hits='b';t.airX=Math.max(1.5,t.airX||0)}}),{fireTime:-.5},
+  W('The Phoenix','All Fire towers hit flyers as well, with 1.5× damage.','Burning ground lasts a quarter less long.',own('Fire',t=>{if(hit(t)){t.hits='b';t.airX=Math.max(1.5,t.airX||0)}}),{fireTime:-.25},
    ['Rebirth','The first two enemies that break through each wave cost no life.',null,{ward:2}],['Thermals','Fire towers see 20% further.',own('Fire',t=>{t.range*=1.2})],['Falling embers','Flyers that die explode: a quarter of their health to everyone within 1.6 tiles.',null,{airBlast:.25}])],
  Ilyne:[
   W('The Glacier','Slowed enemies crawl: 60% slower instead of 45%. Stuns and freezes last 40% longer.','All towers deal 8% less.',t=>{t.force*=.92},{slowDeep:.15,numb:.4},
@@ -897,10 +899,10 @@ const ways={
   W('The Headsman','All Shadow towers kill regular enemies below 20% health.','Shadow towers attack 10% slower.',own('Shadow',t=>{if(hit(t)){t.exec=Math.max(.2,t.exec||0);t.rate*=1.1}}),{},
    ['Bounty','Each executed enemy pays 3 gold more.',null,{execGold:3}],['Death row','Enemies below 40% health are slowed.',null,{terror:1}],['Regicide','All towers deal 25% more to bosses.',null,{regicide:.25}])],
  Aurelia:[
-  W('The Shield','The first enemy that breaks through each wave costs no life. Every third wave restores one.','All towers deal 8% less.',t=>{t.force*=.92},{ward:1,mend:3},
-   ['Second shield','Two more enemies per wave cost no life.',null,{ward:2}],['Last light','Below 12 lives all towers deal 25% more.',null,{lastLight:.25}],['Blessing','The first strike of every wave is free and half again as strong.',null,{bless:1}]),
-  W('The Judgement','Marked enemies take 60% more from everyone instead of 30%.','All towers deal 12% less to unmarked enemies.',null,{markPower:.3,unmarked:.12},
-   ['Long memory','Marks last twice as long.',null,{markLong:1}],['Contagious guilt','When a marked enemy dies, the two nearest are marked for 4 s.',null,{markJump:2}],['Zeal','Light towers attack 25% faster.',own('Light',t=>{if(t.damage||t.spell)t.rate*=.8})])],
+  W('The Shield','The first enemy that breaks through each wave costs no life. Every fourth wave restores one.','All towers deal 8% less.',t=>{t.force*=.92},{ward:1,mend:4},
+   ['Second shield','Two more enemies per wave cost no life.',null,{ward:2}],['Last light','Below 12 lives all towers deal 20% more.',null,{lastLight:.2}],['Blessing','The first strike of every wave is free and half again as strong.',null,{bless:1}]),
+  W('The Judgement','Marked enemies take 40% more from everyone instead of 25%.','All towers deal 12% less to unmarked enemies.',null,{markPower:.15,unmarked:.12},
+   ['Long memory','Marks last twice as long.',null,{markLong:1}],['Contagious guilt','When a marked enemy dies, the nearest is marked for 4 s.',null,{markJump:1}],['Zeal','Light towers attack 15% faster.',own('Light',t=>{if(t.damage||t.spell)t.rate*=.87})])],
  Bramm:[
   W('The Fortress','Ramparts stop one more enemy and break bones: 6% of its health each time. Walls stand 50% longer.','Stone towers that shoot deal 10% less.',t=>{if(t.mode==='hold')t.many=(t.many||1)+1;else if(t.mode==='wall')t.stand*=1.5;else if(t.element==='Stone'&&hit(t))t.force*=.9},{bones:.06},
    ['Battlements','Combat towers within 1.6 tiles of a Rampart or a wall deal 25% more.',null,{battlements:.25}],['Rubble','A wall that falls and every Rampart hit also strikes all within 1.4 tiles.',null,{rubble:1}],['Iron grip','Ramparts strike 40% faster.',t=>{if(t.mode==='hold')t.rate*=.7}]),
@@ -912,9 +914,9 @@ const ways={
   W('The Tailwind','During a wave all towers speed up by 2% per second, up to +45%.','They start each wave 10% slower.',null,{tempo:.45},
    ['No limit','Up to +75%.',null,{tempo:.3}],['High wind','All towers see 12% further.',t=>{t.range*=1.12}],['Second wind','An early call keeps the speed you have built up.',null,{carryTempo:1}])],
  Maris:[
-  W('The Flood','Soaked enemies walk 35% slower instead of 15%, and stay soaked twice as long.','Water towers deal 8% less.',own('Water',t=>{t.force*=.92}),{wetSlow:.2,wetLong:1},
-   ['Drowning','Soaked enemies lose 1.2% of their health per second, bosses a tenth of that.',null,{drowning:.012}],['Spring rain','Every wave begins in the rain: enemies are soaked for the first 12 s.',null,{rainStart:12}],['Undertow','Strikes and the spell throw enemies back half again as far and cost 25% less.',null,{push:.5,strikeCost:-.25}]),
-  W('The Storm Surge','Water towers lose no force over distance and deal 30% more to soaked enemies.','Enemies dry twice as fast.',own('Water',t=>{t.fade=0;if(hit(t))t.vsWet=1.3}),{wetLong:-.5},
+  W('The Flood','Soaked enemies walk 28% slower instead of 15%, and stay soaked twice as long.','Water towers deal 8% less.',own('Water',t=>{t.force*=.92}),{wetSlow:.13,wetLong:1},
+   ['Drowning','Soaked enemies lose 0.9% of their health per second, bosses a tenth of that.',null,{drowning:.009}],['Spring rain','Every wave begins in the rain: enemies are soaked for the first 12 s.',null,{rainStart:12}],['Undertow','Strikes and the spell throw enemies back half again as far and cost 25% less.',null,{push:.5,strikeCost:-.25}]),
+  W('The Storm Surge','Water towers lose no force over distance and deal 20% more to soaked enemies.','Enemies dry twice as fast.',own('Water',t=>{t.fade=0;if(hit(t))t.vsWet=1.2}),{wetLong:-.5},
    ['Conductive','Storm and Frost deal 50% more to soaked enemies instead of 25%.',null,{wetPower:.25}],['Open sea','Water towers see 20% further.',own('Water',t=>{if(!t.global)t.range*=1.2})],['Whitewater','Every fourth attack of a Water tower throws enemies back a tile.',own('Water',t=>{if(hit(t)&&!t.back)t.back=[4,1]})])],
  Jinhai:[
   W('The Patient Hand','Every tower of yours gains 2% damage for each wave it stands, up to +30%, on top of all other growth.','Towers sell for half of their price.',null,{ageing:.3,cheapSale:.25},
@@ -983,7 +985,7 @@ function crossing(p,q){
  const cx=q.a.x-p.a.x,cy=q.a.y-p.a.y,u=(cx*by-cy*bx)/d,v=(cx*ay-cy*ax)/d
  return u>.02&&u<.98&&v>.02&&v<.98?{x:p.a.x+ax*u,y:p.a.y+ay*u}:null
 }
-const beamHeat=.05 // share of a soldier's health per second, for every level the two ends have on average
+const beamHeat=.03 // share of a soldier's health per second, for every level the two ends have on average
 const alive=e=>e.hp>0&&!e.escaped
 const reach=(t,e)=>t.hits==='b'||t.boost?.uplift||(e.kind==='air'?t.hits==='a'||e.buoy&&t.hits==='g':t.hits==='g')
 
@@ -1838,11 +1840,11 @@ child(e){
 }
 hurt(e,d){
  if(e.veiled)e.seen=1.5
- const before=e.hp,n=Math.max(0,d)*(e.mark>0?1.3+this.trait('markPower'):1);e.hp-=n
+ const before=e.hp,n=Math.max(0,d)*(e.mark>0?1.25+this.trait('markPower'):1);e.hp-=n
  if(this.source?.x!==undefined&&this.source.level&&before>0&&e.hp<=0)e.last=1+this.source.x+13*this.source.y
  if(this.reliving)e.recent=(e.recent||0)+Math.min(n,Math.max(0,before))
  if(e.verdict>0)e.tally+=Math.min(n,Math.max(0,before))
- if(e.linked&&!this.shared&&n>0){this.shared=true;for(const a of this.enemies)if(a!==e&&a.linked===e.linked&&alive(a))this.hurt(a,Math.min(n,before)*(e.share||.3)/(e.mark>0?1.3:1));this.shared=false}
+ if(e.linked&&!this.shared&&n>0){this.shared=true;for(const a of this.enemies)if(a!==e&&a.linked===e.linked&&alive(a))this.hurt(a,Math.min(n,before)*(e.share||.3)/(e.mark>0?1.25:1));this.shared=false}
  if(this.source){const n=Math.max(0,before-Math.max(0,e.hp));this.source.dealt=(this.source.dealt||0)+n;this.source.waveDamage=(this.source.waveDamage||0)+n}
 }
 // Everything that depends on the victim sits here, for main targets and bystanders alike.
@@ -1876,7 +1878,7 @@ factor(t,e){
  if(r.length){if(r.includes(2))k*=1.2;if(r.includes(11))k*=1.1;if(r.includes(5)&&e.kind==='air')k*=1.35;if(r.includes(6)&&e.kind==='boss')k*=1.25;if(r.includes(8)&&e.kind==='armor')k*=1.15;if(r.includes(10)&&t.type==='Chaos')k*=1.12}
  return k
 }
-dejaOf(e){return this.deja?Math.max(e.again>e.p?Math.min(.4,.1*e.thrown):0,e.deja2>0?.2:0):0}
+dejaOf(e){return this.deja?Math.max(e.again>e.p?Math.min(.32,.08*e.thrown):0,e.deja2>0?.2:0):0}
 night(t){return Math.floor(this.clock/t.dusk)%2===1}
 strike(t,e,d,main=true){
  if(!alive(e))return
