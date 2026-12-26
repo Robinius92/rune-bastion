@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.1 mit Klassenregeln für alle zwölf Klassen, live seit 26.12.2026 und gleich mit `main` (`game/`). Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.1 mit Klassenregeln für alle zwölf Klassen, live seit 26.12.2026 und gleich mit `main` (`game/`). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -14,7 +14,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js` und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
@@ -55,7 +55,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
 ## Stand
-- 6.1, Tooltip-Texte (in `main` und in der privaten Vorschau, noch nicht live): alle Texte mit dem Code verglichen, falsche berichtigt, lange gekürzt, fehlende ergänzt. Am Spielablauf ändert sich nichts (12 Governors mit je 3 Wellen, alt und neu gleich)
+- 6.1, Zielwahl: auf der Grundeinstellung (First, bei Türmen über die ganze Karte Strongest) gelten die eigenen Vorlieben eines Turms wieder, auch nach dem Zurückstellen und in alten Spielständen. Andere Einstellungen setzen sie weiter außer Kraft
+- 6.1, Tooltip-Texte (live seit 26.12.2026): alle Texte mit dem Code verglichen, falsche berichtigt, lange gekürzt, fehlende ergänzt. Am Spielablauf ändert sich nichts (12 Governors mit je 3 Wellen, alt und neu gleich)
   - `describe` in `game/game.js` erzeugt die Turmtexte aus den Werten der aktuellen Stufe, `riteText` die der Triples. `usualOf` nennt, was für die ganze Schule gilt und nicht bei jedem Turm steht, `schoolRules` die Klassenregel. `learned` nennt bei Stufe II und III nur, was sich ändert. Feste Texte in `adepts`, `masteries`, `ways`, `strikes` bei Wertänderungen von Hand nachziehen
   - Tooltips der Oberfläche: `data-tip="…"` am Element, in JS über `tip62(Titel, Text)`. Kein `title` verwenden. Am Handy gibt es kein Überfahren, Wichtiges muss dort auch ohne Tooltip stehen
 - 6.1 ist auf Robins Wunsch seit 26.12.2026 live, gleicher Link. Geprüft: alle Mechaniken, 24 alte Spielstände aus 6.0, Start im Browser ohne Fehler
@@ -104,8 +105,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- Tooltip-Texte: Robins Eindruck steht aus, danach live stellen
-- Zielwahl: Wer bei einem Turm einmal Target umstellt, schaltet dessen eigene Vorlieben (z. B. Flieger oder Bosse zuerst) dauerhaft ab, auch nach dem Zurückstellen auf „First“ (`t.priority?0:` in `fire()`). Nicht geändert, Robin fragen
+- Tooltip-Texte: Robins Eindruck beim Spielen steht aus
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
 - Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
 - 6.1: Robins Eindruck beim Spielen steht aus. Alle neun Klassen sind auf `main` zusammengeführt. `game/models.mjs` beim Zusammenführen von Branches nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
