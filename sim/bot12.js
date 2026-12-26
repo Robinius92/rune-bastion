@@ -7,6 +7,8 @@ function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].
 function spot(g,t){let best=null,bs=-1;for(let x=0;x<13;x++)for(let y=0;y<9;y++){if(g.pathSet.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
  let s;if(t.aura||t.garden||t.mode==='mirror'||t.insight)s=g.towers.filter(a=>a.damage&&Math.hypot(a.x-x,a.y-y)<=(t.insight?2.2:t.range)).reduce((n,a)=>n+a.spent,0);else if(t.gold||t.ward||t.bless||t.global||t.mode==='pet')s=10-cover(g,x,y,2);else{s=cover(g,x,y,t.range,t.near||0);if(smart)s*=1+.8*g.towers.reduce((n,b)=>n+(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range?.2:0),0)+(t.pack?.25*g.towers.filter(b=>b.id===t.id&&Math.hypot(b.x-x,b.y-y)<1.6).length:0)}
  if(smart&&Rune.adepts&&t.element==='Stone'){const n=g.towers.filter(b=>b.element==='Stone'&&Math.hypot(b.x-x,b.y-y)<1.6);if(n.length)s=s*(Math.max(...n.map(b=>b.bastion||1))<4?1.3:1.1)+.5;if(process.env.AVOID&&n.length)s*=.3}
+ if(smart&&Rune.curseAt&&t.element==='Steel'&&t.damage){let n=0;for(const k of g.pathSet){const [a,b]=k.split(',').map(Number);if(Math.hypot(a-x,b-y)<=(t.range||2)&&g.towers.some(q=>q.element==='Steel'&&q.damage&&Math.hypot(q.x-a,q.y-b)<=q.range&&(x-a)*(q.x-a)+(y-b)*(q.y-b)<=-.5*Math.hypot(x-a,y-b)*Math.hypot(q.x-a,q.y-b)))n++}s*=1+Math.min(.3,n*.05)}
+ if(smart&&Rune.curseAt&&t.element==='Light'){let n=0;for(const q of g.towers)if(q.element==='Light'){const d=Math.hypot(q.x-x,q.y-y);if((q.x===x||q.y===y)&&d>1&&d<=4){const u=Math.sign(x-q.x),v=Math.sign(y-q.y);for(let i=1;i<d;i++)if(g.pathSet.has((q.x+u*i)+','+(q.y+v*i))){n++;break}}}s=s*(1+.2*Math.min(3,n))+n}
  if(s>bs){bs=s;best=[x,y,s]}}return best}
 // expected value of a tower against the coming waves
 function worth(g,t,lvl=1){
