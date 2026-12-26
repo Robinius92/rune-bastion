@@ -55,6 +55,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
 ## Stand
+- 6.1, Kartenwahl: unter der Karte steht Easier, Average oder Harder im Vergleich zu den anderen Karten. Die Stufen folgen aus `mapWins` in `game/game.js` (simulierte Siege auf Veteran, Reihenfolge wie `regions`), Grenzen in `mapLevels` (ab 80 leichter, ab 70 mittel, darunter schwerer). Nach neuen Messungen nur `mapWins` anpassen. Je Karte 96 Partien, rund ±9 Punkte, daher sind Karten nahe an einer Grenze unsicher eingestuft
 - 6.1, große Türme: Hybride, Triples und Ultimates zahlen keinen Aufschlag ab 12 Türmen (`surcharge`). Ein Triple braucht drei Schulen und zwei beliebige Hallen, also 4 statt 5 Wood. Zielverlauf: Hybrid um Welle 11 bis 13, Triple um 16 bis 20, Ultimate ab etwa 26
 - 6.1, Thorn Spiral: Gegner sind dort 12 statt 22 % schneller
 - 6.1, Schwierigkeit: Gegner auf Veteran haben mehr Leben, ansteigend bis +35 % ab Welle 20 (`mettle`). Normal ist davon nicht betroffen, von den angeglichenen Klassenwerten schon
@@ -105,6 +106,6 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 14 MB), das Laden dauert entsprechend länger
-- Schwierigkeit bei der Kartenwahl anzeigen (gewünscht, erst wenn die Werte endgültig sind)
+- Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
 - Echtes Handy und echte Grafikkarte sind ungetestet
 - Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen

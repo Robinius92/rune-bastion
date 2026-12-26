@@ -191,6 +191,10 @@ const regions=[
  ['Twin Coil','Two long lanes circle the field and coil around the center in opposite directions. Between the lanes, a tower fires at both streams.','#5b4a78','#d9b8ff','#8a5cff'],
  ['The Labyrinth','The longest march. Both lanes weave across the whole board and meet again and again. Small islands, many sides.','#7a6a48','#f0d39a','#d8963c']
 ]
+// Difficulty shown when picking a map: simulated Veteran win rate in %, in the order of regions. After new measurements only change these numbers.
+const mapWins=[82,84,71,61,72,65,76,78]
+const mapLevels=[[80,'Easier'],[70,'Average'],[0,'Harder']] // from this win rate on
+const mapLevel=i=>{const n=mapLevels.findIndex(([from])=>mapWins[i]>=from);return {rank:n+1,name:mapLevels[n][1]}}
 function trace(points){
  let [x,y]=points[0],r=[[x,y]]
  for(const [a,b] of points.slice(1))while(x!==a||y!==b){if(x!==a)x+=Math.sign(a-x);else y+=Math.sign(b-y);r.push([x,y])}
@@ -2457,5 +2461,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,classicWaves,traits,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,classicWaves,traits,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)
