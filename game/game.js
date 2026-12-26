@@ -1,0 +1,1918 @@
+// Rune Bastion 5.7 rules. Towers are finished specialists. Wood is the real choice:
+// one per boss wave, and every piece closes other doors.
+(function(root){
+const elements={
+Steel:{icon:'⚔️',color:'#9cabb7',name:'Watchtower',elite:'Ballista',damage:17,rate:0.68,range:2.5,cost:65,kind:'physical',desc:'Rapid single-target attacks'},
+Fire:{icon:'🔥',color:'#c87542',name:'Ember Cannon',elite:'Solar Mortar',damage:24,rate:1.12,range:2.4,cost:90,kind:'splash',desc:'Area damage'},
+Frost:{icon:'❄️',color:'#63b7de',name:'Frost Needle',elite:'Glacier Core',damage:13,rate:0.9,range:2.7,cost:80,kind:'slow',desc:'Slows enemies'},
+Storm:{icon:'⚡',color:'#b8a0ed',name:'Storm Spire',elite:'Thunder Obelisk',damage:20,rate:0.83,range:3.1,cost:95,kind:'chain',desc:'Arcs to other enemies'},
+Venom:{icon:'☠️',color:'#77a950',name:'Bog Thorn',elite:'Spore Colossus',damage:12,rate:0.7,range:2.5,cost:85,kind:'poison',desc:'Poison deals damage over time'},
+Arcane:{icon:'🔮',color:'#9b69b9',name:'Rune Lens',elite:'Aether Prism',damage:30,rate:1.2,range:2.8,cost:100,kind:'arcane',desc:'Ignores armor'},
+Stone:{icon:'🪨',color:'#ae9070',name:'Boulder Thrower',elite:'Mountain Fist',damage:37,rate:1.4,range:2.3,cost:100,kind:'stun',desc:'Briefly stuns enemies'},
+Light:{icon:'☀️',color:'#e4c86b',name:'Lightkeeper',elite:'Twilight Crown',damage:20,rate:0.85,range:2.7,cost:90,kind:'light',desc:'Extra damage against Shadows'},
+Shadow:{icon:'🌘',color:'#73618b',name:'Nightspire',elite:'Void Gate',damage:33,rate:1.05,range:2.5,cost:105,kind:'shadow',desc:'Strong against bosses'},
+Wind:{icon:'🌪️',color:'#7eb9b0',name:'Wind Harp',elite:'Sky Lance',damage:16,rate:0.6,range:3.3,cost:85,kind:'air',desc:'Bonus against flyers'},
+Water:{icon:'🌊',color:'#3f9fc4',name:'Water Jet',elite:'Leviathan',damage:20,rate:.9,range:2.8,cost:60,kind:'water',desc:'Soaks enemies: Storm and Frost hit harder'},
+Jade:{icon:'🐉',color:'#4fae7c',name:'Jade Idol',elite:'Celestial Dragon',damage:22,rate:.85,range:2.7,cost:65,kind:'jade',desc:'Grows stronger with every wave it stands'}
+};
+const govs=[
+['Aldren','Steel','Frost','Light','Stone','Affordable towers and sturdy defenses.'],
+['Selyra','Arcane','Storm','Venom','Light','Pierces armor and controls crowds.'],
+['Vaelkor','Fire','Stone','Wind','Shadow','Heavy damage against swarms.'],
+['Ilyne','Frost','Venom','Arcane','Wind','Slows and wears down enemies.'],
+['Torvak','Storm','Fire','Steel','Arcane','Long range and rapid attacks.'],
+['Neressa','Venom','Shadow','Frost','Stone','Damage over time and crowd control.'],
+['Morvane','Shadow','Light','Storm','Venom','Strong against dangerous single targets.'],
+['Aurelia','Light','Wind','Stone','Steel','Flexible defense against special enemies.'],
+['Bramm','Stone','Steel','Venom','Fire','Heavy artillery and affordable basic towers.'],
+['Zephyra','Wind','Arcane','Fire','Frost','Speed, anti-air and area damage.'],
+['Maris','Water','Storm','Frost','Jade','Floods the road and turns the enemy around.'],
+['Jinhai','Jade','Water','Fire','Light','Patience, gold and towers that grow old well.']];
+// Two approaches share the last eleven tiles leading back to the keep.
+const routes=[1,7].map(y=>[...Array.from({length:12},(_,x)=>[x,y]),[11,y===1?2:6],[11,y===1?3:5],...Array.from({length:12},(_,i)=>[11-i,4])]);
+const path=routes[0],pathSet=new Set(routes.flat().map(([x,y])=>x+','+y));
+function routeFor(w,i){return w<3?0:w%5===0||w%3===0?i%2:w%2;}
+const curve20=[[1,1.14],[4,1.52],[8,2.1],[14,2.78],[20,3.2],[26,3.05],[32,2.36],[39,1.58]]
+// Playtests showed waves 11 to 30 almost never cost a life. This swell closes the gap.
+const swellPoints=[[8,0],[13,1],[24,1],[33,.45],[40,.2]]
+function swell(g,w){
+ if(w<=8)return 1
+ const i=swellPoints.findIndex(p=>p[0]>=w);let k=.2
+ if(i>0){const [a,x]=swellPoints[i-1],[b,y]=swellPoints[i];k=x+(y-x)*(w-a)/(b-a)}
+ return 1+(g.veteran?.65:.42)*k
+}
+function pressure20(g,w){return basePressure(g,w)*swell(g,w)}
+function basePressure(g,w){
+ const i=curve20.findIndex(p=>p[0]>=w)
+ if(i<0)return basePressure(g,39)
+ if(!i)return curve20[0][1]*(g.veteran?1.09:1)
+ const [a,x]=curve20[i-1],[b,y]=curve20[i]
+ const curve=x+(y-x)*(w-a)/(b-a)
+ const ramp=Math.min(1,Math.max(0,(w-3)/10))
+ const zone=[.75,.75,.9,1.54,1.08,1.09,1.09,1.09][g.map||0]
+ const normal=1+(curve-1)*(g.adventure?1:.86)*zone*(1+ramp*Math.max(0,w-16)*.013)
+ const late=Math.max(0,w-16)/23
+ return normal*(1+ramp*(.19+late*.26)+.10*Math.max(0,1-Math.abs(w-9)/6))*(g.veteran?1.09-.045*ramp+.015*late:1)
+}
+/* ---------- 4.4: every wave has an idea, a wager and an answer ---------- */
+// n troops, hp and speed multipliers, gap between spawns, gold per kill, good = schools that answer it.
+const themes={
+ raid:{name:'Raiding party',tip:'Mixed troops. Cover the north gate.',good:[]},
+ swarm:{name:'Goblin flood',tip:'Twice the troops, half the health. Splash and chain hits clear them.',n:1.9,hp:.6,gap:.52,gold:.55,kind:'normal',good:['Area','Chain']},
+ iron:{name:'Iron column',tip:'Heavy armor, slow march. Pierce does a third. Use siege and magic.',n:.7,hp:1.5,speed:.86,gap:1.25,gold:1.4,kind:'armor',good:['Siege','Magic']},
+ sky:{name:'Sky raid',tip:'Almost only flyers. Ground-only towers cannot touch them.',n:1,hp:1.2,kind:'air',good:['Hits air','Anti-air']},
+ night:{name:'Night march',tip:'Shadows halve siege and magic. Holy light and Chaos hurt them.',n:.95,hp:1.05,kind:'shadow',good:['Chaos','Holy']},
+ pincer:{name:'Pincer attack',tip:'Pairs from both gates at once. Guard the shared stretch.',n:1.1,hp:1.05,both:true,good:['Area','Long range']},
+ blitz:{name:'Forced march',tip:'Very fast, less health. Slow them before the last bend.',n:1,hp:.88,speed:1.42,good:['Slow','Stop']},
+ drums:{name:'War drums',tip:'Drummers make everyone near them 45% faster. Kill the drummers first.',n:1,hp:1.08,role:'Drummer',every:5,good:['Single target','Long range']},
+ trolls:{name:'Troll blood',tip:'Wounds close by themselves. Poison, burning ground and marks stop it.',n:.8,hp:1.2,gap:1.15,gold:1.25,regen:.035,good:['Poison','Single target']},
+ caravan:{name:'Treasure caravan',tip:'Four carriers haul gold. They cost no life if they escape, but the gold is gone.',n:.95,hp:1.05,role:'Carrier',good:['Single target','Execute']},
+ waves:{name:'Three assaults',tip:'Three tight packs with a pause between them. Save a strike for each.',n:1.15,hp:1.08,packs:3,gap:.5,good:['Area','Chain']},
+ riders:{name:'Thaw riders',tip:'Nothing slows, stuns or pushes them. Only damage counts.',n:.9,hp:.95,speed:1.12,steady:true,good:['Single target','Area']},
+ hunters:{name:'Witch hunters',tip:'Magic does a third. Pierce, siege, poison and Chaos work.',n:.95,hp:1.05,warded:true,good:['Pierce','Siege','Poison','Chaos']},
+ boss:{name:'Boss',tip:'The boss enters last.',good:['Single target','Boss hunter']}
+}
+// Classic mode: a fixed list. Order, group sizes, toughness, pace and immunities follow the
+// wave table of Burbenog TD v2.33, scaled to this game. Names are our own.
+const classicWaves=[
+ {name:'Stray Hounds',icon:'raid',tip:'No special trait.',n:1.05,hp:1.06,speed:0.95,kind:'normal',good:['Area','Single target']},
+ {name:'Footsoldiers',icon:'raid',tip:'No special trait.',n:1.05,hp:1.06,speed:0.97,kind:'normal',good:['Area','Single target']},
+ {name:'Bone Archers',icon:'raid',tip:'No special trait.',n:1.05,hp:1.17,speed:1.03,kind:'normal',good:['Area','Single target']},
+ {name:'Ogres',icon:'raid',tip:'Tough.',n:0.8,hp:1.48,speed:0.86,kind:'normal',good:['Single target']},
+ {name:'Marsh Runners',icon:'raid',tip:'Fast.',n:1.05,hp:1.01,speed:1.17,kind:'normal',good:['Slow']},
+ {name:'Harpies',icon:'sky',tip:'Flyers.',n:0.8,hp:1.32,speed:0.90,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Kobolds',icon:'raid',tip:'No special trait.',n:1.05,hp:1.06,speed:1.10,kind:'normal',good:['Area','Single target']},
+ {name:'Spirit Boars',icon:'raid',tip:'Fast.',n:1.05,hp:1.17,speed:1.14,kind:'normal',good:['Slow']},
+ {name:'Gnoll Brutes',icon:'raid',tip:'No special trait.',n:1.05,hp:1.22,speed:0.90,kind:'normal',good:['Area','Single target']},
+ {name:'Mud Golems',icon:'raid',tip:'Immune to spells: magic does a third.',n:1.05,hp:1.06,speed:0.90,kind:'normal',warded:true,good:['Siege','Chaos']},
+ {name:'Blue Whelps',icon:'sky',tip:'Flyers.',n:1.05,hp:1.26,speed:1.03,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Huntresses',icon:'iron',tip:'Heavy armor. Fast.',n:1.05,hp:0.73,speed:1.17,kind:'armor',good:['Siege','Magic','Slow']},
+ {name:'Crypt Crawlers',icon:'raid',tip:'No special trait.',n:0.8,hp:1.22,speed:0.97,kind:'normal',good:['Area','Single target']},
+ {name:'Red Whelps',icon:'sky',tip:'Flyers.',n:1.05,hp:1.36,speed:1.03,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Iron Shredders',icon:'iron',tip:'Heavy armor. Machines: poison has no effect.',n:0.8,hp:0.86,speed:0.78,kind:'armor',mech:true,good:['Siege','Magic']},
+ {name:'Giant Rats',icon:'iron',tip:'Heavy armor. Fast.',n:1.05,hp:0.80,speed:1.14,kind:'armor',good:['Siege','Magic','Slow']},
+ {name:'Ghosts',icon:'night',tip:'Magic armor. Invisible beyond 1.7 tiles until something hits or reveals them.',n:1.05,hp:0.80,speed:0.92,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals']},
+ {name:'Gargoyles',icon:'sky',tip:'Flyers.',n:0.8,hp:1.27,speed:0.90,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Wolf Riders',icon:'raid',tip:'Fast.',n:0.8,hp:1.01,speed:1.14,kind:'normal',good:['Slow']},
+ {name:'Water Spirits',icon:'raid',tip:'Tough.',n:1.05,hp:1.38,speed:0.86,kind:'normal',good:['Single target']},
+ {name:'Bronze Whelps',icon:'sky',tip:'Flyers.',n:1.05,hp:1.39,speed:1.03,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Frost Revenants',icon:'raid',tip:'Fast.',n:1.05,hp:1.12,speed:1.20,kind:'normal',good:['Slow']},
+ {name:'Blood Shamans',icon:'raid',tip:'In a blood rage, very fast. Fast.',n:0.8,hp:1.06,speed:1.46,kind:'normal',good:['Slow']},
+ {name:'Wyverns',icon:'sky',tip:'Flyers.',n:0.8,hp:1.27,speed:1.05,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Shadow Wolves',icon:'night',tip:'Magic armor. Invisible beyond 1.7 tiles until something hits or reveals them. Fast.',n:1.05,hp:0.98,speed:1.14,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals','Slow']},
+ {name:'Ice Priests',icon:'iron',tip:'Heavy armor.',n:1.05,hp:0.69,speed:1.05,kind:'armor',good:['Siege','Magic']},
+ {name:'Battle Golems',icon:'iron',tip:'Heavy armor. Immune to spells: magic does a third.',n:0.8,hp:0.70,speed:1.00,kind:'armor',warded:true,good:['Siege','Chaos']},
+ {name:'Bear Druids',icon:'raid',tip:'Tough.',n:0.8,hp:1.48,speed:0.86,kind:'normal',good:['Single target']},
+ {name:'Zeppelins',icon:'sky',tip:'Flyers. Machines: poison has no effect.',n:0.8,hp:1.40,speed:0.97,kind:'air',mech:true,good:['Hits air','Anti-air']},
+ {name:'Night Stalkers',icon:'night',tip:'Magic armor. Invisible beyond 1.7 tiles until something hits or reveals them.',n:1.05,hp:1.06,speed:1.09,kind:'shadow',veiled:true,good:['Chaos','Holy','Reveals']},
+ {name:'Granite Golems',icon:'iron',tip:'Heavy armor. Immune to spells: magic does a third.',n:0.8,hp:0.61,speed:0.83,kind:'armor',warded:true,good:['Siege','Chaos']},
+ {name:'Rogue Mages',icon:'night',tip:'Magic armor.',n:1.05,hp:1.13,speed:1.09,kind:'shadow',good:['Chaos','Holy']},
+ {name:'Dragon Hawks',icon:'sky',tip:'Flyers.',n:0.8,hp:1.40,speed:1.00,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Chaos Riders',icon:'raid',tip:'Fast.',n:0.8,hp:1.12,speed:1.17,kind:'normal',good:['Slow']},
+ {name:'Hellcallers',icon:'night',tip:'Magic armor. Immune to spells: magic does a third. Invisible beyond 1.7 tiles until something hits or reveals them. Fast.',n:1.05,hp:0.90,speed:1.22,kind:'shadow',warded:true,veiled:true,good:['Chaos','Holy','Siege','Reveals','Slow']},
+ {name:'Frost Wyrms',icon:'sky',tip:'Flyers.',n:0.8,hp:1.35,speed:0.94,kind:'air',good:['Hits air','Anti-air']},
+ {name:'Steam Tanks',icon:'iron',tip:'Heavy armor. Machines: poison has no effect.',n:0.8,hp:0.57,speed:0.80,kind:'armor',mech:true,good:['Siege','Magic']},
+ {name:'Doom Guards',icon:'raid',tip:'No special trait.',n:1.05,hp:1.17,speed:1.05,kind:'normal',good:['Area','Single target']},
+ {name:'Black Dragons',icon:'sky',tip:'Flyers. Immune to spells: magic does a third.',n:0.8,hp:1.13,speed:0.94,kind:'air',warded:true,good:['Hits air','Anti-air','Siege','Chaos']}
+]
+classicWaves.splice(9,0,...classicWaves.splice(5,1))
+classicWaves.splice(0,40,...classicWaves.map((t,i)=>({...t,hp:+(t.hp*(t.kind==='air'?.9:i<4?1:1.18)).toFixed(2),id:'classic'+(i+1),both:i>1,pure:true})))
+// Boss waves: every fifth, in classic only the last one.
+const bossWave=(g,w)=>w%(g?.classic?40:5)===0
+const draws={}
+function roll(seed,n){let x=(seed^Math.imul(n+1,0x9E3779B1))>>>0;x=Math.imul(x^x>>>15,0x85EBCA6B)>>>0;x=Math.imul(x^x>>>13,0xC2B2AE35)>>>0;return ((x^x>>>16)>>>0)/4294967296}
+// The plan of a run is fixed by its seed, so scouting, saving and test runs all agree.
+function themeFor(g,w){
+ if(g.classic){const i=(w-1)%40;return i===39?{id:'boss',...themes.boss}:classicWaves[i]}
+ const seed=g.seed>>>0,key=seed+':'+w
+ if(draws[key])return draws[key]
+ let id='raid'
+ if(w%5===0)id='boss'
+ else if(w>3){
+  const block=Math.floor((w-1)/5),early=['swarm','pincer','blitz','waves'],all=['swarm','iron','sky','pincer','blitz','night','drums','trolls','caravan','waves','riders','hunters']
+  const pool=(block<1?early:block<2?all.filter(k=>k!=='sky'):all).map((id,i)=>[roll(seed,block*31+i),id]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])
+  const slot=(w-1)%5
+  if(block){const last=themeFor(g,w-(slot?1:2)).id;if(!slot&&pool[0]===last)pool.push(pool.shift())}
+  id=pool[slot%pool.length]
+ }
+ return draws[key]={id,...themes[id]}
+}
+const strikes={
+ Steel:{name:'Arrow volley',cost:25,wait:6,radius:1.6,desc:'Hits the area and breaks armor for 3 s.'},
+ Fire:{name:'Meteor',cost:30,wait:8,radius:1.5,desc:'Lands after half a second. Heavy damage and burning ground.'},
+ Frost:{name:'Deep freeze',cost:25,wait:8,radius:1.6,desc:'Freezes for 1.4 s, then slows. Bosses are only slowed.'},
+ Storm:{name:'Thunderbolt',cost:30,wait:7,radius:1.7,desc:'Crushing hit on the strongest enemy, half to four others.'},
+ Venom:{name:'Blight cloud',cost:25,wait:7,radius:1.7,desc:'Strong poison for 5 s. Stops healing.'},
+ Arcane:{name:'Rift',cost:35,wait:9,radius:1.4,desc:'Throws enemies back 3 tiles. Bosses resist.'},
+ Stone:{name:'Rockfall',cost:30,wait:9,radius:1.3,desc:'Blocks the path. Ground troops are held for 2 s, then slowed.'},
+ Light:{name:'Consecration',cost:25,wait:7,radius:2,desc:'Reveals and marks for 5 s. Frees disabled towers nearby.'},
+ Shadow:{name:'Reaping',cost:30,wait:8,radius:1.5,desc:'Kills regular enemies below 40% health. Others lose a tenth.'},
+ Wind:{name:'Downburst',cost:25,wait:7,radius:1.9,desc:'Smashes flyers to the ground. Pushes ground troops back a little.'},
+ Water:{name:'Spring tide',cost:30,wait:8,radius:1.7,desc:'A wave breaks: ground troops are washed back 2 tiles, everyone is soaked for 8 s.'},
+ Jade:{name:'Midas touch',cost:30,wait:9,radius:1.6,desc:'Turns everyone to jade for 1.6 s. Whoever dies within 5 s pays double. Bosses barely stop.'}
+}
+function formation(w){
+ if(w%40===0)return 'Final escort'
+ if(w%5===0)return 'Royal guard'
+ if(w<4)return 'Raider captain'
+ return ['Royal guard','Armored vanguard',w<10?'Siege column':'Air assault','Siege column','Shadow guard'][w%5]
+}
+// No flyers before wave 10, so schools without anti-air have time to find a partner.
+function squad(...a){const s=troop(...a);if(a[0]<10&&s.kind==='air')s.kind=s.champion?'armor':'normal';return s}
+function troop(w,i,total,th,extra=0){
+ if(th?.pure){const champion=!!extra&&[2,Math.floor(total*.3),Math.floor(total*.7)].includes(i);return {champion,kind:th.kind}}
+ const base=th?.kind||(th?['normal','armor','normal','air','shadow'][i%5]:w%4===0?'air':w%3===0?'armor':w%7===0?'shadow':'normal')
+ const champion=w%40===0?(i===4||i===total-4):w%5!==0&&(i===total-1||w>=6&&i===Math.floor(total*.45)||w>=16&&i===1||extra&&[2,Math.floor(total*.3),Math.floor(total*.7)].includes(i))
+ const kind=champion?(w<4?'normal':w%5===2?'air':w%5===4?'shadow':'armor'):
+  th?.kind?(w>=8&&i%6===3?(base==='air'?'armor':base==='armor'?'normal':'air'):base):th&&w>3&&w%5?base:w>=3&&i%5===3?(base==='air'?'armor':'air'):w>=8&&i%5===1?(base==='armor'?'shadow':'armor'):base
+ return {champion,kind}
+}
+function waveInfo(w,g){
+ if(g&&!bossWave(g,w)){const t=themeFor(g,w);return (t.both?'Both gates':routeFor(w,0)!==routeFor(w,1)?'Both gates':routeFor(w,0)?'South gate':'North gate')+' · '+t.name}
+ const lane=routeFor(w,0)!==routeFor(w,1)?'Both gates':routeFor(w,0)?'South gate':'North gate';
+ return lane+' · '+(w%4===0&&w>=10?'Flyers':w%3===0?'Armored':w%7===0?'Shadow':'Raiders')+(w%5===0?' + Boss':'');
+}
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const bosses=['','Stone Colossus','Broodmother','Frost King','Soul Eater','Stormbringer','Worldbreaker','Twin Lords','The Nameless']
+const roles=['Healer','Shield','Cloak','Splitter','Ward','Summoner','Berserker','Elemental','Drummer','Carrier']
+const roleFor=w=>w<4?'':roles[(w-4)%8]
+const maps=[routes,routes.map(route=>route.map(([x,y])=>[12-x,y])),[routes[0],routes[1]].map((r,j)=>{let y=j?7:1;return [[0,y],[1,y],[2,y],[2,y+(j?1:-1)],[3,j?8:0],[4,j?8:0],[5,j?8:0],[5,y],...r.slice(6)]})]
+const regions=[
+ ['Twin Gates','Two long lanes merge into a shared final stretch.','#749d55','#d7b17d','#217254'],
+ ['Westwatch','Mirrored lanes in golden autumn. The castle lies to the east.','#8c9452','#e1b172','#d27432'],
+ ['Serpent Pass','Tight turns along the edges. Cover flyers on both sides.','#5d9882','#d5c693','#237569'],
+ ['Ember Gorge','The lanes cross in a lava basin. Build at the crossing and guard both exits.','#724653','#f19b59','#fe6326'],
+ ['Fjordwatch','Two icy lanes with long turns. They meet only at the castle.','#7aaabd','#e7f7ff','#35759c'],
+ ['Thorn Spiral','Both gates merge early. Area damage shines on the shared spiral. Enemies move 22% faster here.','#397c67','#e0c782','#84d257'],
+ ['Twin Coil','Two long lanes circle the field and coil around the center in opposite directions. Between the lanes, a tower fires at both streams.','#5b4a78','#d9b8ff','#8a5cff'],
+ ['The Labyrinth','The longest march. Both lanes weave across the whole board and meet again and again. Small islands, many sides.','#7a6a48','#f0d39a','#d8963c']
+]
+function trace(points){
+ let [x,y]=points[0],r=[[x,y]]
+ for(const [a,b] of points.slice(1))while(x!==a||y!==b){if(x!==a)x+=Math.sign(a-x);else y+=Math.sign(b-y);r.push([x,y])}
+ return r
+}
+function landscape(i,detour){
+ const lanes=[0,1].map(side=>{
+ const entry=[[0,1],...(detour?[[1,1],[1,0],[4,0],[4,1]]:[])]
+ const bends=i===6?[[12,1],[12,7],[4,7],[4,3],[10,3],[10,5],[2,5],[2,4],[0,4]]:
+ i===7?[[3,1],[3,7],[6,7],[6,1],[9,1],[9,7],[12,7],[12,4],[0,4]]:
+ i===3?[[6,1],[6,6],[11,6],[11,4],[0,4]]:
+ i===4?[[5,1],[5,2],[8,2],[8,0],[12,0],[12,3],[0,3],[0,4]]:
+ [[9,1],[9,4]]
+ return trace([...entry,...bends]).map(([x,y])=>[x,side?8-y:y])
+ })
+ if(i===5)for(const r of lanes)r.push(...trace([[9,4],[12,4],[12,8],[6,8],[6,5],[2,5],[2,4],[0,4]]).slice(1))
+ return lanes
+}
+for(let i=3;i<8;i++)maps.push(landscape(i,false))
+function setupMap(g,i=0){
+ if(!maps[i])i=0
+ g.map=i;g.routes=i>=3&&g.detour?landscape(i,true):maps[i]
+ g.pathSet=new Set(g.routes.flat().map(p=>p.join(',')))
+}
+// Special tiles: the same five places on every run of a map. Two are high ground, two are runestones, one is a spring.
+const fieldKinds={
+ high:{name:'High ground',text:'Combat towers here reach 25% further.',mark:'▲',color:'#e8d2a0'},
+ rune:{name:'Runestone',text:'towers here deal 30% more damage.',mark:'✦',color:'#ffd86a'},
+ spring:{name:'Mana spring',text:'Combat towers here attack 20% faster.',mark:'≈',color:'#7fe0ff'}}
+const fieldPlaces=[]
+function fieldsOf(map){
+ if(fieldPlaces[map])return fieldPlaces[map]
+ const lanes=maps[map].flat(),all=map>=3?[...lanes,...landscape(map,true).flat()]:lanes,taken=new Set(all.map(p=>p.join())),free=[]
+ for(let y=0;y<9;y++)for(let x=0;x<13;x++){
+  if(taken.has(x+','+y)||(map===1?x>10:x<2))continue
+  const near=lanes.filter(([a,b])=>Math.hypot(a-x,b-y)<=2.6).length,wide=lanes.filter(([a,b])=>Math.hypot(a-x,b-y)<=3.6).length
+  if(near>1)free.push({x,y,near,wide,spin:roll(4242+map,y*13+x)})
+ }
+ const out=[],top=Math.max(...free.map(f=>f.near)),far=Math.max(...free.map(f=>f.wide-f.near))
+ const take=(kind,score)=>{
+  for(const gap of [3.1,2.2,1.5,.5]){
+   const best=free.filter(f=>out.every(o=>Math.hypot(o.x-f.x,o.y-f.y)>=gap)).sort((a,b)=>score(b)-score(a))[0]
+   if(best){out.push({x:best.x,y:best.y,kind});return}
+  }
+ }
+ // High ground pays off a step back from the road, runes and springs sit at good but not perfect corners.
+ const high=f=>(f.wide-f.near)/far+f.spin*.35-Math.abs(f.near/top-.55),good=f=>-Math.abs(f.near/top-.74)*2+f.spin*.5
+ take('high',high);take('rune',good);take('spring',good);take('high',high);take('rune',good)
+ return fieldPlaces[map]=out
+}
+// Extra rules a Governor earns by winning. Each level keeps all the ones before it.
+const ascents=[
+ ['Hardened','Enemies have 10% more health.'],
+ ['Warlords','Bosses have 25% more health.'],
+ ['Lean start','You begin with 200 gold.'],
+ ['Forced march','Enemies walk 6% faster.'],
+ ['Cracked walls','You begin with 15 lives.'],
+ ['Guild prices','Upgrades cost 12% more.'],
+ ['Endless ranks','Waves are 15% larger.'],
+ ['The Nameless wakes','Enemies have 10% more health again, the last boss 50% more.']]
+const relics=[
+ ['Dragonheart','Burning ground lasts twice as long.'],['Royal Seal','+40 gold after each wave.'],['Bloodstone','+20% damage, immediately lose 4 lives.'],['Silver Branch','Gain 1 wood now.'],['Moon Sickle','+25 mana per wave.'],['Griffin Feather','+35% damage against flyers.'],['Hunting Horn','+25% against bosses.'],['Hourglass','Enemies move 8% slower.'],['Iron Crown','+15% damage against armored enemies.'],['Spring Water','Gain 1 life after each wave, up to 25.'],['Comet','+12% Chaos damage.'],['Dawn','+10% damage against all enemies.']
+]
+const spells={
+ Steel:['Arrow Rain','Hits all enemies for 24% of their maximum health.'],
+ Light:['Solar Judgment','Marks all enemies for 10s and reveals cloaked units.'],
+ Arcane:['Time Warp','Pushes all enemies back four tiles.'],
+ Stone:['Earthsplitter','Stuns ground units for 4s.'],
+ Frost:['Ice Age','Slows all enemies for 10s.'],
+ Fire:['Inferno','Ignites the ground beneath every enemy.'],
+ Storm:['Storm Verdict','Hits the five strongest enemies for 45%.'],
+ Venom:['Spore Flood','Poisons all enemies for 6s, dealing 6% per second.'],
+ Wind:['Wind Wall','Pushes enemies back and hits flyers for 65%.'],
+ Shadow:['Soul Reaper','Kills regular enemies below 60% health and hits bosses for 12%.'],
+ Water:['The Great Flood','Washes all ground troops back three tiles and soaks everyone for 10s.'],
+ Jade:['Mandate of Heaven','Takes 15% of its full health from every enemy, bosses 4%. Whoever dies within 8s pays double.']
+}
+/* ---------- roster: three towers per school plus four behind its hall (choose two), ultimates, 21 hybrids ---------- */
+// Hall towers with a power of their own:
+// drag tiles reeled in  squad/stand/muster soldiers, enemy-seconds they last, s to replace  lava [tiles, s, share per s]
+// shatter [radius, share of the dead's health]  cloud [radius, s, targets]  plague [neighbours, radius, share]
+// hole [radius, s]  roll tiles  lift [radius, s]  bless free strikes  quick faster per level
+// mode shot (default) | pulse (everything in range) | aura | pet | hold | gold.  hits g ground, a air, b both.
+// splash [radius, share]  chain [targets, share]  pierce [targets, share]  multi n  ramp [per hit, max]
+// tox [share, from hit on]  burn [share per s, s]  slow s  stun [every, s]  back [every, tiles]
+const armorTable={Pierce:[1.35,.35,1,.6],Siege:[.9,1.5,.5,.8],Magic:[1,1.25,.5,.8],Chaos:[1,1,1,1],Holy:[.9,.9,1.8,.9]}
+const roster={
+ Steel:[
+  {name:'Crossbow Post',cost:40,damage:12,rate:.55,range:2.7,type:'Pierce',hits:'b'},
+  {name:'Barracks Gate',model:'Barracks',cost:70,damage:30,rate:.8,range:1.6,type:'Pierce',hits:'g',pierce:[2,.7],crack:[.25,3]},
+  {name:'War Banner',model:'Command Post',cost:95,range:1.6,mode:'aura',aura:{rate:.2}},
+  {name:'Siege Crossbow',cost:300,damage:130,rate:2,range:3.7,type:'Pierce',hits:'b',drag:1.8},
+  {name:'Cannon Battery',model:'Siege Battery',cost:350,damage:150,rate:1.7,range:4.3,near:1.6,type:'Siege',hits:'g',splash:[1.1,.6]},
+  {name:'Sky Harpoon',model:'Harpoon',cost:310,damage:150,rate:1.2,range:4.3,type:'Pierce',hits:'a',stun:[1,.6]},
+  {name:'Drill Hall',model:'Drill Hall',cost:320,damage:42,rate:1,range:2,type:'Pierce',hits:'g',mode:'squad',squad:3,stand:11,muster:5}],
+ Fire:[
+  {name:'Brazier',cost:65,damage:20,rate:1.1,range:2.3,type:'Siege',hits:'g',splash:[1,.6]},
+  {name:'Flame Vent',model:'Magma Vent',cost:95,damage:16,rate:.8,range:1.6,type:'Magic',hits:'b',mode:'pulse'},
+  {name:'Ember Mortar',model:'Powder Keg',cost:110,damage:16,rate:1.8,range:3.9,near:1.3,type:'Siege',hits:'g',splash:[.8,.5],burn:[.7,3]},
+  {name:'Magma Cannon',cost:360,damage:150,rate:5,range:2.9,type:'Siege',hits:'g',mode:'cast',spell:'lava',lava:[6,4,.32]},
+  {name:'Phoenix Roost',model:'Dragon Roost',cost:410,damage:84,rate:1.1,range:3.5,type:'Magic',hits:'b',splash:[1.2,.6]},
+  {name:'Hellmouth',model:'Hellmouth',cost:380,damage:260,rate:7,range:2.2,type:'Magic',hits:'b',mode:'cast',spell:'devour',quick:.25},
+  {name:'Mine Layer',model:'Mine Layer',cost:330,damage:260,rate:4,range:2.3,type:'Siege',hits:'g',mode:'mine',splash:[1.3,.8],mines:5}],
+ Frost:[
+  {name:'Ice Shard',cost:55,damage:13,rate:.8,range:2.7,type:'Magic',hits:'b',slow:1.7},
+  {name:'Winter Bell',model:'Winter Bell',cost:100,damage:10,rate:1.5,range:1.7,type:'Magic',hits:'b',mode:'pulse',slow:1.6},
+  {name:'Icebreaker',model:'Icebreaker',cost:95,damage:34,rate:.95,range:2.5,type:'Pierce',hits:'g',vsSlow:2.2},
+  {name:'Glacier',cost:340,damage:108,rate:1.1,range:2.8,type:'Magic',hits:'b',splash:[1.1,.5],stun:[4,.9]},
+  {name:'Hail Dome',model:'Snowblind',cost:270,damage:108,rate:1.1,range:3.6,type:'Pierce',hits:'a',splash:[1.4,.8],slow:2},
+  {name:'Frost Lance',model:'Frost Lance',cost:360,damage:105,rate:1.4,range:3.7,type:'Pierce',hits:'b',slow:2,shatter:[1.5,.2]},
+  {name:'Deep Cold',model:'Deep Cold',cost:330,damage:70,rate:8,range:2.8,type:'Magic',hits:'b',mode:'cast',spell:'freeze',last:1.8,slow:4}],
+ Storm:[
+  {name:'Spark Coil',cost:70,damage:14,rate:.85,range:3,type:'Magic',hits:'b',chain:[2,.6],wild:2},
+  {name:'Storm Rod',model:'Lightning Rod',cost:115,damage:50,rate:1.7,range:4.8,type:'Magic',hits:'b',wild:10},
+  {name:'Conductor',model:'Relay',cost:90,damage:19,rate:.8,range:2.7,type:'Magic',hits:'b',pack:[.3,3],wild:2},
+  {name:'Tempest Spire',cost:360,damage:60,rate:7,range:3.6,type:'Magic',hits:'b',mode:'cast',spell:'cloud',cloud:[1.4,6,3],wild:2},
+  {name:'Static Field',model:'Static Field',cost:420,damage:56,rate:.9,range:2,type:'Magic',hits:'b',mode:'pulse',wild:2},
+  {name:'Thunderhead',model:'Thunderhead',cost:390,damage:370,rate:4,range:20,type:'Magic',hits:'b',wild:2,global:true},
+  {name:'Capacitor',model:'Capacitor',cost:350,damage:165,rate:1.8,range:3.2,type:'Magic',hits:'b',charge:[.12,2],wild:2}],
+ Venom:[
+  {name:'Bog Thorn',cost:55,damage:5,rate:.75,range:2.6,type:'Pierce',hits:'b',tox:3.2},
+  {name:'Spore Bed',model:'Spore Bed',cost:100,damage:3,rate:1.2,range:1.7,type:'Pierce',hits:'b',mode:'pulse',tox:4},
+  {name:'Catalyst',model:'Catalyst',cost:95,damage:19,rate:.9,range:2.5,type:'Siege',hits:'b',vsTox:2,blight:4},
+  {name:'Plague Cauldron',cost:350,damage:20,rate:1.1,range:2.8,type:'Pierce',hits:'b',splash:[1.1,1],tox:3.4,plague:[3,1.9,.6]},
+  {name:'Wyrm Nest',model:'Plague Cart',cost:390,damage:34,rate:.8,range:3.1,type:'Pierce',hits:'b',tox:2.8,slow:1.6},
+  {name:'Serpent Pit',model:'Serpent Pit',cost:380,damage:22,rate:.9,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'a giant snake',tox:3.4},
+  {name:'Acid Spitter',model:'Acid Spitter',cost:360,damage:78,rate:1.1,range:3,type:'Siege',hits:'b',splash:[.9,.6],crack:[.35,4]}],
+ Arcane:[
+  {name:'Rune Eye',cost:70,damage:18,rate:.75,range:2.8,type:'Magic',hits:'b',ramp:[.2,1.4]},
+  {name:'Mana Well',model:'Mana Well',cost:100,damage:16,rate:1,range:2.5,type:'Magic',hits:'b',mana:5},
+  {name:'Hexing Prism',model:'Null Prism',cost:110,rate:7,range:2.8,hits:'b',mode:'cast',spell:'hex',n:1,last:4},
+  {name:'Void Prism',cost:370,damage:52,rate:8,range:3.2,type:'Chaos',hits:'b',mode:'cast',spell:'hole',hole:[2.2,3]},
+  {name:'Time Gate',model:'Chrono Gate',cost:340,rate:8,range:3.2,hits:'b',mode:'cast',spell:'rewind',n:4,last:3},
+  {name:'Arcane Barrage',model:'Barrage',cost:360,damage:34,rate:.9,range:3,type:'Magic',hits:'b',multi:5},
+  {name:'Leyline Obelisk',model:'Leyline',cost:370,damage:88,rate:1,range:3.2,type:'Magic',hits:'b',ley:1}],
+ Stone:[
+  {name:'Boulder Thrower',cost:60,damage:27,rate:1.35,range:2.5,type:'Siege',hits:'g',splash:[.7,.5]},
+  {name:'Gold Mine',model:'Gold Mine',cost:160,mode:'gold',gold:20,max:2,range:0},
+  {name:'Rampart',model:'Rampart',cost:100,range:1.5,mode:'hold',hits:'g',rate:4.5,hold:1.4},
+  {name:'Avalanche',cost:360,damage:215,rate:5,range:2.7,type:'Siege',hits:'g',mode:'cast',spell:'boulder',roll:8,crack:[.2,3]},
+  {name:'Golem Forge',model:'Golem Foundry',cost:400,damage:100,rate:1,range:0,type:'Siege',hits:'g',mode:'pet',stun:[1,.35]},
+  {name:'Trebuchet',model:'Sky Catapult',cost:330,damage:235,rate:3.2,range:6,near:2.4,type:'Siege',hits:'g',splash:[1.6,.8]},
+  {name:'Great Wall',model:'Great Wall',cost:340,rate:9,range:2,hits:'g',mode:'wall',stand:16}],
+ Light:[
+  {name:'Lightkeeper',cost:65,damage:17,rate:.8,range:2.7,type:'Holy',hits:'b',reveal:true},
+  {name:'Guardian Shrine',model:'Guardian Shrine',cost:120,range:1.6,mode:'aura',aura:{damage:.2}},
+  {name:'Sun Beacon',model:'Beacon',cost:90,rate:3.5,range:3.2,hits:'b',mode:'cast',spell:'flare',n:3,last:4},
+  {name:'Dawn Lance',cost:360,damage:94,rate:1,range:3.4,type:'Holy',hits:'b',pierce:[3,.8]},
+  {name:'Sanctum',model:'Sanctum',cost:420,range:0,mode:'bless',bless:1,heal:5,max:1},
+  {name:'Judgement Spire',model:'Judgement',cost:360,damage:100,rate:1.2,range:3.3,type:'Holy',hits:'b',opener:[.7,2.2]},
+  {name:'Reliquary',model:'Reliquary',cost:380,range:0,mode:'ward',ward:1,max:1}],
+ Shadow:[
+  {name:'Nightspire',cost:65,damage:21,rate:.9,range:2.6,type:'Chaos',hits:'b'},
+  {name:'Graveyard',model:'Graveyard',cost:95,damage:22,rate:1,range:2.3,type:'Chaos',hits:'b',mode:'grave',souls:4},
+  {name:'Blood Altar',model:'Blood Altar',cost:105,damage:24,rate:1.1,range:2.5,type:'Chaos',hits:'b',exec:.14},
+  {name:'Soul Furnace',cost:370,damage:80,rate:1,range:2.9,type:'Chaos',hits:'b',feast:[.015,.9]},
+  {name:'Doom Obelisk',model:'Curse Spire',cost:400,damage:270,rate:2,range:3.4,type:'Chaos',hits:'b',bossX:2},
+  {name:'Crypt',model:'Crypt',cost:350,damage:52,rate:.9,range:3.2,type:'Chaos',hits:'b',mode:'thrall',thralls:3,last:9},
+  {name:'Death Bell',model:'Death Bell',cost:380,damage:36,rate:1,range:2,type:'Chaos',hits:'b',mode:'pulse',exec:.13}],
+ Wind:[
+  {name:'Wind Harp',cost:60,damage:11,rate:.36,range:3.1,type:'Pierce',hits:'b',airX:2},
+  {name:'Vortex',model:'Vortex',cost:100,damage:19,rate:1.2,range:1.8,type:'Magic',hits:'b',mode:'pulse',back:[4,1]},
+  {name:'Sky Net',model:'Sky Net',cost:85,damage:37,rate:1.3,range:3.2,type:'Pierce',hits:'a',splash:[1.1,.8],stun:[1,.5]},
+  {name:'Cyclone',cost:350,damage:100,rate:7,range:3.4,type:'Pierce',hits:'b',mode:'cast',spell:'twister',lift:[1.4,2.4]},
+  {name:'Slipstream',model:'Slipstream',cost:330,range:2.1,mode:'aura',aura:{range:.2,rate:.15}},
+  {name:'Gale Cannon',model:'Gale Cannon',cost:340,damage:98,rate:1.1,range:2.9,type:'Siege',hits:'b',splash:[1,.6],back:[4,1]},
+  {name:'Eagle Aerie',model:'Eagle Aerie',cost:390,damage:56,rate:.6,range:0,type:'Pierce',hits:'b',mode:'pet',pet:'an eagle',airX:1.6}],
+ Water:[
+  {name:'Water Jet',cost:60,damage:28,rate:.85,range:2.8,type:'Siege',hits:'b',pierce:[2,.6]},
+  {name:'Geyser',model:'Geyser',cost:100,damage:54,rate:5,range:2.6,type:'Siege',hits:'b',mode:'cast',spell:'geyser',geyser:[1,1.1]},
+  {name:'Weir',model:'Weir',cost:90,range:1.7,mode:'flood',hits:'g',flood:.3},
+  {name:'Breaker',cost:360,damage:150,rate:8,range:3,type:'Siege',hits:'g',mode:'cast',spell:'surf',surf:4},
+  {name:'Kraken Basin',model:'Kraken Basin',cost:390,damage:64,rate:.5,range:2.4,type:'Siege',hits:'b',mode:'grasp',arms:3,squeeze:3},
+  {name:'Rainmaker',model:'Rainmaker',cost:340,damage:13,rate:13,range:20,global:true,type:'Magic',hits:'b',mode:'cast',spell:'downpour',down:7},
+  {name:'Mirror Lake',model:'Mirror Lake',cost:380,range:1.7,mode:'mirror',mirror:.45}],
+ Jade:[
+  {name:'Jade Idol',cost:65,damage:25,rate:.85,range:2.7,type:'Magic',hits:'b',coin:1},
+  {name:'Temple Gong',model:'Temple Gong',cost:105,damage:20,rate:1.4,range:1.8,type:'Magic',hits:'b',mode:'pulse',daze:[4,1]},
+  {name:'Bonsai Garden',model:'Bonsai Garden',cost:95,range:1.6,mode:'garden',garden:[.03,.45]},
+  {name:'Dragon Shrine',cost:380,damage:100,rate:10,range:3.2,type:'Magic',hits:'b',mode:'cast',spell:'dragon'},
+  {name:'Scales of Fate',model:'Scales of Fate',cost:370,rate:5,range:3.3,hits:'b',mode:'cast',spell:'weigh',weigh:.24,n:2},
+  {name:'Toll Gate',model:'Toll Gate',cost:300,range:1.7,mode:'toll',hits:'b',toll:2,max:1},
+  {name:'The Old Master',model:'Old Master',cost:400,rate:7,range:3.6,hits:'b',mode:'cast',spell:'master',insight:.3}]
+}
+// What a school is good at, all of its towers are good at, and all of them pay for it.
+// Hybrids, triples and ultimates are free of both: they are the reward for combining.
+const shoots=t=>t.damage>0,natures={
+ Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target',minus:'25% less damage to bosses',shape(t){t.crack??=[.1,2];t.bossX??=.75}},
+ Fire:{plus:'always hits an area, 25% more damage',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
+ Frost:{plus:'every hit slows',minus:'10% less damage',shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
+ Storm:{plus:'longest range, every shot jumps to another enemy',minus:'damage is a roll of the dice',shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
+ Venom:{plus:'every hit poisons, past any armor',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
+ Arcane:{plus:'every hit switches off abilities for a second',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
+ Stone:{plus:'25% more damage, every sixth hit stuns',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
+ Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
+ Shadow:{plus:'grows with every death in range, past any armor',minus:'10% shorter range',shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
+ Wind:{plus:'fast, 1.5× damage against flyers',minus:'20% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.8}},
+ Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
+ Jade:{plus:'every wave a tower stands adds 5% damage, up to +60%',minus:'starts 10% weaker',shape(t){t.patina=[.05,.6]}}
+}
+for(const el in roster)for(const t of roster[el])if(shoots(t))natures[el].shape(t)
+// Ultimates: one large thing per Governor that shapes the whole map. What it does stands in riteText,
+// how it does it in reign(), rite() and travel().
+const ultimateStats={
+ Aldren:{damage:115,rate:.8,range:3.8,type:'Pierce',multi:4,crack:[.25,3],rite:['march',18],column:5},
+ Selyra:{damage:105,rate:.25,range:20,global:true,type:'Chaos',focus:[.2,3]},
+ Vaelkor:{damage:170,rate:1.1,range:3.4,type:'Siege',splash:[1.6,.6],burn:[.2,3],sun:.26},
+ Ilyne:{damage:80,rate:1.1,range:3.3,type:'Magic',mode:'pulse',slow:2.5,glaciate:1.2},
+ Torvak:{damage:140,rate:.8,range:4.5,type:'Magic',chain:[5,.6],sky:70},
+ Neressa:{damage:20,rate:1,range:3.1,type:'Pierce',mode:'pulse',tox:3.4,vines:2},
+ Morvane:{damage:380,rate:1,range:3.4,type:'Chaos',bossX:1.6,moon:8},
+ Aurelia:{damage:170,rate:.8,range:3.8,type:'Holy',splash:[1.6,.6],mark:3,reveal:true,dawn:4},
+ Bramm:{damage:380,rate:1.4,range:3.2,type:'Siege',splash:[1.6,.6],stun:[3,.6],rite:['chasm',16],chasm:4},
+ Zephyra:{damage:95,rate:.7,range:4.3,type:'Pierce',multi:4,airX:2,rite:['hurricane',17],eye:6},
+ Maris:{damage:85,rate:1,range:3.4,type:'Siege',mode:'pulse',wet:5,back:[5,1],rite:['leviathan',10],prey:6},
+ Jinhai:{damage:115,rate:.8,range:3.8,type:'Holy',multi:3,patina:[.08,1.2],coin:2,circle:1.4}
+}
+const ultimateNames={Aldren:'Ironwatch',Selyra:'Astral Focus',Vaelkor:'Heart of the Sun',Ilyne:'Eternal Winter',Torvak:'Sky Judge',Neressa:'Sporeheart',Morvane:'Night Moon',Aurelia:'Morning Star',Bramm:'Quakeheart',Zephyra:'Hurricane Throne',Maris:'Leviathan',Jinhai:'Celestial Dragon'}
+// Hybrids do not add up two schools. Each has one power that no other tower has:
+// icewall [every, s]  rally [shots, power]  creep [shells, radius]  link [enemies, share, s]  detonate [every, share]  echo share
+// erupt [bombs, radius]  roam [radius, s]  pyre [share of health per s, s]  hasten factor  orb [radius, s]  ground s  charged [jumps, power]
+// rail growth per victim  fear [below, s]  sink hits  verdict [s, share]  reap [deaths, power]  feathers [s, power]  petrify [every, s]  swap s
+const hybrids={
+ 'Frost Steel':{name:'Rime Ballista',damage:150,rate:1,range:3.8,type:'Pierce',pierce:[3,.7],icewall:[5,4]},
+ 'Light Steel':{name:'Oath Keep',damage:95,rate:.8,range:3.4,type:'Holy',multi:2,rally:[14,1.6]},
+ 'Steel Stone':{name:'Siege Works',damage:170,rate:5,range:4.9,near:1.8,type:'Siege',hits:'g',mode:'cast',spell:'creep',creep:[5,1.2]},
+ 'Arcane Storm':{name:'Ion Prism',damage:150,rate:.9,range:3.5,type:'Magic',link:[5,.3,4]},
+ 'Arcane Venom':{name:'Hexing Vat',damage:40,rate:1,range:3,type:'Pierce',splash:[1.4,1],tox:3.4,detonate:[3,1.4]},
+ 'Arcane Light':{name:'Astrolabe',damage:200,rate:1,range:3.7,type:'Chaos',echo:.6},
+ 'Fire Stone':{name:'Caldera',damage:170,rate:7,range:3.2,type:'Siege',hits:'g',mode:'cast',spell:'erupt',erupt:[6,1.1]},
+ 'Fire Wind':{name:'Firestorm Caller',damage:62,rate:8,range:3.6,type:'Magic',mode:'cast',spell:'roam',roam:[1.5,5],airX:1.5},
+ 'Fire Shadow':{name:'Funeral Pyre',damage:190,rate:1.1,range:3,type:'Chaos',splash:[1.3,.5],pyre:[.1,3]},
+ 'Frost Venom':{name:'Rotfrost Mire',damage:17,rate:1.1,range:2.4,type:'Pierce',mode:'pulse',tox:3.4,slow:1.8,hasten:1.4},
+ 'Arcane Frost':{name:'Blizzard Orb',damage:50,rate:9,range:3.6,type:'Magic',mode:'cast',spell:'orb',orb:[2.2,7],slow:1.5},
+ 'Frost Wind':{name:'Blizzard Horn',cost:620,damage:120,rate:.9,range:4.2,type:'Pierce',hits:'a',splash:[1.6,.8],slow:2.2,ground:4},
+ 'Fire Storm':{name:'Plasma Coil',damage:120,rate:1,range:3.4,type:'Magic',multi:2,charged:[4,.8]},
+ 'Steel Storm':{name:'Rail Coil',damage:210,rate:1.6,range:5.2,type:'Pierce',rail:.15},
+ 'Shadow Venom':{name:'Rot Throne',damage:85,rate:1,range:3,type:'Chaos',multi:2,tox:2.2,fear:[.4,2.5]},
+ 'Stone Venom':{name:'Quagmire',damage:26,rate:1.2,range:2.3,type:'Siege',hits:'g',mode:'pulse',tox:2.4,slow:1.8,sink:6},
+ 'Light Shadow':{name:'Eclipse',damage:330,rate:1.5,range:3.6,type:'Chaos',bossX:1.6,verdict:[4,.4]},
+ 'Shadow Storm':{name:'Stormcrypt',damage:150,rate:.95,range:3.4,type:'Chaos',reap:[3,3]},
+ 'Light Wind':{name:'Dawn Wing',damage:70,rate:.8,range:3.7,type:'Holy',multi:4,airX:1.5,reveal:true,feathers:[6,.6]},
+ 'Light Stone':{name:'Sun Colossus',damage:210,rate:1.4,range:2.9,type:'Holy',splash:[1.3,.6],reveal:true,petrify:[5,3.5]},
+ 'Arcane Wind':{name:'Phase Gale',damage:160,rate:.9,range:3.3,type:'Magic',multi:2,swap:7},
+ 'Storm Water':{name:'Conductor Reef',damage:165,rate:1,range:3.4,type:'Magic',wet:5,surge:.4},
+ 'Frost Water':{name:'Iceberg Harbor',damage:165,rate:1,range:3.4,type:'Pierce',multi:2,wet:4,flash:1.6},
+ 'Jade Water':{name:'Koi Palace',damage:150,rate:.85,range:3.4,type:'Holy',multi:2,koi:[.1,1.5]},
+ 'Fire Jade':{name:'Dragon Kiln',damage:170,rate:1.1,range:3,type:'Chaos',splash:[1.3,.5],clay:[4,9]},
+ 'Jade Light':{name:'Hall of Lanterns',damage:150,rate:.9,range:3.5,type:'Holy',multi:2,lantern:[.6,8]}
+}
+/* ---------- level III: every tower of a school learns something instead of just hitting harder ---------- */
+const masteries={
+ Steel:[['Volley',{multi:3}],['Halberds',{stun:[3,.8]}],['War drum',{cheer:.4}],['Twin hooks',{multi:2}],['Shrapnel',{shrapnel:[3,.4]}],['Harpoon rack',{multi:3}],['Pikes',{sweep:true}]],
+ Fire:[['Burning oil',{burn:[.3,3]}],['Heat haze',{crack:[.2,2]}],['Creeping fire',{trail:3}],['Molten stone',{sticky:true,lava:[6,7,.32]}],['Firebirds',{multi:2,burn:[.2,2]}],['Bone spit',{spit:.4}],['Powder trail',{mines:9,minefire:true}]],
+ Frost:[['Icicle',{pierce:[2,.7]}],['Deep toll',{stun:[4,.8]}],['Crush',{splash:[1.1,.6]}],['Permafrost',{icefloor:3}],['Whiteout',{stun:[1,.7]}],['Splinter storm',{shatter:[2.1,.28]}],['Absolute zero',{bite:.1}]],
+ Storm:[['Forked spark',{chain2:[5,.6]}],['Skyfall',{critStun:1.5}],['Full grid',{pack:[.3,6]}],['Twin fronts',{twin:true}],['Paralysis',{stun:[5,.7]}],['Aftershock',{splash:[1.3,.6]}],['Discharge',{chain2:[3,.6]}]],
+ Venom:[['Briar',{multi:3}],['Clinging spores',{slow:1.4}],['Boil over',{splash:[1.1,.7]}],['Pandemic',{plague:[5,2.6,.8]}],['Three heads',{multi:3}],['Brood',{brood:2}],['Acid pools',{burn:[.35,4]}]],
+ Arcane:[['Long memory',{carry:.7}],['Overflow',{mana:2}],['Frog pond',{n:2}],['Collapse',{collapse:4}],['Frozen clock',{pause:1}],['Star shower',{multi:9}],['Ley surge',{splash:[1.4,.6]}]],
+ Stone:[['Concussion',{stun:[3,.6]}],['Assayer',{bounty:.08}],['Broad front',{many:3}],['Both roads',{twin:true}],['Second golem',{brood:2}],['Earthshaker',{stun:[1,.8]}],['Murder holes',{thorns:.04}]],
+ Light:[['Beacon light',{mark:2}],['Sanctuary',{shelter:true,range:2.4}],['Solar eye',{global:true,range:20}],['Endless ray',{pierce:[9,.9]}],['Pilgrims',{heal:3}],['Double sentence',{multi:2}],['Vengeance',{wrath:.12}]],
+ Shadow:[['Night hunt',{again:true}],['Mass grave',{cap:5}],['Blood tithe',{tithe:2}],['Hunger',{feast:[.025,1.6]}],['Long shadow',{mark:3}],['Last breath',{lastBreath:1.5}],['Dread',{back:[5,1]}]],
+ Wind:[['Chord',{multi:2}],['Undertow',{back:[2,1]}],['Wide net',{splash:[1.9,.9],stun:[1,.9]}],['Second eye',{twin:true}],['Jet stream',{range:3.1}],['Broadside',{splash:[1.8,.8]}],['Nesting pair',{brood:2}]],
+ Water:[['High pressure',{back:[4,1]}],['Hot spring',{geyser:[1.5,1.8]}],['Deep water',{drown:.03}],['Second breaker',{twin:true}],['Ten arms',{arms:6}],['Monsoon',{down:12}],['Still water',{twice:true}]],
+ Jade:[['Blessing of the house',{multi:2,coin:2}],['Long echo',{daze:[3,1.7]}],['Old roots',{garden:[.04,.8]}],['Pair of dragons',{twin:true}],['Heavy pan',{n:5}],['Customs',{customs:4}],['Perfect form',{again:true}]]
+}
+// Three halls together open one unique tower. The key lists the schools in alphabetical order.
+// Each triple bends one rule of the game. What it does stands in riteText, how it does it in rites or at the place where the rule applies.
+// rite [name, s] is cast every s seconds while enemies are in range.
+const triples={
+ 'Frost Light Steel':{name:'Dawnfrost Bastion',damage:120,rate:.9,range:2.8,type:'Holy',hits:'g',mode:'squad',squad:3,crowd:4,stand:18,muster:4,slow:1.5,nova:[1.9,5]},
+ 'Frost Steel Stone':{name:'Glacier Breaker',damage:165,rate:1.4,range:3.6,type:'Siege',hits:'g',splash:[1.4,.6],rite:['glacier',9],slide:8},
+ 'Light Steel Stone':{name:'Citadel of Oaths',damage:190,rate:1,range:3.4,type:'Holy',pierce:[4,.8],returns:3},
+ 'Arcane Storm Venom':{name:'Nerve Storm',damage:140,rate:.9,range:3.8,type:'Magic',chain:[3,.6],mad:[2.5,.16]},
+ 'Arcane Light Storm':{name:'Star Caller',damage:380,rate:2.2,range:20,type:'Chaos',global:true,zodiac:[40,5]},
+ 'Arcane Light Venom':{name:'Chalice of Truth',damage:125,rate:.9,range:3.6,type:'Chaos',multi:3,bare:true},
+ 'Fire Stone Wind':{name:'Meteor Throne',damage:150,rate:1.2,range:4,type:'Siege',splash:[1.2,.6],rite:['meteor',9],crater:5},
+ 'Fire Shadow Stone':{name:'Hellgate',damage:170,rate:1.2,range:3.4,type:'Chaos',splash:[1.4,.6],rite:['portal',12],open:4},
+ 'Fire Shadow Wind':{name:'Phoenix of Ash',damage:175,rate:.75,range:0,type:'Chaos',mode:'pet',pet:'a phoenix',airX:1.5,rebirth:[8,5]},
+ 'Arcane Frost Venom':{name:'Plague Winter',damage:13,rate:1,range:2.7,type:'Magic',mode:'pulse',tox:2,slow:2,endless:true},
+ 'Frost Venom Wind':{name:'Toxic Blizzard',damage:52,rate:.9,range:3.8,type:'Magic',multi:3,tox:1.4,rite:['front',12],gust:1.5},
+ 'Arcane Frost Wind':{name:'Frozen Time',damage:125,rate:.9,range:3.8,type:'Magic',multi:3,rite:['stasis',14],halt:2.5},
+ 'Fire Steel Storm':{name:'Thunder Forge',damage:190,rate:1.1,range:4,type:'Pierce',pierce:[4,.8],rite:['temper',5],temper:4},
+ 'Arcane Fire Storm':{name:'Plasma Heart',damage:105,rate:1,range:3.5,type:'Magic',chain:[4,.7],heat:[.08,20,6]},
+ 'Arcane Steel Storm':{name:'Rail Oracle',damage:440,rate:1.3,range:20,type:'Chaos',global:true,overkill:1.2},
+ 'Frost Shadow Venom':{name:'Deathfrost Maw',damage:27,rate:1,range:2.8,type:'Chaos',mode:'pulse',tox:1.8,slow:2,corpse:2.5},
+ 'Shadow Stone Venom':{name:'Grave Colossus',damage:155,rate:1.2,range:3.2,type:'Chaos',splash:[1.5,.6],colossus:16},
+ 'Frost Stone Venom':{name:'Bog Glacier',damage:25,rate:1,range:2.8,type:'Siege',hits:'g',mode:'pulse',tox:2.6,bogged:.12},
+ 'Light Shadow Storm':{name:'Twilight Judge',damage:185,rate:.95,range:3.8,type:'Chaos',chain:[2,.6],dusk:8},
+ 'Light Shadow Venom':{name:'Bell of Martyrs',damage:40,rate:1,range:2.6,type:'Chaos',mode:'pulse',tox:1.6,knell:[10,.09]},
+ 'Shadow Storm Venom':{name:'Soul Reactor',damage:108,rate:.9,range:3.4,type:'Chaos',chain:[4,.7],tox:.8,dynamo:[.02,.6]},
+ 'Light Stone Wind':{name:'Sky Temple',damage:250,rate:1.2,range:3.2,type:'Holy',splash:[1.4,.6],reveal:true,uplift:.15},
+ 'Light Steel Wind':{name:'Archangel Battery',damage:62,rate:.95,range:4.4,type:'Holy',multi:5,airX:1.5,vigil:2.5},
+ 'Steel Stone Venom':{name:'Plague Mortar',damage:115,rate:1.8,range:5.4,near:2,type:'Siege',hits:'g',splash:[1.3,.7],gas:6},
+ 'Fire Steel Stone':{name:'World Cannon',damage:260,rate:2.6,range:6,near:2.2,type:'Siege',hits:'g',splash:[2,.7],arsenal:.4},
+ 'Fire Stone Venom':{name:'Burning Mire',damage:34,rate:1,range:2.8,type:'Siege',hits:'g',mode:'pulse',tox:1.6,rite:['tar',9],tar:6},
+ 'Arcane Fire Wind':{name:'Ember Cyclone',damage:135,rate:.9,range:3.8,type:'Magic',multi:2,burn:[.2,2],rite:['scatter',9],scatter:5},
+ 'Fire Frost Wind':{name:'Steam Tempest',damage:125,rate:.85,range:3.7,type:'Magic',multi:2,steam:[1.4,2.2]},
+ 'Frost Storm Water':{name:'Throne of Tides',damage:135,rate:.9,range:3.8,type:'Magic',chain:[4,.7],wet:5,rite:['tide',15],ebb:4},
+ 'Jade Storm Water':{name:'Typhoon Shrine',damage:100,rate:.9,range:3.6,type:'Magic',multi:3,wet:4,rite:['typhoon',1],typhoon:[1.1,1.2]},
+ 'Frost Jade Water':{name:'Moon Garden',damage:105,rate:.9,range:3.6,type:'Holy',multi:3,slow:2,evergreen:[.02,.3]},
+ 'Fire Jade Water':{name:"Alchemist's Furnace",damage:190,rate:1.1,range:3.4,type:'Chaos',splash:[1.4,.6],rite:['transmute',9],transmute:4},
+ 'Jade Light Water':{name:'Gate of Mercy',damage:125,rate:.9,range:3.6,type:'Holy',multi:3,mercy:[.22,9]},
+ 'Fire Jade Light':{name:'Sun Emperor',damage:215,rate:1,range:3.6,type:'Holy',splash:[1.4,.6],rite:['decree',14],decree:[5,.6]}
+}
+const riteText={
+ column:(t,v)=>'Every '+t.rite[1]+' s '+v+' knights march out of the castle and fight their way up the road. They stop up to '+v+' ground enemies at once and strike everyone around them until they fall. Two more knights per upgrade, and they hold out longer.',
+ focus:(t,v)=>'One endless beam for the whole map: it clings to its victim until it is dead, then leaps to the next one. Every kill makes it '+pc(v[0])+' stronger until the wave ends, up to +'+pc(v[1])+', 100 points more per upgrade.',
+ sun:(t,v)=>'A second sun stands over the map. It burns every enemy, everywhere, for '+pc(v)+' of its damage per second, and grows hotter all wave long, up to four times as hot after 36 s. 10 points more per upgrade.',
+ glaciate:(t,v)=>'The road freezes over from the castle up to the gates, one tile every '+t.glaciate+' s. Ground troops on the ice are slowed, take 20% damage per second and freeze solid for 1.2 s now and then. Half of the ice stays for the next wave. Grows faster with every upgrade.',
+ sky:(t,v)=>'Every hit of a Storm tower charges the sky. After '+v+' hits lightning strikes every enemy on the map for 220% damage. 15 hits fewer per upgrade.',
+ vines:(t,v)=>'Its roots creep along the road: they start with four tiles and claim '+v+' more after every wave, for the rest of the run. Ground troops in the thorns wade 25% slower and are poisoned all the time. One tile more per wave with each upgrade.',
+ moon:(t,v)=>'Night falls over the map. Every second regular enemy that dies, anywhere, rises again and fights for you for 10 s. Up to '+v+' at once, three more per upgrade.',
+ dawn:(t,v)=>'The first enemy that reaches the castle in a wave brings the sunrise: it costs no life, everyone is hit, marked and blinded, and regular enemies run back toward the gate for '+v+' s, 1 s more per upgrade. Not bosses or Thaw riders.',
+ chasm:(t,v)=>'Every '+t.rite[1]+' s it tears a chasm into the road. Regular ground enemies fall in and are gone, until it has swallowed '+v+'. Champions count twice. Two more per upgrade. Bosses are only hit.',
+ eye:(t,v)=>'Every '+t.rite[1]+' s a hurricane leaves the castle and rolls up the road. It sweeps up to '+v+' regular enemies along and drops them at their gate. Two more per upgrade. Bosses and Thaw riders are only hit.',
+ prey:(t,v)=>'Every '+t.rite[1]+' s the Leviathan rises beside the map and takes the toughest enemy, wherever it is. Bosses are only bitten, for '+pc(v)+' damage. Comes sooner with every upgrade.',
+ circle:(t,v)=>'A huge dragon circles over the map all wave long. Every '+t.circle+' s it breathes fire on the thickest crowd: everyone within 1.4 tiles is hit and the road burns. Breathes faster with every upgrade.',
+ nova:(t,v)=>'His men are ice: a soldier who falls bursts, hits everyone within '+v[0]+' tiles for '+pc(v[1])+' damage and freezes them for 1.5 s, half a second longer per upgrade.',
+ slide:(t,v)=>'Every '+t.rite[1]+' s a glacier slides '+v+' tiles up the road and shoves all ground troops before it back toward the gate. Two tiles more per upgrade. Bosses and Thaw riders stand firm.',
+ returns:(t,v)=>'No oath is broken lightly: the first '+v+' enemies that reach the castle in a wave cost no life. They stand at their gate again, with 70% of their health. Two more per upgrade. Not bosses.',
+ mad:(t,v)=>'Its target goes mad for '+v[0]+' s: it stops and claws at the nearest enemy for '+pc(v[1])+' of its own full health per second. Half a second longer per upgrade. Not bosses or Thaw riders.',
+ zodiac:(t,v)=>'It lives on your mana: for every '+v[0]+' mana you spend, a star falls on the toughest enemy on the map for '+pc(v[1])+' damage and hits everyone within 1.7 tiles. Each upgrade needs 8 mana less.',
+ bare:()=>'Nothing holds before the truth: enemies in its range have no armor, no wards, no invisibility, no abilities and no healing, for any tower. Each upgrade widens the circle by 0.5 tiles.',
+ crater:(t,v)=>'Every '+t.rite[1]+' s a meteor falls on the thickest crowd, anywhere on the map, for 400% damage. Its crater closes the road like a wall for '+v+' s against one enemy, 2 s more per upgrade.',
+ open:(t,v)=>'Every '+t.rite[1]+' s it opens a gate to hell on the road for '+v+' s, 1 s more per upgrade. Whoever walks in loses half of what health is left and has to start over at the gate, once each. Not bosses or Thaw riders.',
+ rebirth:(t,v)=>'It scorches everyone within a tile of its victim. After '+v[0]+' kills it burns to ash, hits everyone within 2.2 tiles for '+pc(v[1])+' damage and rises again. Each upgrade needs 2 kills less.',
+ endless:()=>'Time does not heal here: poison and slows do not wear off inside its range, no matter which tower they come from. Each upgrade widens the circle by 0.3 tiles.',
+ gust:(t,v)=>'Every '+t.rite[1]+' s a front of poison and hail sweeps the whole map from the castle to the gates: everyone takes 200% damage and is blown back '+v+' tiles, half a tile more per upgrade.',
+ halt:(t,v)=>'Every '+t.rite[1]+' s time stands still on the whole map for '+v+' s, 0.5 s more per upgrade. Only your towers go on. Even Thaw riders stop, bosses move at half speed.',
+ temper:(t,v)=>'Every '+t.rite[1]+' s it forges a thunder charge for the strongest tower within 2.6 tiles: its next attack hits '+v+' times as hard. One more tower per upgrade.',
+ heat:(t,v)=>'Runs hot: every attack makes it '+pc(v[0])+' faster. At '+v[1]+' it erupts, hits everyone within 3 tiles for '+pc(v[2])+' damage, and starts cold again. Each upgrade adds 200 points to the eruption.',
+ overkill:(t,v)=>'Wastes nothing: whatever a killing shot has left over flies on to the next toughest enemy with '+pc(v)+' of its force, and on, until it is used up. 20 points more per upgrade.',
+ corpse:(t,v)=>'The dead stay: a ground enemy that dies in its range freezes where it stands and blocks the road for '+v+' s against one enemy, 1 s more per upgrade. Up to three at once.',
+ colossus:(t,v)=>'After '+v+' deaths anywhere on the map the colossus under it wakes, marches from the castle to the gate and tramples everyone on the way. Three deaths fewer per upgrade.',
+ bogged:(t,v)=>'The road in its range is a freezing bog: each second in it makes ground troops '+pc(v)+' slower, up to 70%, and they shake it off only slowly outside. Three points more per upgrade.',
+ dusk:(t,v)=>'Turns from day to night every '+v+' s. By day it jumps to two enemies more and marks them all for 3 s. By night it kills regular enemies below 20% health and hits bosses for double.',
+ knell:(t,v)=>'Tolls after every '+v[0]+' deaths on the map: every enemy, wherever it is, loses '+pc(v[1])+' of its full health, bosses 1%. Two points more per upgrade.',
+ dynamo:(t,v)=>'Souls drive your towers: every death in its range makes all towers there attack '+pc(v[0])+' faster until the wave ends, up to +'+pc(v[1])+', 15 points more per upgrade.',
+ uplift:(t,v)=>'Raises the towers around it: those within its range hit both ground troops and flyers and see '+pc(v)+' further, 10 points more per upgrade.',
+ vigil:(t,v)=>'Keeps watch over the castle: the closer the front runner gets, the faster it fires, up to '+(1+v)+' times as fast at the gate.',
+ gas:(t,v)=>'Every shell leaves plague gas on the road for '+v+' s, 1.5 s more per upgrade. The cloud keeps growing, poisons everyone inside twice a second and stops all healing.',
+ arsenal:(t,v)=>'Fires for all of them: every shell carries '+pc(v)+' of one attack of every other tower on the map on top, 10 points more per upgrade.',
+ tar:(t,v)=>'Every '+t.rite[1]+' s all road in its range fills with burning tar for '+v+' s, 1 s more per upgrade. It burns for 60% damage per second and slows.',
+ scatter:(t,v)=>'Every '+t.rite[1]+' s a fire storm lifts the thickest crowd within 1.8 tiles and scatters it: everyone lands up to '+v+' tiles further back, two more per upgrade. Not bosses or Thaw riders.',
+ steam:(t,v)=>'Cold, then heat: the first hit slows for 3 s. The next hit on a slowed enemy uses that up in a blast of steam: everyone within '+v[0]+' tiles takes '+pc(v[1])+' damage. 40 points more per upgrade.',
+ ebb:(t,v)=>'Every '+t.rite[1]+' s high tide covers the whole road for '+v+' s, 1 s more per upgrade. All ground troops are soaked and drift back toward the gate instead of marching on. Bosses wade on slowly, Thaw riders do not care.',
+ typhoon:(t,v)=>'A typhoon rages all wave long and hunts the thickest crowd. It hits everyone within '+v[0]+' tiles for '+pc(v[1])+' damage per second and grows with every enemy that dies in it, up to 2.6 tiles. 40 points more per upgrade.',
+ evergreen:(t,v)=>'While it stands, every tower on the map gains '+pc(v[0])+' damage for each wave it has stood, up to +'+pc(v[1])+', 15 points more per upgrade.',
+ transmute:(t,v)=>'Every '+t.rite[1]+' s it turns the toughest regular enemy in range into gold: it is gone and pays '+v+' times its bounty, one more per upgrade.',
+ mercy:(t,v)=>'Regular enemies it brings below '+pc(v[0])+' health or kills lay down their arms and guard the road for you until they fall. They hold for '+v[1]+' s against one enemy, 4 s more per upgrade. Up to four at once.',
+ decree:(t,v)=>'Every '+t.rite[1]+' s the emperor speaks: for '+v[0]+' s, 1 s more per upgrade, all your towers attack '+pc(v[1])+' faster.'
+}
+const hybridKey=(a,b)=>[a,b].sort().join(' ')
+const halls={Steel:'Workshop',Fire:'Foundry',Frost:'Ice Vault',Storm:'Generator',Venom:'Hothouse',Arcane:'Library',Stone:'Quarry',Light:'Cathedral',Shadow:'Necropolis',Wind:'Aviary',Water:'Tidehouse',Jade:'Monastery'}
+const champions={Steel:'Steel Falcon',Arcane:'Astral Spirit',Fire:'Fire Drake',Frost:'Ice Wolf',Storm:'Storm Petrel',Venom:'Spore Beast',Shadow:'Shadow Hunter',Light:'Sun Guardian',Stone:'Rock Golem',Wind:'Griffin',Water:'Sea Serpent',Jade:'Jade Lion'}
+// Towers with a mastery gain less damage at level III.
+const growth=[1,1.9,3.2],calm=[1,1.9,2.6],growthOf=t=>t.master&&!t.gold?calm:growth,raise=[0,1.1,1.9]
+// Wood has to pay off: towers behind a wood decision give more damage per gold.
+const worth={hall:1.7,hybrid:2.6,triple:3.8,ultimate:2.4}
+const traits=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<span class="plus56">+ '+n.plus+'.</span> <span class="minus56">− '+n.minus+'.</span>']))
+const catalogs={}
+function catalogFor(gov){
+ if(catalogs[gov[0]])return catalogs[gov[0]]
+ const list=[],add=(el,o)=>{const e=elements[el];list.push({hits:'b',mode:'shot',type:'',damage:0,rate:1,wood:0,kind:e.kind,icon:e.icon,color:e.color,element:el,chain:[el],...o,site:!!o.model})}
+ const mine=[gov[1],gov[2],gov[3],gov[4]]
+ for(const el of mine)roster[el].forEach((t,i)=>add(el,{...t,master:{name:masteries[el][i][0],set:masteries[el][i][1]},id:el+i,hall:i>2,slot:i,damage:Math.round((t.damage||0)*(i>2?worth.hall:1))}))
+ add(mine[0],{...ultimateStats[gov[0]],damage:Math.round(ultimateStats[gov[0]].damage*worth.ultimate),name:ultimateNames[gov[0]],cost:1500,id:'ultimate',ultimate:true,max:1})
+ for(const el of mine.slice(1))add(mine[0],{...hybrids[hybridKey(mine[0],el)],damage:Math.round(hybrids[hybridKey(mine[0],el)].damage*worth.hybrid),cost:hybrids[hybridKey(mine[0],el)].cost||880,id:'hybrid-'+el,hybrid:el,big:true,chain:[mine[0],el]})
+ for(const [a,b] of [[1,2],[1,3],[2,3]]){const chain=[mine[0],mine[a],mine[b]],o=triples[[...chain].sort().join(' ')];add(mine[0],{...o,damage:Math.round(o.damage*worth.triple),cost:1400,id:'triple-'+chain[1]+'-'+chain[2],triple:true,hybrid:chain[1],big:true,max:1,chain})}
+ for(const t of list){if(t.hall&&!t.model)t.big=true;t.tags=tagsOf(t);t.text=describe(t);if(t.master)t.master.text=describe({...t,...t.master.set}).filter(x=>!t.text.includes(x))}
+ return catalogs[gov[0]]=list
+}
+const nth=n=>n+({2:'nd',3:'rd'}[n]||'th')
+const pc=x=>Math.round(x*100)+'%'
+function tagsOf(t){
+ const r=[],area=t.splash||t.pierce||t.multi||t.mode==='pulse'||t.rain||t.creep||t.erupt||t.roam||t.orb||t.rail||t.link||t.pyre||t.lava||t.shatter||t.cloud||t.hole||t.roll||t.lift||t.spell==='freeze'||t.nova||t.rebirth||t.steam||t.gas||t.geyser||t.surf||t.arms||t.down||t.spell==='dragon'||t.surge||t.typhoon||t.column||t.sun||t.glaciate||t.sky||t.vines||t.moon||t.chasm||t.eye||t.circle
+ if(t.spell&&!t.damage)return {hex:['Spell','Stop','Single target'],flare:['Spell','Reveals'],rewind:['Spell','Stop'],weigh:['Spell','Single target','Boss hunter'],master:['Spell','Single target','Boss hunter']}[t.spell]
+ if(t.spell)r.push('Spell')
+ if(!t.damage)return t.mode==='aura'?['Aura']:t.mode==='hold'?['Stop']:t.mode==='gold'?['Income']:t.mode==='ward'?['Shelter']:t.mode==='wall'?['Stop']:t.mode==='bless'?['Free strikes']:t.mode==='flood'?['Slow','Ground only']:t.mode==='mirror'?['Aura']:t.mode==='garden'?['Aura']:t.mode==='toll'?['Income']:[]
+ r.push(t.hits==='a'?'Air only':t.hits==='g'?'Ground only':'Hits air')
+ if(t.hits==='a')r.push('Hits air')
+ if(area)r.push('Area');if(t.chain2)r.push('Chain')
+ if(t.spell==='devour')r.push('Single target','Execute')
+ if(!area&&!t.spell&&!t.squad&&!t.thralls&&!t.chain2&&!t.tox&&t.damage/t.rate>16*(t.cost>300?4:1))r.push('Single target')
+ if(t.type)r.push(t.type)
+ if(t.airX>=1.6||t.hits==='a')r.push('Anti-air');if(t.slow)r.push('Slow');if(t.stun||t.back||t.hold||t.drag||t.squad||t.hole||t.lift||t.spell==='freeze'||t.icewall||t.fear||t.petrify||t.swap||t.sink||t.slide||t.mad||t.crater||t.open||t.gust||t.halt||t.corpse||t.bogged||t.scatter||t.returns||t.geyser||t.surf||t.arms||t.daze||t.flash||t.ebb||t.clay||t.mercy||t.column||t.glaciate||t.dawn||t.chasm||t.eye)r.push('Stop')
+ if(t.reveal||t.bare)r.push('Reveals');if(t.tox||t.gas)r.push('Poison');if(t.exec||t.sink)r.push('Execute');if(t.bossX>1||t.ramp||t.verdict)r.push('Boss hunter');if(t.range>=3.9)r.push('Long range')
+ return [...new Set(r)]
+}
+// Card text is written from the numbers above, so it can never disagree with the rules.
+function describe(t){
+ const s=[]
+ if(t.mode==='aura'){const a=t.aura,p=[];if(a.damage)p.push('+'+pc(a.damage)+' damage');if(a.rate)p.push('+'+pc(a.rate)+' attack speed');if(a.range)p.push('+'+pc(a.range)+' range');s.push('Towers within '+t.range+' tiles get '+p.join(' and ')+'. Equal bonuses do not add up, only the best counts.')}
+ if(t.aura&&t.damage)s.push('Towers in its range get '+[t.aura.damage?'+'+pc(t.aura.damage)+' damage':'',t.aura.rate?'+'+pc(t.aura.rate)+' attack speed':''].filter(Boolean).join(' and ')+'.')
+ if(t.mode==='gold')s.push('Pays '+t.gold+' gold after every wave. Two at most. Does not fight.')
+ if(t.mode==='hold')s.push('Every '+t.rate+' s it stops the first '+(t.many?t.many+' ground enemies':'ground enemy')+' in range for '+t.hold+' s. Bosses only briefly.')
+ if(t.mode==='pet')s.push('Sends out '+(t.pet||'a golem')+' that hunts the first '+(t.hits==='g'?'ground enemy':'enemy')+' anywhere on the map.')
+ if(t.mode==='ward')s.push('The first enemy that gets through in a wave costs no life. Each upgrade covers one more. Bosses still hurt, and a wager is still lost.')
+ if(t.mode==='mine')s.push('Lays a mine on the path every '+t.rate+' s, up to '+t.mines+' at a time. Mines stay between waves.')
+ if(t.global&&!t.focus)s.push(t.spell?'Reaches the whole map.':'Reaches the whole map and strikes the toughest enemy.')
+ if(t.charge)s.push('Builds up +'+pc(t.charge[0])+' per second without a target, up to +'+pc(t.charge[1])+', all in the next hit.')
+ if(t.ley)s.push('Your mana is its power: +1% damage for every mana you hold.')
+ if(t.opener)s.push(t.opener[1]+'× damage against enemies above '+pc(t.opener[0])+' health.')
+ if(t.mode==='grave')s.push('Raises a skeleton for 9 s when the first enemy comes near, then one more after every '+t.souls+' deaths nearby or by its skeletons. Up to '+graveCap+' at once. Does not attack itself.')
+ if(t.drag)s.push('Its harpoon hooks the enemy and drags it back '+t.drag+' tiles. Each upgrade pulls 0.4 further. Bosses barely move.')
+ if(t.mode==='squad')s.push('Posts '+t.squad+(t.squad===1?' soldier':' soldiers')+' on the road. Each holds up to '+({4:'four'}[t.crowd]||'two')+' ground enemies and fights them until it falls. A new one arrives after '+t.muster+' s. Each upgrade adds a soldier and makes all of them tougher. Bosses trample them, Thaw riders ride past.')
+ if(t.mode==='wall')s.push('Walls off the road. No ground enemy gets past before the wall is torn down: it lasts '+t.stand+' s against one, half as long against two. Champions and bosses break it much faster. Rebuilt '+t.rate+' s after it falls. Upgrades make it thicker.')
+ if(t.mode==='bless')s.push('The first strike of every wave is free: no mana, no waiting time, half again as strong. Each upgrade blesses one more.')
+ if(t.mode==='thrall')s.push('Regular enemies that die nearby, or by its risen, rise again and fight for you for '+t.last+' s. Up to '+t.thralls+' at once, one more per upgrade. Fallen champions hit twice as hard. Does not attack itself.')
+ if(t.lava)s.push('Every '+t.rate+' s it pours lava that runs '+t.lava[0]+' tiles up the road, toward the gate, and burns for '+t.lava[1]+' s. Each upgrade adds a tile.')
+ if(t.spell==='devour')s.push('Every '+t.rate+' s it swallows the toughest regular enemy in range whole. A champion takes twice as long to digest. Bosses only get bitten. Upgrades make it hungrier.')
+ if(t.shatter)s.push('Any slowed or frozen enemy that dies in its range shatters and hits everyone within '+t.shatter[0]+' tiles for '+pc(t.shatter[1])+' of its full health, no matter which tower killed it. That can start a chain.')
+ if(t.spell==='freeze')s.push('Every '+t.rate+' s it freezes everything in range solid for '+t.last+' s. Each upgrade adds 0.4 s. Bosses only briefly.')
+ if(t.cloud)s.push('Every '+t.rate+' s it sends out a thundercloud that follows the enemies along the road for '+t.cloud[1]+' s and strikes up to '+t.cloud[2]+' below it twice a second.')
+ if(t.plague)s.push('Its victims carry the plague: when one dies anywhere, '+pc(t.plague[2])+' of the poison left in it jumps to each of the '+t.plague[0]+' nearest enemies, and so does the plague.')
+ if(t.hole)s.push('Every '+t.rate+' s it opens a black hole on the densest group. For '+t.hole[1]+' s it drags everything within '+t.hole[0]+' tiles into one spot and hits twice a second.')
+ if(t.roll)s.push('Every '+t.rate+' s it sends a boulder '+t.roll+' tiles up the road, toward the gate. It hits every ground enemy on its way and knocks it back. Each upgrade adds a tile.')
+ if(t.lift)s.push('Every '+t.rate+' s a whirlwind lifts the densest group off the ground for '+t.lift[1]+' s and drops it for the same damage again. Lifted enemies count as flyers: anti-air hits them, ground-only towers cannot. Not on bosses or Thaw riders.')
+ if(t.spell==='hex')s.push('Every '+t.rate+' s it turns the '+(t.n>1?t.n+' toughest regular enemies':'toughest regular enemy')+' in range into '+(t.n>1?'frogs':'a frog')+' for '+t.last+' s: slow, helpless, no healing, 40% more damage taken. Not on bosses or machines.')
+ if(t.spell==='flare')s.push('Every '+t.rate+' s it marks the '+t.n+' toughest enemies in range for '+t.last+' s: everyone deals 30% more to them. Reveals the invisible.')
+ if(t.spell==='rewind')s.push('Every '+t.rate+' s it throws the first '+t.n+' enemies in range back '+t.last+' tiles.')
+ if(t.rain)s.push('Every '+t.rate+' s a storm falls on the densest group and hits everything within '+t.rain[0]+' tiles twice a second for '+t.rain[1]+' s.')
+ if(t.mode==='pulse')s.push('Hits every enemy in range at once. Place it on a bend.')
+ if(t.splash)s.push('Blast: enemies within '+t.splash[0]+(t.splash[0]===1?' tile':' tiles')+' take '+pc(t.splash[1])+'.')
+ if(t.pierce)s.push('Pierces up to '+t.pierce[0]+' more enemies in line for '+pc(t.pierce[1])+'.')
+ if(t.chain2)s.push('Jumps to '+t.chain2[0]+' more enemies for '+pc(t.chain2[1])+'.')
+ if(t.multi)s.push('Shoots '+t.multi+' targets at once.')
+ if(t.ramp)s.push('Each further hit on the same enemy adds '+pc(t.ramp[0])+', up to +'+pc(t.ramp[1])+'.')
+ if(t.pack)s.push('+'+pc(t.pack[0])+' for each other Conductor within 1.6 tiles, up to '+t.pack[1]+'.')
+ if(t.wild===2)s.push('Rolls between 0 and 200% of its damage.')
+ if(t.wild===3)s.push('Rolls between 50 and 200% of its damage.')
+ if(t.toss)s.push('Every '+nth(t.toss[0])+' attack lifts its target off the ground for '+t.toss[1]+' s.')
+ if(t.wild===10)s.push('Usually 44% of its damage, but one attack in ten strikes for 600%.')
+ if(t.tox)s.push('Poisons for another '+pc(t.tox)+' of its damage. Poison adds up, ignores armor and stops healing.')
+ if(t.burn)s.push((t.element==='Venom'?'Leaves acid on the ground for ':'Sets the ground on fire for ')+t.burn[1]+' s.')
+ if(t.slow)s.push((t.spell==='freeze'?'Then slows':'Slows')+' by 45% for '+t.slow+' s.')
+ if(t.stun)s.push(t.stun[0]===1?'Stuns for '+t.stun[1]+' s.':'Every '+nth(t.stun[0])+' attack stuns for '+t.stun[1]+' s.')
+ if(t.back)s.push('Every '+nth(t.back[0])+' attack throws enemies back '+t.back[1]+(t.back[1]===1?' tile.':' tiles.'))
+ if(t.vsSlow)s.push(t.vsSlow+'× damage against slowed enemies.')
+ if(t.vsTox)s.push(t.vsTox+'× damage against poisoned enemies.')
+ if(t.airX)s.push(t.airX+'× damage against flyers'+(t.groundX?', '+t.groundX+'× against ground troops':'')+'.')
+ if(t.bossX)s.push(t.bossX+'× damage against bosses.')
+ if(t.exec)s.push('Kills regular enemies below '+pc(t.exec)+' health.')
+ if(t.feast)s.push('Every death nearby adds '+(t.feast[0]*100).toFixed(1)+'% damage for good, up to +'+pc(t.feast[1])+'.')
+ if(t.mark)s.push('Marks for '+t.mark+' s: everyone deals 30% more to that enemy.')
+ if(t.crack)s.push('Cracks armor: all towers deal '+pc(t.crack[0])+' more for '+t.crack[1]+' s.')
+ if(t.silence)s.push('Switches off special abilities for '+t.silence+' s.')
+ if(t.blight)s.push('Stops healing.')
+ if(t.reveal)s.push('Sees cloaked and invisible enemies.')
+ if(t.mana)s.push('Every '+nth(t.mana)+' hit restores 1 mana.')
+ if(t.heal)s.push('Restores one life every '+t.heal+' waves.')
+ if(t.near)s.push('Cannot fire closer than '+t.near+' tiles.')
+ const say=(k,text)=>{if(t[k])s.push(text(t[k]))}
+ say('icewall',v=>'Every '+nth(v[0])+' bolt freezes the road shut in front of its target: a wall of ice that lasts '+v[1]+' s against one enemy, 1.5 s more per upgrade.')
+ say('rally',v=>'Keeps an oath with its neighbours: after '+v[0]+' shots by towers within 2.2 tiles it answers with a volley at everyone in range for '+pc(v[1])+' damage.')
+ say('creep',v=>'Every '+t.rate+' s a rolling barrage: '+v[0]+' shells walk up the road tile by tile, toward the gate. Each hits everyone within '+v[1]+' tiles. One more shell per upgrade.')
+ say('link',v=>'Ties its target to the '+(v[0]-1)+' nearest enemies for '+v[2]+' s. '+pc(v[1])+' of all damage to one, from any tower, also hits the others.')
+ say('detonate',v=>'Every '+nth(v[0])+' attack sets off all poison in its victims at once for '+pc(v[1])+' of what was left.')
+ say('echo',v=>'Repeats every strike you cast at the same spot after 1.5 s with '+pc(v)+' of its force, 15 points more per upgrade.')
+ say('erupt',v=>'Every '+t.rate+' s it erupts: '+v[0]+' lava bombs fall on random stretches of road in range, hit within '+v[1]+' tiles and leave burning ground. Two more per upgrade.')
+ say('roam',v=>'Every '+t.rate+' s it sends a pillar of fire up the road. For '+v[1]+' s it burns everyone within '+v[0]+' tiles twice a second and leaves the road in flames.')
+ say('pyre',v=>'Every enemy that dies in its range becomes a pyre: '+v[1]+' s of fire that burns for '+pc(v[0])+' of the dead enemy\'s health each second.')
+ say('hasten',v=>'Poison in its victims works twice as fast and '+pc(v-1)+' stronger, no matter which tower it came from.')
+ say('orb',v=>'Every '+t.rate+' s it rolls a frozen orb up the road, toward the gate. For '+v[1]+' s it pelts everyone within '+v[0]+' tiles twice a second.')
+ say('ground',v=>'Ices the wings: flyers it hits crash and walk for '+v+' s. Ground towers, walls and burning ground reach them then.')
+ say('charged',v=>'Its victims are charged for 3 s. If one dies, by any tower, it bursts into ball lightning: '+v[0]+' neighbours take '+pc(v[1])+' damage and are charged as well.')
+ say('rail',v=>'One slug crosses the whole map and hits everyone on its line. Each victim makes it '+pc(v)+' stronger for the next.')
+ say('fear',v=>'Regular enemies below '+pc(v[0])+' health panic and run back toward the gate for '+v[1]+' s.')
+ say('sink',v=>'The bog drags them under: a regular enemy that takes '+v+' hits here is gone. One hit fewer per upgrade, champions take twice as many.')
+ say('verdict',v=>'Passes sentence: after '+v[0]+' s the enemy takes '+pc(v[1])+' of all damage it suffered since then once more, from every tower.')
+ say('reap',v=>'Gathers the souls of the fallen in its range. Every '+nth(v[0])+' one becomes a bolt at the toughest enemy on the map for '+pc(v[1])+' damage.')
+ say('feathers',v=>'Leaves a feather in every victim. Every '+v[0]+' s it calls them all back at once: '+pc(v[1])+' damage for each feather.')
+ say('petrify',v=>'Every '+nth(v[0])+' attack turns its target to stone for '+v[1]+' s. Ground enemies behind a statue cannot get past it.')
+ say('swap',v=>'Every '+v+' s it swaps places: the front runner in range is set back to the end of the line. Not bosses or Thaw riders.')
+ say('cheer',v=>'Whenever an enemy dies in its range, the towers there attack '+pc(v)+' faster for 2 s.')
+ say('shrapnel',v=>'Every shell sends splinters into '+v[0]+' more enemies within 2.2 tiles for '+pc(v[1])+'.')
+ if(t.sweep)s.push('Every blow of a soldier hits all enemies around him.')
+ say('trail',v=>'The fire creeps on: it also burns on the next '+(v-1)+' tiles up the road.')
+ if(t.sticky)s.push('Enemies wading through its lava are slowed.')
+ say('spit',v=>'Then spits out the bones: everyone within 1.6 tiles of the victim takes '+pc(v)+' of its health.')
+ if(t.minefire)s.push('Mines leave burning ground behind.')
+ say('icefloor',v=>'Its hits leave the road icy for '+v+' s. Whoever crosses it is slowed.')
+ say('bite',v=>'The cold bites: everyone it freezes loses '+pc(v)+' of their full health, bosses 1%.')
+ say('critStun',v=>'The big bolt also stuns for '+v+' s.')
+ if(t.twin)s.push(t.spell==='boulder'?'Sends a second boulder at the last enemy in range.':t.spell==='cloud'?'Sends a second cloud that hunts the toughest enemy.':t.spell==='surf'?'A second breaker catches the last enemy in range.':t.spell==='dragon'?'A second dragon flies the other road.':'Raises a second whirlwind on another group.')
+ say('brood',v=>'Sends out '+v+' instead of one.')
+ say('carry',v=>'Keeps '+pc(v)+' of the bonus when it changes targets.')
+ say('collapse',v=>'At the end it collapses and hits everyone inside for '+pc(v)+' damage.')
+ say('pause',v=>'Those thrown back stand still for '+v+' s.')
+ say('bounty',v=>'Every kill on the map pays '+pc(v)+' more gold.')
+ say('thorns',v=>'Enemies at the wall lose '+pc(v)+' of their health per second, bosses a tenth of that.')
+ if(t.shelter)s.push('Towers in its range cannot be disabled.')
+ say('wrath',v=>'Each time it saves a life, every enemy on the map loses '+pc(v)+' health, bosses 2%.')
+ if(t.again)s.push('After a kill it shoots again at once.')
+ say('cap',v=>'Up to '+v+' skeletons at once instead of 3.')
+ say('tithe',v=>'Each of its kills gives '+v+' mana.')
+ say('lastBreath',v=>'When their time is up, its risen explode and hit everyone within 1.4 tiles for '+pc(v)+' damage.')
+ say('vsWet',v=>v+'× damage against soaked enemies.')
+ if(t.wet&&t.hybrid||t.wet&&t.ultimate)s.push('Soaks for '+t.wet+' s.')
+ say('geyser',v=>'Every '+t.rate+' s a geyser bursts under the thickest crowd, hits everyone within '+v[0]+(v[0]===1?' tile':' tiles')+' and hurls them into the air for '+v[1]+' s. In the air they count as flyers. Not bosses or Thaw riders.')
+ if(t.mode==='flood')s.push('Floods all road within its range: ground troops are soaked and wade '+pc(t.flood)+' slower, 8 points more per upgrade. Does not add to other slows, the strongest counts.')
+ say('drown',v=>'Whoever wades there loses '+pc(v)+' of their health per second, bosses a tenth of that.')
+ say('surf',v=>'Every '+t.rate+' s a breaker rolls '+v+' tiles up the road and carries all ground troops it catches back with it. Each upgrade adds a tile. Bosses only slow down.')
+ if(t.mode==='grasp')s.push('Tentacles seize the first '+t.arms+' enemies in range, each once, and crush them for '+t.squeeze+' s, hitting twice a second. One arm more per upgrade. Bosses are crushed but not held.')
+ say('down',v=>'Every '+t.rate+' s it lets rain fall on the whole map for '+v+' s: everyone is soaked and takes damage twice a second.')
+ if(t.mode==='mirror')s.push('Reflects the strongest tower within its range: whenever that tower attacks, it attacks once more with '+pc(t.mirror)+' of its force, 10 points more per upgrade.')
+ if(t.twice)s.push('Reflects the two strongest.')
+ say('coin',v=>'Each of its kills pays '+v+' gold more.')
+ say('daze',v=>'Every '+nth(v[0])+' stroke dazes regular enemies: they turn around and walk back for '+v[1]+' s.')
+ if(t.mode==='garden')s.push('Towers within '+t.range+' tiles grow with it: +'+pc(t.garden[0])+' damage for every wave the garden has stood, up to +'+pc(t.garden[1])+'. Each upgrade adds a point per wave. Several gardens do not add up.')
+ if(t.spell==='dragon')s.push('Every '+t.rate+' s a jade dragon flies the whole road from the castle to the gate and burns everyone on the way once. Each upgrade makes it longer: it bites once more.')
+ say('weigh',v=>'Every '+t.rate+' s it weighs the '+t.n+' toughest enemies in range and takes '+pc(v)+' of the health they have left, no matter how much that is. 6 points more per upgrade. Bosses lose a fifth of that.')
+ if(t.mode==='toll')s.push('Every enemy that enters its range pays '+t.toll+' gold, once. One gold more per upgrade.')
+ say('customs',v=>'Whoever pays is searched: slowed for '+v+' s.')
+ say('insight',v=>'He watches. Every '+t.rate+' s he strikes the toughest enemy in range once, with '+pc(v)+' of all damage that towers within 2.2 tiles of him have dealt since his last blow. 10 points more per upgrade.')
+ say('surge',v=>'Every bolt also runs through the water into all soaked enemies on the whole map for '+pc(v)+'.')
+ say('flash',v=>'Soaked enemies it hits freeze solid for '+v+' s, half a second longer per upgrade. That dries them.')
+ say('koi',v=>'Every wave in which no enemy gets through its koi grow: +'+pc(v[0])+' damage for good, up to +'+pc(v[1])+'. A breach costs three waves of growth.')
+ say('clay',v=>'Every '+nth(v[0])+' enemy that dies in its range is fired into a clay warrior who holds the road for '+v[1]+' s against one enemy, 4 s more per upgrade. Up to four at once.')
+ say('lantern',v=>'Hangs a lantern on its victims. When one dies, by any tower, the lantern flies to the next enemy, hits it for '+pc(v[0])+' of the damage and grows by a quarter each time, up to '+v[1]+' flights.')
+ if(t.patina&&(t.ultimate))s.push('Every wave it stands adds '+pc(t.patina[0])+' damage, up to +'+pc(t.patina[1])+'.')
+ for(const k in riteText)if(t[k]!==undefined&&t[k]!==null)s.push(riteText[k](t,t[k]))
+ if(!s.length)s.push('Quick shots at a single enemy.')
+ return s
+}
+/* ---------- ways: after wave 10 a Governor takes one of two, after 20 and 30 it deepens (two of three cards) ---------- */
+// shape changes towers, rules are numbers that the game asks for with trait().  force multiplies damage.
+const own=(el,f)=>t=>{if(t.element===el)f(t)},hit=t=>t.damage>0,plus=(a,i,n)=>a.map((v,k)=>k===i?+(v+n).toFixed(2):v)
+const W=(name,text,price,shape,rules,...deeds)=>({name,text,price,shape,rules,deeds:deeds.map(([name,text,shape,rules])=>({name,text,shape,rules}))})
+const ways={
+ Aldren:[
+  W('The Marshal','Barracks Gates post a soldier on the road who holds enemies up. Drill Halls post two more.','Towers that shoot deal 12% less.',t=>{if(t.name==='Barracks Gate')Object.assign(t,{mode:'squad',squad:1,stand:9,muster:5,range:2,pierce:null});else if(t.squad)t.squad+=2;else if(hit(t))t.force*=.88},{},
+   ['Veterans','Soldiers last 60% longer.',t=>{if(t.squad)t.stand=Math.round(t.stand*1.6)}],['Reserves','Fallen soldiers are replaced after 2 s.',t=>{if(t.squad)t.muster=2}],['Shield brothers','Each soldier holds four enemies and hits all around him.',t=>{if(t.squad){t.sweep=true;t.crowd=4}}]),
+  W('The Besieger','Combat towers for 300 gold or more deal 35% more and see 10% further.','Cheaper combat towers deal 30% less.',t=>{if(hit(t)){if(t.cost>=300){t.force*=1.35;t.range*=1.1}else t.force*=.7}},{},
+   ['Wide blast','Every blast of a big tower reaches 0.5 tiles further. Those without one get a small blast.',t=>{if(hit(t)&&t.cost>=300&&t.mode==='shot')t.splash=t.splash?plus(t.splash,0,.5):[.8,.4]}],['Long barrels','Big towers see another 15% further.',t=>{if(hit(t)&&t.cost>=300)t.range*=1.15}],['Master gunners','Every fifth attack of a big tower stuns for 0.7 s.',t=>{if(hit(t)&&t.cost>=300&&!t.stun)t.stun=[5,.7]}])],
+ Selyra:[
+  W('The Chronicler','Everything that throws enemies back throws them 60% further.','All towers deal 8% less.',t=>{t.force*=.92},{push:.6},
+   ['Torn time','Whoever is thrown back loses 4% of their health per tile, bosses a tenth of that.',null,{torn:.04}],['Echo','Every strike repeats itself after 1.5 s with 50% of its force.',null,{echo:.5}],['Borrowed hours','All towers attack 15% faster.',null,{haste:.15}]),
+  W('The Hoarder','You can hold 200 mana. Every mana you hold gives all towers +0.25% damage.','Strikes cost 50% more.',null,{manaCap:100,manaPower:.0025,strikeCost:.5},
+   ['Condensation','Every kill gives 0.4 mana.',null,{killMana:.4}],['Overcharge','Above 120 mana, all towers attack 20% faster.',null,{overcharge:.2}],['The abyss','Arcane towers deal Chaos damage: no armor and no ward stops it.',own('Arcane',t=>{if(hit(t))t.type='Chaos'})])],
+ Vaelkor:[
+  W('The Volcano','Burning ground lasts twice as long and burns 60% hotter.','Fire towers hit 12% weaker.',own('Fire',t=>{t.force*=.88}),{fireTime:1,fireHeat:.6},
+   ['Wildfire','Whoever dies in the fire sets their tile ablaze.',null,{wildfire:1}],['Tar','Burning ground slows.',null,{fireSlow:1}],['Ember skin','Enemies on burning ground take 25% more from all towers.',null,{fireMark:.25}]),
+  W('The Phoenix','All Fire towers hit flyers as well, with 1.5× damage.','Burning ground lasts half as long.',own('Fire',t=>{if(hit(t)){t.hits='b';t.airX=Math.max(1.5,t.airX||0)}}),{fireTime:-.5},
+   ['Rebirth','The first two enemies that break through each wave cost no life.',null,{ward:2}],['Thermals','Fire towers see 20% further.',own('Fire',t=>{t.range*=1.2})],['Falling embers','Flyers that die explode: a quarter of their health to everyone within 1.6 tiles.',null,{airBlast:.25}])],
+ Ilyne:[
+  W('The Glacier','Slowed enemies crawl: 60% slower instead of 45%. Stuns and freezes last 40% longer.','All towers deal 8% less.',t=>{t.force*=.92},{slowDeep:.15,numb:.4},
+   ['Frostbite','Slowed enemies lose 1.5% of their health per second, bosses a tenth of that.',null,{frostbite:.015}],['Black ice','Thaw riders lose their protection.',null,{thaw:1}],['Long winter','Strikes cost 40% less.',null,{strikeCost:-.4}]),
+  W('The Splinter','Every slowed or frozen enemy shatters when it dies, anywhere: 14% of its health to all within 1.4 tiles.','Slows are weaker: 30% instead of 45%.',null,{shatter:.14,slowDeep:-.15},
+   ['Long shards','Shards fly 0.7 tiles further.',null,{shardReach:.7}],['Cold snap','Whoever is hit by shards is slowed for 2 s.',null,{shardChill:2}],['Brittle','Slowed enemies take 18% more from all towers.',null,{brittle:.18}])],
+ Torvak:[
+  W('The Tempest','Every Storm tower that shoots jumps to two more enemies.','Storm towers hit 12% weaker.',own('Storm',t=>{if(hit(t)){t.force*=.88;if(t.mode==='shot')t.chain2=t.chain2?plus(t.chain2,0,2):[2,.45]}}),{},
+   ['Static','Every sixth Storm attack stuns for 0.6 s.',own('Storm',t=>{if(hit(t)&&!t.stun)t.stun=[6,.6]})],['Conduction','Lightning keeps 20 points more of its force per jump.',own('Storm',t=>{if(t.chain2)t.chain2=plus(t.chain2,1,.2)})],['Supercell','Thunderbolt costs half and has no waiting time.',null,{free:'Storm'}]),
+  W('The Thunderclap','Storm towers strike three times as hard.','They attack 2.5 times slower.',own('Storm',t=>{if(hit(t)&&t.mode!=='cast'){t.force*=3;t.rate*=2.5}}),{},
+   ['Shock wave','Each strike blasts everyone within 1.1 tiles for half.',own('Storm',t=>{if(t.mode==='shot')t.splash=t.splash?plus(t.splash,0,.5):[1.1,.5]})],['Steady hand','Storm towers never roll below half of their damage.',own('Storm',t=>{if(t.wild===2)t.wild=3})],['Deafening','Each strike stuns for 0.6 s.',own('Storm',t=>{if(hit(t)&&t.mode!=='cast')t.stun=[1,.6]})])],
+ Neressa:[
+  W('The Plague','When a poisoned enemy dies, 45% of the poison left jumps to each of the two nearest.','Venom towers hit 15% weaker.',own('Venom',t=>{t.force*=.85}),{contagion:2},
+   ['Bad air','It jumps to four enemies.',null,{contagion:2}],['Lethargy','Poisoned enemies are slowed.',null,{lethargy:1}],['Rust','Machines can be poisoned.',null,{rust:1}]),
+  W('The Serpent','As soon as an enemy carries more poison than it has health, it bursts: half of that poison to all within 1.3 tiles.','Venom towers attack 10% slower.',own('Venom',t=>{t.rate*=1.1}),{burst:.5},
+   ['Venom glands','All poison is 20% stronger.',t=>{if(t.tox)t.tox=+(t.tox*1.2).toFixed(1)}],['Open wounds','Poisoned enemies take 15% more from all towers.',null,{wounds:.15}],['Spatter','It bursts 0.7 tiles further.',null,{burstReach:.7}])],
+ Morvane:[
+  W('The Dead Host','Every seventh enemy that dies, anywhere, rises and fights for you for 10 s.','All towers deal 8% less.',t=>{t.force*=.92},{host:7},
+   ['Restless','All your risen fight twice as long.',null,{restless:1}],['Captains of the dead','Fallen champions always rise.',null,{captains:1}],['Bone and iron','Risen and skeletons deal 60% more.',null,{undead:.6}]),
+  W('The Headsman','All Shadow towers kill regular enemies below 20% health.','Shadow towers attack 10% slower.',own('Shadow',t=>{if(hit(t)){t.exec=Math.max(.2,t.exec||0);t.rate*=1.1}}),{},
+   ['Bounty','Each executed enemy pays 3 gold more.',null,{execGold:3}],['Death row','Enemies below 40% health are slowed.',null,{terror:1}],['Regicide','All towers deal 25% more to bosses.',null,{regicide:.25}])],
+ Aurelia:[
+  W('The Shield','The first enemy that breaks through each wave costs no life. Every third wave restores one.','All towers deal 8% less.',t=>{t.force*=.92},{ward:1,mend:3},
+   ['Second shield','Two more enemies per wave cost no life.',null,{ward:2}],['Last light','Below 12 lives all towers deal 25% more.',null,{lastLight:.25}],['Blessing','The first strike of every wave is free and half again as strong.',null,{bless:1}]),
+  W('The Judgement','Marked enemies take 60% more from everyone instead of 30%.','All towers deal 12% less to unmarked enemies.',null,{markPower:.3,unmarked:.12},
+   ['Long memory','Marks last twice as long.',null,{markLong:1}],['Contagious guilt','When a marked enemy dies, the two nearest are marked for 4 s.',null,{markJump:2}],['Zeal','Light towers attack 25% faster.',own('Light',t=>{if(t.damage||t.spell)t.rate*=.8})])],
+ Bramm:[
+  W('The Fortress','Ramparts stop one more enemy and break bones: 6% of its health each time. Walls stand 50% longer.','Stone towers that shoot deal 10% less.',t=>{if(t.mode==='hold')t.many=(t.many||1)+1;else if(t.mode==='wall')t.stand*=1.5;else if(t.element==='Stone'&&hit(t))t.force*=.9},{bones:.06},
+   ['Battlements','Combat towers within 1.6 tiles of a Rampart or a wall deal 25% more.',null,{battlements:.25}],['Rubble','A wall that falls and every Rampart hit also strikes all within 1.4 tiles.',null,{rubble:1}],['Iron grip','Ramparts strike 40% faster.',t=>{if(t.mode==='hold')t.rate*=.7}]),
+  W('The Mine Lord','Every 50 gold you hold give all towers +1% damage, up to +40%.','Upgrades cost 15% more.',null,{goldPower:.4,dear:.15},
+   ['Deep shafts','Gold Mines pay 60% more.',t=>{if(t.gold)t.gold=Math.round(t.gold*1.6)}],['Interest','Each wave pays 6% of your gold, at most 90.',null,{interest:.06}],['Golden shells','The bonus goes up to +65%.',null,{goldPower:.25}])],
+ Zephyra:[
+  W('The Hurricane','Every eighth attack of a Wind tower lifts its target off the ground for 1.4 s. Lifted enemies count as flyers.','All towers deal 8% less to ground enemies.',own('Wind',t=>{if(hit(t)&&t.mode!=='cast')t.toss=[8,1.4]}),{groundless:.08},
+   ['Long fall','Lifted enemies stay up 60% longer.',null,{aloft:.6}],['Eye of the storm','All towers deal 30% more to lifted enemies.',null,{eye:.3}],['Updraft','It happens on every fifth attack.',own('Wind',t=>{if(t.toss)t.toss=[5,t.toss[1]]})]),
+  W('The Tailwind','During a wave all towers speed up by 1.5% per second, up to +45%.','They start each wave 10% slower.',null,{tempo:.45},
+   ['No limit','Up to +75%.',null,{tempo:.3}],['High wind','All towers see 12% further.',t=>{t.range*=1.12}],['Second wind','An early call keeps the speed you have built up.',null,{carryTempo:1}])],
+ Maris:[
+  W('The Flood','Soaked enemies walk 35% slower instead of 15%, and stay soaked twice as long.','Water towers deal 8% less.',own('Water',t=>{t.force*=.92}),{wetSlow:.2,wetLong:1},
+   ['Drowning','Soaked enemies lose 1.2% of their health per second, bosses a tenth of that.',null,{drowning:.012}],['Spring rain','Every wave begins in the rain: enemies are soaked for the first 12 s.',null,{rainStart:12}],['Undertow','Strikes and the spell throw enemies back half again as far and cost 25% less.',null,{push:.5,strikeCost:-.25}]),
+  W('The Storm Surge','Water towers lose no force over distance and deal 30% more to soaked enemies.','Enemies dry twice as fast.',own('Water',t=>{t.fade=0;if(hit(t))t.vsWet=1.3}),{wetLong:-.5},
+   ['Conductive','Storm and Frost deal 50% more to soaked enemies instead of 25%.',null,{wetPower:.25}],['Open sea','Water towers see 20% further.',own('Water',t=>{if(!t.global)t.range*=1.2})],['Whitewater','Every fourth attack of a Water tower throws enemies back a tile.',own('Water',t=>{if(hit(t)&&!t.back)t.back=[4,1]})])],
+ Jinhai:[
+  W('The Patient Hand','Every tower of yours gains 2% damage for each wave it stands, up to +30%, on top of all other growth.','Towers sell for half of their price.',null,{ageing:.3,cheapSale:.25},
+   ['Ancestors','Up to +55%.',null,{ageing:.25}],['Heirlooms','Towers that have stood for ten waves see 20% further.',null,{heirloom:.2}],['Craft','Upgrades cost 18% less.',null,{dear:-.18}]),
+  W('The Dragon Court','After every twelfth death a small jade dragon flies up the road and burns everyone on the way.','All towers deal 8% less.',t=>{t.force*=.92},{court:12},
+   ['Clutch','After every eighth.',null,{court:-4}],['Hoard','Whoever a dragon hits pays double when it dies within 5 s.',null,{hoard:5}],['Dragon fire','Dragons leave the road in flames.',null,{dragonfire:1}])]
+}
+// "chain" already means the schools of a tower, so lightning jumps live in chain2.
+for(const t of [...Object.values(roster).flat(),...Object.values(ultimateStats),...Object.values(hybrids),...Object.values(triples)])if(t.chain){t.chain2=t.chain;delete t.chain}
+
+const pacts={
+ hide:['Thick hide','+45% enemy health',(w)=>({gold:45+8*w})],
+ haste:['Hot pursuit','Enemies move 35% faster',(w)=>({gold:40+7*w})],
+ horde:['Reinforcements','+50% more troops',(w)=>({gold:30+6*w})],
+ silence:['Vow of silence','No spell and no strikes this wave',()=>({mana:45})],
+ fog:['Thick fog','Towers see 20% less far',()=>({trophy:1})],
+ captains:['Honor guard','Three more captains',()=>({trophy:1})],
+ glass:['Glass gate','Each breach costs 2 extra lives',()=>({life:2})]
+}
+const prizeText=p=>[p.gold?'+'+p.gold+' gold':'',p.mana?'+'+p.mana+' mana':'',p.life?'+'+p.life+' lives':'',p.trophy?'+3% damage all run':''].filter(Boolean).join(' · ')
+
+/* ---------- control effects: each one wears off faster on the same enemy ---------- */
+const l1=t=>(t.level||1)-1
+const grit=e=>1/(1+.35*(e.grit||0))
+function stun(e,s){if(e.steady||e.hp<=0)return;const v=s*grit(e)*(1+(e.numb||0))*(e.kind==='boss'?.25:1);if(v<=(e.stun||0))return;e.stun=v;e.grit=(e.grit||0)+1}
+function back(e,n){if(e.steady)return;const v=Math.min(e.p,n*(1+(e.push||0))*grit(e)*(e.kind==='boss'?.2:1));e.p-=v;e.torn=(e.torn||0)+v;e.grit=(e.grit||0)+1}
+function chill(e,s){if(!e.steady)e.slow=Math.max(e.slow,s*(e.kind==='boss'?.5:1))}
+const poisoned=e=>e.tox>e.max*.003
+function infect(e,d,by){if(e.mech)return;e.tox=(e.tox||0)+d;if(by)e.toxBy=by}
+// Position on a route that lies closest to a spot, searched near p.
+function nearest(route,x,y,p){let b=p,d=99;for(let q=Math.max(0,p-3.2);q<=Math.min(route.length-1.01,p+3.2);q+=.2){const i=Math.floor(q),f=q-i,[a,c]=route[i],[u,v]=route[i+1],n=Math.hypot(a+(u-a)*f-x,c+(v-c)*f-y);if(n<d){d=n;b=q}}return b}
+const spotOn=(route,p)=>{p=Math.max(0,Math.min(route.length-1.001,p));const i=Math.floor(p),f=p-i,[x,y]=route[i],[u,v]=route[i+1];return {x:x+(u-x)*f,y:y+(v-y)*f}}
+const toughness=[1,1.6,2.4]
+function crack(e,[p,s]){e.exposure=Math.max(e.exposure||0,p);e.fracture=Math.max(e.fracture||0,s)}
+
+// The two long maps keep enemies under fire for longer, so they send tougher troops.
+// Graveyard and Crypt: skeletons one tower can hold at a time.
+var graveCap=3
+const marchFactor=[1,1,1,1,1,1,1.4,1.55]
+const PACE=globalThis.process?.env?.PACE?+process.env.PACE:.35
+const pace=w=>1+PACE*Math.min(1,Math.max(0,w-7)/14)
+function soldier(g,w){return pace(w)*(1+(marchFactor[g.map||0]-1)*Math.min(1,w/12))*36*pressure20(g,w)*Math.pow(1.12,w-1)*(1+Math.max(0,w-16)*.015)*ease(w)}
+// Balance table of 5.0, set by simulated runs: [wave, share of the old health].
+const easePoints=[[1,1],[5,.92],[10,.76],[15,.66],[20,.6],[30,.64],[40,.63]]
+function ease(w){if(w>=40)return easePoints.at(-1)[1];const i=easePoints.findIndex(p=>p[0]>w),[a,x]=easePoints[i-1],[b,y]=easePoints[i];return x+(y-x)*(w-a)/(b-a)}
+const strikeRun={
+ Steel(g,a,d){g.hurt(a,d*.75);crack(a,[.25,3])},
+ Frost(g,a,d,k){g.hurt(a,d*.25);chill(a,4*k);if(a.kind!=='boss')stun(a,1.4*k)},
+ Venom(g,a,d){infect(a,d*1.5);a.blight=5},
+ Arcane(g,a,d,k){g.hurt(a,d*.2);back(a,3*k)},
+ Stone(g,a,d,k){if(a.kind==='air')return;g.hurt(a,d*.4);stun(a,2*k)},
+ Light(g,a,d){a.revealed=true;a.mark=Math.max(a.mark||0,5);g.hurt(a,d*(a.kind==='shadow'?1.1:.3))},
+ Shadow(g,a,d,k){if(a.kind!=='boss'&&a.hp<a.max*.4*k)g.hurt(a,a.hp*2);else g.hurt(a,a.max*(a.kind==='boss'?.03:.1))},
+ Water(g,a,d,k){g.hurt(a,d*.45);g.soak(a,8*k);if(a.kind!=='air')back(a,2*k)},
+ Jade(g,a,d,k){g.hurt(a,d*.35);a.gilded=Math.max(a.gilded||0,5);stun(a,1.6*k);if(a.stun>0&&a.kind!=='boss')a.jade=true},
+ Wind(g,a,d,k){if(a.kind==='air'){g.hurt(a,d*1.3);stun(a,1.1*k)}else{g.hurt(a,d*.25);back(a,1.2*k)}}
+}
+function lineDistance(e,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,u=Math.max(0,Math.min(1,((e.x-a.x)*dx+(e.y-a.y)*dy)/(dx*dx+dy*dy||1)))
+ return Math.hypot(e.x-a.x-u*dx,e.y-a.y-u*dy)
+}
+const alive=e=>e.hp>0&&!e.escaped
+const reach=(t,e)=>t.hits==='b'||t.boost?.uplift||(e.kind==='air'?t.hits==='a':t.hits==='g')
+
+function special(g,e,dt){
+ const b=e.kind==='boss',w=((e.w||g.wave)-1)%40+1,r=e.role
+ if(!b&&!r)return
+ if(b&&w===40)e.phase=e.hp/e.max>.66?1:e.hp/e.max>.33?2:3
+ if(r==='Berserker'&&e.hp<e.max*.5&&!e.rage){e.speed*=1.8;e.rage=true}
+ if(r==='Drummer')for(const a of g.enemies)if(a!==e&&a.hp>0&&distance(a,e)<2.5)a.drum=.3
+ if(e.pulse>0){e.pulse-=dt;return}
+ e.pulse=b?3:4
+ if(r==='Healer')for(const a of g.enemies)if(a.hp>0&&!(a.blight>0||poisoned(a))&&distance(a,e)<2.5)a.hp=Math.min(a.max,a.hp+.12*a.max)
+ if(r==='Summoner'||(b&&(w===10||e.phase===1)))g.child(e)
+ if(b&&(w===15||w===25||e.phase===2)){
+  const victims=g.towers.filter(t=>t.damage&&distance(t,e)<(w===25?6:3)).sort((a,b)=>b.damage-a.damage)
+  for(const t of victims.slice(0,w===25?1:w===40?2:3))t.blocked=w===25?3.5:w===40?1.1:1.75
+ }
+ if(b&&w===20&&!(e.blight>0||poisoned(e)))e.hp=Math.min(e.max,e.hp+e.max*.025)
+ if(b&&(w===30||e.phase===3))e.armor=(e.armor+1)%4
+}
+
+class Game{
+constructor(gov,veteran=false){
+ Object.assign(this,{gov,veteran,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],elapsed:0,endless:false,
+  gold:260,wood:1,unlocked:[gov[1]],halls:[],picks:{},mines:[],wishes:[],lives:25,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
+ this.types=catalogFor(gov);setupMap(this)
+}
+/* ---------- special tiles and ascension ---------- */
+// Which elements the two runestones favour is drawn per run, always from the Governor's own four.
+get fields(){
+ const own=this.gov.slice(1,5),a=Math.floor(roll(this.seed,7001)*4),b=(a+1+Math.floor(roll(this.seed,7002)*3))%4;let n=0
+ return fieldsOf(this.map).map(f=>f.kind==='rune'?{...f,el:own[n++?b:a]}:f)
+}
+fieldAt(x,y){return this.fields.find(f=>f.x===x&&f.y===y)}
+fieldText(f){return f.kind==='rune'?f.el+' '+fieldKinds.rune.text:fieldKinds[f.kind].text}
+/* ---------- ways ---------- */
+get perks(){const w=ways[this.gov[0]]?.[+this.way];return this.way===''||!w?[]:[w,...this.deeds.map(i=>w.deeds[i])]}
+trait(k){let n=0;for(const r of this.rules||(this.rules=this.perks.map(p=>p.rules).filter(Boolean)))if(r[k])n+=r[k];return n}
+get cap(){return 100+this.trait('manaCap')}
+get waiting(){return this.offer.length>0||this.cross.length>0}
+// Which choice is due: the way after wave 10, one card each after 20 and 30. Older runs catch up.
+meet(){
+ if(this.training||this.cross.length||!ways[this.gov[0]])return
+ const had=this.way===''?0:1+this.deeds.length,due=Math.min(3,Math.floor(this.wave/10));if(had>=due)return
+ if(!had){this.cross=[0,1];return}
+ const left=[0,1,2].filter(i=>!this.deeds.includes(i));if(left.length>2)left.splice(Math.floor(roll(this.seed,8100+this.wave)*3),1)
+ this.cross=left
+}
+crossing(){const w=ways[this.gov[0]];return this.cross.map(i=>({id:i,...(this.way===''?w[i]:w[+this.way].deeds[i])}))}
+walk(i){
+ if(!this.cross.includes(i)||this.done)return false
+ if(this.way==='')this.way=String(i);else this.deeds.push(i)
+ this.cross=[];this.rules=null;for(const t of this.towers)this.shape(t)
+ this.layout();if(!this.active)for(const t of this.towers)this.deploy(t)
+ return true
+}
+// A tower's abilities: its blueprint, its mastery at level III, then the Governor's way.
+shape(t){
+ const b=this.blueprint(t.id)
+ for(const k of Object.keys(t))if(!lasting.has(k)&&!(k in b)&&k!=='boost')delete t[k]
+ for(const k in b)if(!lasting.has(k))t[k]=b[k]
+ t.base=b.damage;t.force=1;t.damage=Math.round(t.base*growthOf(t)[t.level-1])
+ if(b.gold)t.gold=Math.round(b.gold*growth[t.level-1])
+ if(b.hold)t.hold=+(b.hold+.4*(t.level-1)).toFixed(1)
+ if(t.level>2&&b.master)Object.assign(t,b.master.set)
+ for(const p of this.perks)p.shape?.(t)
+ if(t.bare)t.range+=.5*(t.level-1)
+ if(t.glaciate)t.glaciate=[1.2,.9,.65][t.level-1]
+ if(t.circle)t.circle=[1.4,1.1,.85][t.level-1]
+ if(t.prey)t.rite=['leviathan',[10,8,6.5][t.level-1]]
+ if(t.endless)t.range+=.3*(t.level-1)
+ for(const k of ['range','rate','stand'])if(t[k])t[k]=+t[k].toFixed(2)
+ t.text=describe(t);return t
+}
+climb(n){this.ascent=Math.max(0,Math.min(ascents.length,n|0));if(this.ascent>=3)this.gold=200;if(this.ascent>=5&&this.lives>15)this.lives=15}
+rule(n){return (this.ascent||0)>=n}
+
+/* ---------- wood: the big decisions ---------- */
+wishList(){
+ const [,a,...rest]=this.gov.slice(0,5),own=this.unlocked,list=[]
+ for(const el of rest)list.push({id:'school:'+el,kind:'school',el,name:el,got:own.includes(el)})
+ for(const el of [a,...rest])if(own.includes(el))list.push({id:'hall:'+el,kind:'hall',el,name:halls[el],got:this.halls.includes(el)})
+ list.push({id:'ultimate',kind:'ultimate',el:a,name:ultimateNames[this.gov[0]],got:this.wishes.includes('ultimate')})
+ list.push({id:'champion',kind:'champion',el:a,name:champions[a],got:this.wishes.includes('champion')})
+ if(this.map>=3)list.push({id:'path',kind:'path',el:a,name:'Longer paths',got:!!this.detour})
+ return list
+}
+woodCost(id){return id==='ultimate'?2:1}
+// Every wish of this run, also those that open up later.
+wishTotal(){return (this.map>=3?11:10)-this.wishList().filter(w=>w.got).length}
+wishError(id){
+ const w=this.wishList().find(w=>w.id===id)
+ if(!w)return 'Unavailable'
+ if(w.got)return 'Yours'
+ if(this.done)return 'Game over'
+ if(id==='ultimate'&&!this.halls.includes(this.gov[1]))return 'Needs the '+halls[this.gov[1]]
+ if(id==='path'){
+  if(this.active)return 'Between waves'
+  const path=landscape(this.map,true).flat()
+  if(this.towers.some(t=>path.some(([x,y])=>t.x===x&&t.y===y)))return 'Clear columns 2–5 on the outer rows'
+ }
+ return this.wood<this.woodCost(id)?'Needs '+this.woodCost(id)+' wood':''
+}
+// A hall teaches two of its four towers. The other two are gone for this run.
+hallOffer(el){return this.types.filter(t=>t.element===el&&t.hall)}
+wish(id,choice){
+ if(this.wishError(id))return false
+ if(id.startsWith('hall:')){
+  const el=id.slice(5),offer=this.hallOffer(el).map(t=>t.id);choice=choice||offer.slice(0,2)
+  if(choice.length!==2||choice[0]===choice[1]||choice.some(c=>!offer.includes(c)))return false
+  this.picks[el]=[...choice]
+ }
+ this.wood-=this.woodCost(id)
+ const [kind,el]=id.split(':')
+ if(kind==='school')this.unlocked.push(el)
+ else if(kind==='hall')this.halls.push(el)
+ else if(kind==='path'){this.detour=true;setupMap(this,this.map);this.blocks=[];for(const t of this.towers)this.deploy(t)}
+ else this.wishes.push(id)
+ if(kind==='champion'&&this.active)this.callChampion()
+ return true
+}
+callChampion(){if(this.wishes.includes('champion'))this.allies.push({owner:-1,kind:this.gov[1],x:this.routes[0].at(-1)[0],y:4,cd:0,time:1e6,damage:soldier(this,this.wave)*.3*(1+.03*this.trophies)})}
+
+/* ---------- building ---------- */
+catalog(el){
+ if(el==='Triple')return this.types.filter(t=>t.triple)
+ const own=this.types.filter(t=>t.element===el&&!t.hybrid&&!t.ultimate&&(!t.hall||this.picks[el]?.includes(t.id)))
+ return [...own,...this.types.filter(t=>el===this.gov[1]?t.ultimate:t.hybrid===el&&!t.triple)]
+}
+blueprint(id){return this.types.find(t=>t.id===id)}
+lockReason(t){
+ if(t.triple){const open=t.chain.filter(el=>!this.halls.includes(el));if(open.length)return 'Needs '+open.map(el=>halls[el]).join(' + ')}
+ if(!this.unlocked.includes(t.element)||t.hybrid&&!this.unlocked.includes(t.hybrid))return 'School locked'
+ if(t.hall&&!this.halls.includes(t.element))return 'Needs '+halls[t.element]
+ if(t.hall&&!this.picks[t.element]?.includes(t.id))return 'Not chosen'
+ if(t.hybrid)for(const el of t.chain)if(!this.halls.includes(el))return 'Needs '+halls[el]
+ if(t.ultimate&&!this.wishes.includes('ultimate'))return 'Needs 2 wood'
+ if(t.max&&this.towers.filter(a=>a.id===t.id).length>=t.max)return t.max===1?'Already built':'Two at most'
+ if(this.challenge==='limit'&&t.damage&&this.towers.filter(a=>a.damage).length>=12)return '12 towers max'
+ return ''
+}
+purchaseError(t){return this.lockReason(t)||(this.gold<t.cost?'Need '+(t.cost-this.gold)+' Gold':'')}
+buildError(id,x,y){
+ const t=this.blueprint(id)
+ if(!t)return 'Unknown tower'
+ if(this.done)return 'Game over'
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=13||y<0||y>=9)return 'Outside the map'
+ if(this.pathSet.has(x+','+y))return 'Cannot build on the path'
+ if(this.towers.some(t=>t.x===x&&t.y===y))return 'Tile already occupied'
+ return this.purchaseError(t)
+}
+build(id,x,y){
+ if(this.buildError(id,x,y))return false
+ const t=this.blueprint(id)
+ this.gold-=t.cost
+ this.towers.push({...t,base:t.damage,x,y,level:1,spent:t.cost,cd:0,n:0,blocked:0,feed:0,since:this.wave+(this.active?1:0),fresh:!this.active})
+ this.shape(this.towers.at(-1))
+ this.layout();if(!this.active)this.deploy(this.towers.at(-1));return true
+}
+upgradeCost(t){return t.level<3?Math.round(t.cost*raise[t.level]*(this.rule(6)?1.12:1)*(1+this.trait('dear'))):0}
+upgradeError(t){return t.level>=3?'Fully upgraded':this.gold<this.upgradeCost(t)?'Need '+(this.upgradeCost(t)-this.gold)+' Gold':''}
+grown(t){const l=Math.min(3,t.level+1);return {damage:Math.round(t.base*growthOf(t)[l-1])}}
+upgrade(t){
+ if(this.done||!this.towers.includes(t)||this.upgradeError(t))return false
+ const price=this.upgradeCost(t)
+ this.gold-=price;t.spent+=price;t.level++;t.fresh=false;this.shape(t)
+ this.layout();if(!this.active&&t.stand)this.deploy(t);return true
+}
+// Several upgrades at once: one level per tower, the lowest and cheapest first, as far as the gold goes.
+upgradePlan(list){
+ const open=list.filter(t=>t.level<3).sort((a,b)=>a.level-b.level||this.upgradeCost(a)-this.upgradeCost(b)),go=[];let cost=0
+ for(const t of open){const c=this.upgradeCost(t);if(cost+c>this.gold)continue;cost+=c;go.push(t)}
+ return {go,cost,open:open.length,total:open.reduce((n,t)=>n+this.upgradeCost(t),0)}
+}
+upgradeMany(list){let n=0;for(const t of this.upgradePlan(list).go)if(this.upgrade(t))n++;return n}
+refund(t){return this.training||t.fresh&&!this.active?t.spent:Math.floor(t.spent*(.75-this.trait('cheapSale')))}
+sell(t){
+ if(!this.towers.includes(t)||this.done)return false
+ this.gold+=this.refund(t);this.towers=this.towers.filter(x=>x!==t);this.allies=this.allies.filter(a=>a.owner!==t.y*13+t.x);this.mines=this.mines.filter(m=>m.from!==t.y*13+t.x);this.blocks=this.blocks.filter(m=>m.from!==t.y*13+t.x);this.layout();return true
+}
+auraOf(b,k){return b.aura?.[k]?b.aura[k]+.05*(b.level-1):0}
+// Bonuses from neighbours, refreshed whenever the layout changes.
+layout(){
+ // Towers whose power fills their whole range, moment by moment.
+ const heaven=this.towers.find(t=>t.sky);this.heaven=heaven?1+heaven.x+13*heaven.y:0
+ this.zones=this.towers.filter(t=>t.bare||t.endless||t.bogged||t.flood||t.toll)
+ const ever=this.towers.find(t=>t.evergreen);this.evergreen=ever?1+ever.x+13*ever.y:0
+ for(const m of this.towers)if(m.mode==='mirror'){const l=this.towers.filter(t=>t!==m&&t.damage&&['shot','pulse','cast'].includes(t.mode)&&!t.global&&distance(t,m)<=m.range).sort((a,b)=>b.damage*(b.force||1)/b.rate-a.damage*(a.force||1)/a.rate).slice(0,m.twice?2:1);m.image=l.map(t=>1+t.x+13*t.y)}
+ for(const t of this.towers){
+  const near=this.towers.filter(b=>b!==t&&b.aura&&distance(b,t)<=b.range),top=k=>Math.max(0,...near.map(b=>this.auraOf(b,k)))
+  t.boost={damage:top('damage'),rate:top('rate'),range:top('range'),pack:t.pack?Math.min(t.pack[1],this.towers.filter(b=>b!==t&&b.id===t.id&&distance(b,t)<1.6).length)*t.pack[0]:0}
+  t.boost.safe=near.some(b=>b.shelter)
+  const lift=this.towers.filter(b=>b!==t&&b.uplift&&distance(b,t)<=b.range),dyn=this.towers.find(b=>b!==t&&b.dynamo&&distance(b,t)<=b.range)
+  if(lift.length&&t.damage){t.boost.uplift=true;t.boost.range+=Math.max(...lift.map(b=>b.uplift+.1*(b.level-1)))}
+  t.boost.garden=t.damage?Math.max(0,...this.towers.filter(b=>b!==t&&b.garden&&distance(b,t)<=b.range).map(b=>Math.min(b.garden[1],this.age(b)*(b.garden[0]+.01*(b.level-1))))):0
+  if(t.damage&&this.trait('heirloom')&&this.age(t)>=10)t.boost.range+=this.trait('heirloom')
+  if(dyn&&t.damage)t.boost.dynamo=1+dyn.x+13*dyn.y
+  if(t.damage&&this.trait('battlements')&&this.towers.some(b=>(b.mode==='hold'||b.mode==='wall')&&distance(b,t)<=1.6))t.boost.damage+=this.trait('battlements')
+  const f=t.damage?this.fieldAt(t.x,t.y):null
+  if(f){
+   if(f.kind==='high')t.boost.range+=.25
+   else if(f.kind==='spring')t.boost.rate+=.2
+   else if(t.element===f.el||t.chain?.includes(f.el))t.boost.damage+=.3
+   else continue
+   t.boost.field=fieldKinds[f.kind].name
+  }
+ }
+}
+helped(b){return b.mode==='mirror'?(b.image||[]).map(k=>this.towerAt(k)).filter(Boolean):b.uplift||b.dynamo||b.garden?this.towers.filter(t=>t!==b&&t.damage&&distance(b,t)<=b.range):b.aura?this.towers.filter(t=>t!==b&&t.damage&&distance(b,t)<=b.range):b.pack?this.towers.filter(t=>t!==b&&t.id===b.id&&distance(b,t)<1.6):[]}
+rangeOf(t){return t.damage||t.hold||t.spell||t.stand?t.range*(1+(t.boost?.range||0))*(this.pact==='fog'?.8:1):t.range}
+// Waves a tower has stood through.
+age(t){return Math.max(0,this.wave-(t.since||0))}
+soak(e,s){const l=1+this.trait('wetLong');e.wet=Math.max(e.wet||0,s*Math.max(.5,l))}
+aged(t){
+ let k=1;const n=this.age(t)
+ if(t.patina)k*=(t.ultimate?1:.9)+Math.min(t.patina[1],n*t.patina[0])
+ if(t.boost?.garden)k*=1+t.boost.garden
+ const top=this.trait('ageing');if(top)k*=1+Math.min(top,n*.02)
+ if(this.evergreen){const b=this.towerAt(this.evergreen);if(b)k*=1+Math.min(b.evergreen[1]+.15*(b.level-1),n*b.evergreen[0])}
+ return k
+}
+power(t){return t.damage*this.aged(t)*(1+(t.boost?.damage||0)+(t.boost?.pack||0)+(t.feed||0))*(1+.03*this.trophies)*(t.force||1)*this.zeal()}
+// What the way adds to every tower right now.
+zeal(){
+ if(this.way==='')return 1
+ let k=1+this.trait('manaPower')*this.mana
+ const gold=this.trait('goldPower');if(gold)k+=Math.min(gold,Math.floor(this.gold/50)*.01)
+ if(this.lives<12)k+=this.trait('lastLight')
+ return k
+}
+tempo(){
+ if(this.way==='')return 1
+ let k=1+this.trait('haste');const top=this.trait('tempo');if(top)k+=Math.min(top,this.clock*.015)-.1
+ if(this.mana>120)k+=this.trait('overcharge')
+ return k
+}
+towerAt(key){return key?this.towers.find(t=>1+t.x+13*t.y===key)||null:null}
+// Seeded dice, so a test run and the real wave roll alike.
+die(){this.dice=((this.dice||0)+1)>>>0;return roll(this.seed,9000+this.wave*4096+this.dice)}
+luck(t){const x=t.wild?this.die():0;return t.wild===2?x*2:t.wild===3?.5+x*1.5:t.wild===10?(x<.1?6:.44):1}
+// Speed that builds up during a wave: heat, watchfulness, souls from a reactor.
+drive(t){
+ let k=1
+ if(t.heat)k+=t.heat[0]*(t.hot||0)
+ if(t.vigil)k+=t.vigil*(t.alarm||0)
+ if(t.boost?.dynamo){const d=this.towerAt(t.boost.dynamo);if(d)k+=Math.min(d.dynamo[1]+.15*(d.level-1),(d.loaded||0)*d.dynamo[0])}
+ if(this.decree>0)k+=this.emperor
+ return k
+}
+rateOf(t){return t.rate/this.drive(t)/(1+(t.boost?.rate||0)+(t.cheer2>0?.4:0))/(this.active?this.tempo():1)/(t.quick?1+t.quick*((t.level||1)-1):1)}
+
+/* ---------- walls and soldiers on the road ---------- */
+crewOf(t){return t.squad?t.squad+t.level-1:1}
+// The best free road tile in range: shared stretches first, then the closest.
+post(t){
+ const range=this.rangeOf(t);let best=null,top=-1e9
+ for(const k of this.pathSet){
+  const [x,y]=k.split(',').map(Number),d=Math.hypot(x-t.x,y-t.y);if(d>range||this.blocks.some(b=>b.x===x&&b.y===y))continue
+  let n=0,edge=false;for(const r of this.routes){const i=r.findIndex(p=>p[0]===x&&p[1]===y);if(i<0)continue;n++;if(i<2||i>r.length-3)edge=true}
+  if(edge||!n)continue
+  const v=n*(t.squad?.5:2)-d;if(v>top){top=v;best={x,y}}
+ }
+ if(!best)return false
+ const max=t.stand*toughness[t.level-1]
+ this.blocks.push({from:t.x+13*t.y,x:best.x,y:best.y,guard:!!t.squad,crowd:t.crowd||2,hp:max,max,cd:0,age:0,held:0});return true
+}
+deploy(t){if(!t?.stand)return;const own=t.x+13*t.y;this.blocks=this.blocks.filter(b=>b.from!==own);for(let i=this.crewOf(t);i>0;i--)this.post(t)}
+// What stands in the way of an enemy right now.
+barrier(e){
+ const i=Math.floor(e.p),f=e.p-i,n=e.route[i+1];if(!n||f<.42)return null
+ return this.blocks.find(b=>b.hp>0&&b.x===n[0]&&b.y===n[1]&&(!b.guard||!e.steady&&b.held<(b.crowd||2)))||this.statues?.find(a=>a!==e&&a.p>e.p&&distance(a,e)<.62)||null
+}
+holdLine(dt){
+ for(const b of this.blocks){
+  b.held=0;b.age+=dt;if(!b.guard)continue
+  const t=this.towers.find(t=>t.x+13*t.y===b.from);if(!t)continue
+  if((b.cd-=dt)>0)continue
+  let e=null,d=1.15;for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,b)<d){d=distance(a,b);e=a}
+  if(!e){b.look=null;continue}
+  b.look=Math.atan2(e.x-b.x,e.y-b.y);b.hit=b.age;b.cd=this.rateOf(t);t.n++;this.source=t;if(t.sweep){for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,b)<1.15)this.strike(t,a,this.power(t),a===e)}else this.strike(t,e,this.power(t));this.source=null
+ }
+}
+clearRubble(){
+ for(const b of this.blocks)if(b.hp<=0){
+  const t=b.ice?null:this.towers.find(t=>t.x+13*t.y===b.from);if(t)t.cd=t.squad?Math.max(t.cd,t.muster):t.rate
+  this.casts.push({burst:true,el:t?.nova?'Frost':b.guard?'Steel':b.crater?'Stone':b.ice?'Frost':'Stone',x:b.x,y:b.y,r:t?.nova?t.nova[0]:b.guard?.5:1.1,age:0})
+  if(t?.nova&&b.guard){this.source=t;for(const a of this.enemies)if(alive(a)&&distance(a,b)<=t.nova[0]){this.strike(t,a,this.power(t)*t.nova[1],false);stun(a,1.5+.5*(t.level-1));if(a.stun>0)a.ice=true}this.source=null}
+  if(!b.guard&&!b.ice&&this.trait('rubble'))for(const a of this.enemies)if(alive(a)&&distance(a,b)<=1.4)this.hurt(a,a.max*(a.kind==='boss'?.01:.12))
+ }
+ this.blocks=this.blocks.filter(b=>b.hp>0)
+}
+break(e){const boss=e.kind==='boss';this.hurt(e,e.max*this.trait('bones')*(boss?.1:1));if(this.trait('rubble'))for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=1.4)this.hurt(a,a.max*this.trait('bones')*(a.kind==='boss'?.05:.6))}
+/* ---------- things that travel: lava, boulders, clouds, black holes ---------- */
+travel(dt){
+ for(const q of this.effects){
+  const t=this.towers.find(t=>t.x+13*t.y===q.from);if(!t&&!q.court){q.left=0;continue}
+  q.left-=dt;q.age+=dt;this.source=t||this.guardian
+  if(q.kind==='lava'){
+   q.p-=dt*3.2;Object.assign(q,spotOn(q.route,q.p))
+   while(q.p<=q.next&&q.next>=q.end){const {x,y}=spotOn(q.route,q.next);this.fires.push({x,y,time:t.lava[1],dps:q.d*t.lava[2],from:q.from,lava:true,wall:!!t.sticky});q.next-=.8}
+   if(q.p<=q.end)q.left=0
+  }else if(q.kind==='boulder'){
+   q.p-=dt*3.6;Object.assign(q,spotOn(q.route,q.p))
+   for(const a of this.enemies)if(alive(a)&&reach(t,a)&&!q.hit.includes(a.id)&&distance(a,q)<.6){q.hit.push(a.id);this.strike(t,a,q.d);back(a,.7);this.casts.push({burst:true,el:'Stone',x:a.x,y:a.y,r:.5,age:0})}
+   if(q.p<=q.end){q.left=0;this.casts.push({burst:true,el:'Stone',x:q.x,y:q.y,r:.9,age:0})}
+  }else if(q.kind==='cloud'){
+   let e=null,d=99;if(q.second){e=this.enemies.filter(alive).sort((a,b)=>b.hp-a.hp)[0];if(e)d=distance(e,q)}else for(const a of this.enemies)if(alive(a)&&distance(a,q)<d){d=distance(a,q);e=a}
+   if(e&&d>.15){const f=Math.min(1,dt*2.8/d);q.x+=(e.x-q.x)*f;q.y+=(e.y-q.y)*f}
+   if(q.age>=q.next){q.next+=.5;for(const a of this.enemies.filter(a=>alive(a)&&distance(a,q)<=t.cloud[0]).sort((a,b)=>b.hp-a.hp).slice(0,t.cloud[2])){this.strike(t,a,q.d*this.luck(t));this.casts.push({bolt:true,el:'Storm',x:a.x,y:a.y,r:.5,age:0})}}
+  }else if(q.kind==='hole'){
+   const beat=q.age>=q.next;if(beat)q.next+=.5
+   for(const a of this.enemies)if(alive(a)&&distance(a,q)<=t.hole[0]){
+    if(beat)this.strike(t,a,q.d)
+    if(a.steady||a.lift>0)continue
+    if(a.hole!==q.id){a.hole=q.id;a.grip=q.left*grit(a);a.grit=(a.grit||0)+1}
+    if((a.grip-=dt)<=0)continue
+    const v=nearest(a.route,q.x,q.y,a.p)-a.p,m=dt*(a.kind==='boss'?.25:2.6);a.p+=Math.max(-m,Math.min(m,v));if(a.kind!=='boss')a.caught=.12
+   }
+   if(t.collapse&&q.left<=0){for(const a of this.enemies)if(alive(a)&&distance(a,q)<=t.hole[0])this.strike(t,a,q.d*t.collapse);this.casts.push({burst:true,el:'Arcane',x:q.x,y:q.y,r:2,age:0})}
+  }else if(q.kind==='creep'){
+   while(q.age>=q.next&&q.shells>0){const at=spotOn(q.route,q.p);q.next+=.32;q.shells--;q.p-=1;q.x=at.x;q.y=at.y
+    for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,at)<=t.creep[1])this.strike(t,a,q.d)
+    this.casts.push({boom:true,el:'Steel',x:at.x,y:at.y,r:t.creep[1],age:0});if(q.p<0)q.shells=0}
+   if(!q.shells)q.left=0
+  }else if(q.kind==='orb'||q.kind==='roam'){
+   if(q.still){this.source=null;continue}
+   const size=(t.orb||t.roam)[0];q.p=Math.max(0,q.p-dt*(q.kind==='orb'?1.1:1.7));Object.assign(q,spotOn(q.route,q.p))
+   if(q.age>=q.next){q.next+=.5;for(const a of this.enemies)if(alive(a)&&distance(a,q)<=size)this.strike(t,a,q.d);if(q.kind==='roam')this.fires.push({x:q.x,y:q.y,time:2.5,dps:q.d*.3,from:q.from})}
+   if(q.p<=0)q.left=0
+  }else if(q.kind==='march'){
+   const foes=this.enemies.filter(a=>alive(a)&&a.kind!=='air'&&!a.grim&&distance(a,q)<1.05).slice(0,q.men)
+   if(foes.length){for(const a of foes)if(a.kind!=='boss'&&!a.steady)a.caught=.1;q.hp-=dt*foes.reduce((n,a)=>n+(a.kind==='boss'?9:a.champion?2.5:1),0);q.busy=.2}
+   else{q.p-=dt*1.25;Object.assign(q,spotOn(q.route,q.p));q.busy=0}
+   if(q.age>=q.next){q.next+=.6;for(const a of foes)this.strike(t,a,q.d*.6*Math.min(1,.4+q.hp/q.max),false)}
+   if(q.hp<=0||q.p<=1){q.left=0;this.casts.push({burst:true,el:'Steel',x:q.x,y:q.y,r:.9,age:0})}
+  }else if(q.kind==='chasm'){
+   for(const a of this.enemies)if(alive(a)&&a.kind!=='air'&&distance(a,q)<.5&&!q.hit.includes(a.id)&&q.age>.25){q.hit.push(a.id);if(a.kind==='boss'){this.strike(t,a,q.d*3,false);continue}if(q.room<=0)continue;q.room-=a.champion?2:1;this.casts.push({burst:true,el:'Stone',x:a.x,y:a.y,r:.5,age:0});this.hurt(a,a.hp*3)}
+   if(q.room<=0&&q.left>.5)q.left=.5
+  }else if(q.kind==='hurricane'){
+   q.p-=dt*2.8;Object.assign(q,spotOn(q.route,Math.max(0,q.p)))
+   for(const a of this.enemies)if(alive(a)){
+    if(q.held.includes(a.id)){a.caught=.12;if(a.kind==='air'&&a.lift>0)a.lift=a.high=Math.max(a.lift,.3);a.p=Math.max(0,Math.min(a.p,nearest(a.route,q.x,q.y,a.p)));continue}
+    if(distance(a,q)>1.15||q.hit.includes(a.id))continue
+    q.hit.push(a.id);this.strike(t,a,q.d*1.5,false)
+    if(a.hp<=0||a.kind==='boss'||a.steady||a.grim||q.held.length>=q.room)continue
+    q.held.push(a.id);if(!(a.lift>0)&&!(a.flew>0)&&a.kind!=='air')this.raiseUp(a,1,q.d,t.x+13*t.y)
+   }
+   if(q.p<=.3)q.left=0
+  }else if(q.kind==='glacier'){
+   q.p-=dt*1.5;Object.assign(q,spotOn(q.route,q.p))
+   for(const a of this.enemies)if(alive(a)&&a.kind!=='air'&&distance(a,q)<.8){
+    if(!q.hit.includes(a.id)){q.hit.push(a.id);this.strike(t,a,q.d);chill(a,2);a.grip=q.left*grit(a);a.grit=(a.grit||0)+1}
+    if(a.steady||a.kind==='boss'||a.grim||(a.grip-=dt)<=0)continue
+    a.p=Math.max(0,a.p-dt*1.7);a.caught=.1
+   }
+   if(q.p<=q.end){q.left=0;this.casts.push({burst:true,el:'Frost',x:q.x,y:q.y,r:1.2,age:0})}
+  }else if(q.kind==='portal'){
+   for(const a of this.enemies)if(alive(a)&&a.kind!=='boss'&&!a.steady&&!a.sent&&!(a.lift>0)&&distance(a,q)<.55){a.sent=true;this.casts.push({leap:true,el:'Shadow',x:a.route[0][0],y:a.route[0][1],tx:a.x,ty:a.y,r:.6,age:0});this.hurt(a,a.hp*.5);a.p=0;a.drag=0}
+  }else if(q.kind==='surf'){
+   q.p-=dt*2.6;Object.assign(q,spotOn(q.route,q.p))
+   for(const a of this.enemies)if(alive(a)&&a.kind!=='air'&&distance(a,q)<.7){
+    if(!q.hit.includes(a.id)){q.hit.push(a.id);this.strike(t,a,q.d);a.grip=2.4*grit(a);a.grit=(a.grit||0)+1;if(a.kind==='boss')chill(a,3)}
+    if(a.steady||a.kind==='boss'||a.grim||(a.grip-=dt)<=0)continue
+    a.p=Math.max(0,a.p-dt*2.7);a.caught=.1
+   }
+   if(q.p<=q.end){q.left=0;this.casts.push({burst:true,el:'Water',x:q.x,y:q.y,r:1,age:0})}
+  }else if(q.kind==='dragon'){
+   q.p-=dt*4.2;Object.assign(q,spotOn(q.route,q.p))
+   if(q.fire&&q.age>=q.next){q.next+=.18;this.fires.push({x:q.x,y:q.y,time:3,dps:q.d*.25,...(t?{from:q.from}:{})})}
+   for(const a of this.enemies)if(alive(a)&&!q.hit.includes(a.id)&&distance(a,q)<.95){q.hit.push(a.id);if(t)for(let i=0;i<q.bites;i++)this.strike(t,a,q.d*(i?.6:1),false);else this.hurt(a,q.d);if(q.hoard)a.gilded=Math.max(a.gilded||0,q.hoard);this.casts.push({burst:true,el:'Jade',x:a.x,y:a.y,r:.4,age:0})}
+   if(q.p<=0)q.left=0
+  }else if(q.kind==='downpour'){
+   if(q.age>=q.next){q.next+=.5;for(const a of this.enemies)if(alive(a))this.strike(t,a,q.d,false)}
+  }else if(q.kind==='typhoon'){
+   let e=null,n=0;for(const a of this.enemies)if(alive(a)){const k=this.enemies.reduce((k,b)=>k+(distance(a,b)<=q.size?1:0),0)-distance(a,q)*.3;if(k>n||!e){n=k;e=a}}
+   if(e){const m=distance(e,q);if(m>.1){const f=Math.min(1,dt*1.8/m);q.x+=(e.x-q.x)*f;q.y+=(e.y-q.y)*f}}
+   if(q.age>=q.next){q.next+=.5;for(const a of this.enemies)if(alive(a)&&distance(a,q)<=q.size)this.strike(t,a,q.d*(t.typhoon[1]+.4*(t.level-1))*.5,false)}
+  }else if(q.kind==='front'){
+   q.x+=q.dir*dt*3.4;for(const a of this.enemies)if(alive(a)&&!q.hit.includes(a.id)&&Math.abs(a.x-q.x)<.35){q.hit.push(a.id);this.strike(t,a,q.d*2,false);chill(a,2);back(a,t.gust+.5*(t.level-1))}
+   if(q.x<-1||q.x>13)q.left=0
+  }else if(q.kind==='colossus'){
+   q.p-=dt*1.6;Object.assign(q,spotOn(q.route,q.p))
+   if(q.age>=q.next){q.next+=.45;for(const a of this.enemies)if(alive(a)&&a.kind!=='air'&&distance(a,q)<1.05){this.strike(t,a,q.d*1.5);stun(a,.4)}this.casts.push({boom:true,el:'Stone',x:q.x,y:q.y,r:1,age:0})}
+   if(q.p<=0)q.left=0
+  }else if(q.kind==='gas'){
+   q.size=Math.min(2.3,.7+q.age*.28);if(q.age>=q.next){q.next+=.5;for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,q)<=q.size){infect(a,q.d*.3,q.from+1);a.blight=Math.max(a.blight||0,.7)}}
+  }
+  this.source=null
+ }
+ this.effects=this.effects.filter(q=>q.left>0)
+}
+
+/* ---------- wagers, strikes, early calls ---------- */
+pactOffer(){
+ const w=this.wave+1
+ if(this.active||this.done||w<4||bossWave(this,w)||this.offer.length)return []
+ const ids=Object.keys(pacts).filter(k=>k!=='glass'||this.challenge!=='one').map((id,i)=>[roll(this.seed,w*97+i+500),id]).sort((a,b)=>a[0]-b[0]).slice(0,2)
+ return ids.map(([,id])=>({id,name:pacts[id][0],risk:pacts[id][1],prize:prizeText(pacts[id][2](w))}))
+}
+takePact(id){if(id&&!this.pactOffer().some(p=>p.id===id))return false;this.next=id||'';return true}
+closePact(){
+ const id=this.pact;this.pact=''
+ if(!id)return ''
+ if(Object.keys(this.leaks||{}).length)return ' Wager lost: '+pacts[id][0]+'.'
+ const p=pacts[id][2](this.wave)
+ this.gold+=p.gold||0;this.mana=Math.min(this.cap,this.mana+(p.mana||0));this.trophies+=p.trophy||0
+ if(p.life)this.lives=Math.max(this.lives,Math.min(25,this.lives+p.life))
+ this.pactsWon++;return ' Wager won: '+prizeText(p)+'.'
+}
+strikeCost(el){return Math.round(strikes[el].cost*Math.max(.2,1+this.trait('strikeCost'))*(this.perks.some(p=>p.rules?.free===el)?.5:1))}
+strikeError(el){
+ const s=strikes[el]
+ if(!s||!this.unlocked.includes(el))return 'Needs the '+el+' school'
+ if(!this.active||this.done)return 'Ready in battle'
+ if(this.pact==='silence')return 'Vow of silence'
+ if(this.waits[el]>0)return Math.ceil(this.waits[el])+' s'
+ const c=this.strikeCost(el);return this.mana<c&&!this.blessing?c+' mana':''
+}
+castAt(el,x,y){
+ if(this.strikeError(el)||!Number.isFinite(x)||!Number.isFinite(y))return false
+ const s=strikes[el],free=this.blessing>0,k=(this.halls.includes(el)?1.4:1)*(free?1.5:1),d=soldier(this,this.wave)*k*(1+.03*this.trophies)
+ if(free)this.blessing--;else{this.mana-=this.strikeCost(el);this.starlight(this.strikeCost(el));this.waits[el]=this.perks.some(p=>p.rules?.free===el)?0:s.wait}
+ this.unleash(el,x,y,d,k);this.casts.push({el,x,y,r:s.radius,age:0,free})
+ const all=[this.trait('echo'),...this.towers.filter(t=>t.echo).map(t=>t.echo+.15*(t.level-1))].filter(Boolean)
+ all.forEach((n,i)=>this.echoes.push({el,x,y,time:1.5+.5*i,d:d*n,k:k*n}));return true
+}
+// Mana that is spent feeds the Star Caller.
+starlight(n){
+ for(const t of this.towers)if(t.zodiac){
+  t.loaded=(t.loaded||0)+n;const need=t.zodiac[0]-8*(t.level-1),d=this.power(t)*t.zodiac[1],list=this.enemies.filter(alive).sort((a,b)=>b.hp-a.hp)
+  for(let i=0;t.loaded>=need&&list.length;i++){t.loaded-=need;const e=list[i%list.length],{x,y}=spotOn(e.route,e.p+e.speed*.5);this.bombs.push({x,y,time:.5+.2*i,blast:d,radius:1.7,strike:d*.2,star:true,from:1+t.x+13*t.y})}
+ }
+}
+unleash(el,x,y,d,k){
+ const s=strikes[el]
+ const near=this.enemies.filter(a=>alive(a)&&distance(a,{x,y})<=s.radius)
+ this.source=this.guardian
+ if(el==='Fire')this.bombs.push({x,y,time:.5,blast:d*1.35,radius:s.radius,strike:d})
+ else if(el==='Storm')near.sort((a,b)=>b.hp-a.hp).slice(0,5).forEach((a,i)=>this.hurt(a,d*(i?1.1:2.4)))
+ else for(const a of near)strikeRun[el](this,a,d,k)
+ if(el==='Stone')this.fires.push({x,y,time:3.5,dps:d*.08,wall:true,rock:true})
+ if(el==='Light')for(const t of this.towers)if(distance(t,{x,y})<=s.radius+.5)t.blocked=0
+ this.source=null
+}
+cast(){
+ if(!this.active||this.done||this.mana<50||this.casted||this.pact==='silence'||!this.enemies.length)return false
+ this.mana-=50;this.starlight(50);this.casted=true;this.source=this.guardian
+ const key=this.gov[1],list=this.enemies.slice().sort((a,b)=>b.hp-a.hp)
+ for(const [i,e] of list.entries()){
+  const boss=e.kind==='boss',hit=n=>this.hurt(e,e.max*n*(boss?.25:1))
+  switch(key){
+  case 'Steel':hit(.24);break
+  case 'Light':e.mark=10;e.revealed=true;break
+  case 'Arcane':back(e,boss?5:4);break
+  case 'Stone':if(e.kind!=='air')stun(e,4);break
+  case 'Frost':chill(e,10);break
+  case 'Fire':this.fires.push({x:e.x,y:e.y,time:2,dps:e.max*(boss?.012:.045)});break
+  case 'Storm':if(i<5)hit(.45);break
+  case 'Venom':infect(e,e.max*(boss?.09:.36));break
+  case 'Water':this.soak(e,10);if(e.kind!=='air')back(e,3);break
+  case 'Jade':hit(boss?.16:.15);e.gilded=8;break
+  case 'Wind':if(e.kind==='air')hit(.65);else back(e,2);break
+  case 'Shadow':if(boss)this.hurt(e,e.max*.12);else if(e.hp<e.max*.6)this.hurt(e,e.hp);break
+  }
+ }
+ this.source=null;return true
+}
+canRush(){return !!(this.active&&!this.done&&!this.training&&!this.pact&&!bossWave(this,this.wave)&&this.spawnCount>=this.total&&this.enemies.length&&this.enemies.length<=30)}
+rushBonus(){return Math.round(this.enemies.filter(e=>!e.minion&&e.hp>0).length*(2+this.wave*.3))}
+rush(){
+ if(!this.canRush())return false
+ const bonus=this.rushBonus()
+ this.settle();if(this.waiting){this.gold+=bonus;this.rushes++;this.active=false;return true}this.rushing=true;this.gold+=bonus;this.rushes++;this.active=false;this.message+=' Early call: +'+bonus+' gold.'
+ return this.start()
+}
+
+/* ---------- waves ---------- */
+pick(id){
+ if(!this.offer.includes(id)||this.done||(id===2&&this.lives<=4))return false
+ this.relics.push(id);this.offer=[];if(id===2)this.lives-=4;if(id===3)this.wood++
+ return true
+}
+reward(){
+ const has=i=>this.relics.includes(i)
+ this.mana=Math.min(this.cap,this.mana+12+(has(4)?25:0))
+ this.income=(has(1)?40:0)+this.towers.reduce((n,t)=>n+(t.gold&&t.since<this.wave?t.gold:0),0)
+ this.gold+=this.income
+ if(this.trait('interest'))this.gold+=Math.min(90,Math.round(this.gold*this.trait('interest')))
+ if(this.adventure||this.way!=='')this.meet()
+ if(has(9)&&this.challenge!=='one')this.lives=Math.max(this.lives,Math.min(25,this.lives+1))
+ if(this.adventure&&this.wave%5===0&&(this.wave<40||this.endless)){
+  const pool=relics.map((_,i)=>i).filter(i=>!has(i)&&(i!==2||this.lives>4)&&(i!==9||this.challenge!=='one'))
+  while(pool.length&&this.offer.length<3)this.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+ }
+}
+start(){
+ if(this.waiting||this.active||this.done||(!this.endless&&this.wave>=40))return false
+ this.wave++;this.bombs=[];this.startKills=this.kills;this.allies=[];this.guardian={waveDamage:0}
+ for(const t of this.towers){t.waveDamage=0;t.fresh=false;t.n=0;t.lock=0;t.ramped=0;t.blocked=0;t.cd=t.mode==='hold'||t.stand?0:t.cd;t.risen=false;t.full=false;t.cheer2=0;t.oath=0;t.loaded=0;t.beat=0;t.hot=0;t.pulse2=0;if(t.frozen)t.frozen/=2;if(t.vines)t.grown=t.grown?Math.min(99,t.grown+t.vines+t.level-1):4;t.alarm=0;t.tempered=0;this.deploy(t)}
+ this.blocks=this.blocks.filter(b=>!b.ice)
+ this.leaks={};this.dawnLeft=this.towers.some(t=>t.dawn)?1:0;this.stasis=0;this.tide=0;this.decree=0;this.returns=this.towers.reduce((n,t)=>n+(t.returns?t.returns+2*(t.level-1):0),0);this.wardLeft=this.trait('ward')+this.towers.reduce((n,t)=>n+(t.ward?t.level:0),0);this.blessing=this.trait('bless')+this.towers.reduce((n,t)=>n+(t.bless?t.level:0),0);this.echoes=[];this.deaths=0;this.clock=this.rushing&&this.trait('carryTempo')?this.clock:0;this.rushing=false;this.dice=0;this.storms=[];this.effects=[];this.casted=false;this.active=true
+ const th=themeFor(this,this.wave);this.pact=bossWave(this,this.wave)?'':this.next;this.next=''
+ this.total=Math.max(4,Math.round((bossWave(this,this.wave)?8+Math.floor(this.wave/3):10+Math.floor(this.wave*.55))*(th.n||1)*(this.pact==='horde'?1.5:1)*(this.rule(7)?1.15:1)))
+ this.spawnCount=0;this.spawnTimer=.1;this.oaths=this.towers.some(t=>t.rally);this.layout();this.callChampion();return true
+}
+spawn(){
+ const th=themeFor(this,this.wave),pact=this.pact,w=this.wave,i=this.spawnCount,boss=bossWave(this,w)&&i===this.total-1
+ const group=squad(w,i,this.total,th.pure||w>3&&!bossWave(this,w)?th:null,pact==='captains'),kind=boss?'boss':group.kind,champion=!boss&&group.champion
+ const route=this.routes[th.both?i%2:routeFor(w,i)],final=w%40===0
+ const guard=champion?Math.min(2.5,1.42+.055*w):1
+ let hp=Math.round(soldier(this,w)*guard*(boss?(final?11:10):kind==='armor'?1.4:kind==='air'?.8:1)*(th.hp||1)*(pact==='hide'?1.45:1)*(this.rule(1)?1.1:1)*(this.rule(8)?1.1:1)*(boss&&this.rule(2)?1.25:1)*(final&&boss&&this.rule(8)?1.5:1))
+ const extra=champion?'':th.role==='Drummer'&&i%th.every===2?'Drummer':th.role==='Carrier'&&i%Math.floor(this.total/4)===2?'Carrier':''
+ const role=extra||(boss?'':champion&&w%40===0?'Shield':champion&&w>=6?['Shield','Berserker','Ward','Healer','Elemental'][w%5]:!th.pure&&(i%5===2||this.veteran&&w>=18&&i%5===4)?roleFor(w):'')
+ const speed=((boss?.68:kind==='air'?1.65:1.23)+w*.011)*(this.map===5?1.22:1)*(this.relics.includes(7)?.92:1)*(extra==='Carrier'?.8:th.speed||1)*(pact==='haste'?1.35:1)*(this.rule(4)?1.06:1)
+ if(extra==='Carrier')hp=Math.round(hp*2.6)
+ this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,armor:boss?(w%40===5?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.44)*(th.gold||1)*(extra==='Carrier'?4:1)))})
+ this.spawnCount++
+ if(boss&&w%40===35){const twin=this.enemies.at(-1);twin.hp=twin.max=Math.round(hp*.62);const r=this.routes.find(r=>r!==route);this.enemies.push({...twin,id:++this.id,route:r,x:r[0][0],y:r[0][1]})}
+}
+child(e){
+ if(this.enemies.length>=70)return
+ const hp=Math.max(1,Math.round(e.max*(e.kind==='boss'?.065:.28)))
+ this.enemies.push({...e,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,last:0,fallen:false,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
+}
+hurt(e,d){
+ if(e.veiled)e.seen=1.5
+ const before=e.hp,n=Math.max(0,d)*(e.mark>0?1.3+this.trait('markPower'):1);e.hp-=n
+ if(this.source?.x!==undefined&&this.source.level&&before>0&&e.hp<=0)e.last=1+this.source.x+13*this.source.y
+ if(e.verdict>0)e.tally+=Math.min(n,Math.max(0,before))
+ if(e.linked&&!this.shared&&n>0){this.shared=true;for(const a of this.enemies)if(a!==e&&a.linked===e.linked&&alive(a))this.hurt(a,Math.min(n,before)*(e.share||.3)/(e.mark>0?1.3:1));this.shared=false}
+ if(this.source){const n=Math.max(0,before-Math.max(0,e.hp));this.source.dealt=(this.source.dealt||0)+n;this.source.waveDamage=(this.source.waveDamage||0)+n}
+}
+// Everything that depends on the victim sits here, for main targets and bystanders alike.
+factor(t,e){
+ let k=armorTable[t.type]?.[e.armor??0]??1;const open=e.bare>0;if(open)k=Math.max(1,k)
+ if(e.fracture>0)k*=1+e.exposure
+ if(t.airX&&e.kind==='air')k*=t.airX
+ if(t.groundX&&e.kind!=='air')k*=t.groundX
+ if(t.bossX&&e.kind==='boss')k*=t.bossX
+ if(t.fade&&t.x!==undefined&&(t.mode==='shot'||t.mode==='pulse'))k*=1-t.fade*Math.min(1,Math.max(0,distance(t,e)/(this.rangeOf(t)||1)-.35)/.65)
+ if(e.wet>0){if(t.element==='Storm'||t.element==='Frost')k*=1.25+this.trait('wetPower');if(t.vsWet)k*=t.vsWet}
+ if(t.dusk&&e.kind==='boss'&&this.night(t))k*=2
+ if(t.vsSlow&&(e.slow>0||e.stun>0))k*=t.vsSlow
+ if(t.vsTox&&poisoned(e))k*=t.vsTox
+ if(e.warded&&!open&&t.type==='Magic')k*=.33
+ if(!e.morph&&!open&&e.role==='Ward'&&t.type==='Magic')k*=.45
+ if(!e.morph&&!open&&e.role==='Elemental'&&Object.keys(elements)[(e.w||this.wave)%12]===t.element)k*=.32
+ if(e.morph>0)k*=e.hexed?1.4:1.1
+ if(!open&&this.shields?.some(a=>a!==e&&a.hp>0&&a.p>e.p&&distance(a,e)<2))k*=.65
+ if(e.kind==='boss'&&this.wave%40===35&&this.enemies.filter(a=>a.kind==='boss'&&a.hp>0).length>1)k*=.8
+ if(this.way!==''){
+  if(!(e.mark>0))k*=1-this.trait('unmarked')
+  if(e.slow>0||e.stun>0)k*=1+this.trait('brittle')
+  if(e.scorched)k*=1+this.trait('fireMark')
+  if(e.kind==='boss')k*=1+this.trait('regicide')
+  if(e.lift>0)k*=1+this.trait('eye');if(e.kind!=='air')k*=1-this.trait('groundless')
+  if(poisoned(e))k*=1+this.trait('wounds')
+ }
+ const r=this.relics
+ if(r.length){if(r.includes(2))k*=1.2;if(r.includes(11))k*=1.1;if(r.includes(5)&&e.kind==='air')k*=1.35;if(r.includes(6)&&e.kind==='boss')k*=1.25;if(r.includes(8)&&e.kind==='armor')k*=1.15;if(r.includes(10)&&t.type==='Chaos')k*=1.12}
+ return k
+}
+night(t){return Math.floor(this.clock/t.dusk)%2===1}
+strike(t,e,d,main=true){
+ if(!alive(e))return
+ const n=d*this.factor(t,e)*(t.opener&&e.hp>e.max*t.opener[0]?t.opener[1]:1)
+ this.hurt(e,n)
+ if(t.detonate&&t.n%t.detonate[0]===0&&e.tox>0){const n=e.tox*t.detonate[1];e.tox=0;this.hurt(e,n);this.casts.push({burst:true,el:'Venom',x:e.x,y:e.y,r:.7,age:0})}
+ if(t.tox)infect(e,d*t.tox*(this.relics.includes(11)?1.1:1)*(this.relics.includes(2)?1.2:1),t.x===undefined?0:1+t.x+13*t.y)
+ if(t.slow)chill(e,t.slow)
+ if(t.blight)e.blight=t.blight
+ if(t.reveal)e.revealed=true
+ if(t.mark)e.mark=Math.max(e.mark||0,t.mark)
+ if(t.crack)crack(e,t.crack)
+ if(t.silence&&e.role&&!e.morph){if(e.rage)e.speed/=1.8;e.morph=t.silence}
+ if(t.stun&&t.n%t.stun[0]===0)stun(e,t.stun[1])
+ if(t.plague&&!e.mech)e.plague=1+t.x+13*t.y
+ if(t.drag&&main&&!e.steady&&e.hp>0){e.drag=(t.drag+.4*(t.level-1))*grit(e)*(e.kind==='boss'?.15:1);e.grit=(e.grit||0)+1;e.hook={x:t.x,y:t.y}}
+ if(t.back&&t.n%t.back[0]===0)back(e,t.back[1])
+ if(t.exec&&e.kind!=='boss'&&e.hp>0&&e.hp<e.max*t.exec){this.hurt(e,e.hp*2);this.gold+=this.trait('execGold')}
+ if(t.flash&&e.wet>0&&e.hp>0){e.wet=0;stun(e,t.flash+.5*(t.level-1));if(e.stun>0)e.ice=true}
+ else if(t.wet)this.soak(e,t.wet)
+ if(t.daze&&t.n%t.daze[0]===0&&e.kind!=='boss'&&!e.steady&&e.hp>0&&!(e.fear>0)){e.fear=t.daze[1]*grit(e);e.grit=(e.grit||0)+1}
+ if(t.lantern&&e.hp>0&&!e.lantern){e.lantern={by:1+t.x+13*t.y,n:0,d:d*t.lantern[0]}}
+ if(t.mercy&&!e.spared&&!e.minion&&e.kind!=='boss'&&e.kind!=='air'&&e.hp<e.max*t.mercy[0]&&e.p>1.5&&e.p<e.route.length-3){
+  const c=e.route[Math.round(e.p)],mine=t.x+13*t.y;if(!this.blocks.some(b=>b.x===c[0]&&b.y===c[1])&&this.blocks.filter(b=>b.convert&&b.from===mine).length<4){const hp=t.mercy[1]+4*(t.level-1);this.blocks.push({from:mine,ice:true,convert:e.kind,x:c[0],y:c[1],guard:false,hp,max:hp,cd:0,age:0,held:0});this.hurt(e,e.hp*2);e.spared=true}}
+ if(t.dusk){if(!this.night(t))e.mark=Math.max(e.mark||0,3);else if(e.kind!=='boss'&&e.hp>0&&e.hp<e.max*.2)this.hurt(e,e.hp*2)}
+ if(this.heaven&&t.element==='Storm'&&!this.verdict){const h=this.towerAt(this.heaven);if(h&&(h.loaded=(h.loaded||0)+1)>=h.sky-15*(h.level-1)){h.loaded=0;this.verdict=true;const had=this.source;this.source=h;for(const a of this.enemies)if(alive(a))this.hurt(a,this.power(h)*2.2*this.factor(h,a));this.source=had;this.verdict=false;this.casts.push({judge:true,el:'Storm',x:h.x,y:h.y,r:9,age:0})}}
+ const key=1+t.x+13*t.y
+ if(t.mad&&main&&e.kind!=='boss'&&!e.steady&&e.hp>0&&!(e.mad>0)){e.mad=(t.mad[0]+.5*(t.level-1))*grit(e);e.madBy=key;e.grit=(e.grit||0)+1}
+ if(t.charged&&e.hp>0){e.charge=3;e.chargeBy=key}
+ if(t.hasten)e.hasty=1.4
+ if(t.feathers){e.quills=(e.quills||0)+1;e.quillBy=key}
+ if(t.verdict&&!(e.verdict>0)&&e.hp>0){e.verdict=t.verdict[0];e.tally=0;e.verdictBy=key}
+ if(t.fear&&e.kind!=='boss'&&!e.steady&&e.hp>0&&e.hp<e.max*t.fear[0]&&!(e.fear>0)){e.fear=t.fear[1]*grit(e);e.grit=(e.grit||0)+1}
+ if(t.petrify&&main&&t.n%t.petrify[0]===0&&e.kind!=='boss'&&e.hp>0){stun(e,t.petrify[1]+.5*(t.level-1));if(e.stun>0)e.stone=true}
+ if(t.sink&&e.kind!=='boss'&&e.hp>0){e.sunk=(e.sunk||0)+1;e.sinkAt=(t.sink-(t.level-1))*(e.champion?2:1);if(e.sunk>=e.sinkAt)this.hurt(e,e.hp*2)}
+ if(t.ground&&e.kind==='air'&&!(e.lift>0)&&e.hp>0){e.kind='normal';e.ground='air';e.flew=t.ground+(t.level-1)}
+ if(t.toss&&main&&t.n%t.toss[0]===0&&e.kind!=='boss'&&!e.steady&&!(e.lift>0)&&!(e.flew>0)&&e.hp>0)this.raiseUp(e,t.toss[1],0,key-1)
+ if(t.critStun&&t.lucky)stun(e,t.critStun)
+}
+// Slow, wading and wet do not multiply: the strongest counts, being soaked comes on top.
+pace(e){return Math.min(e.slow?.55-this.trait('slowDeep'):1,e.wading>0?1-e.wade:1)*(e.wet>0&&!e.steady?.85-this.trait('wetSlow'):1)}
+raiseUp(e,time,d,by){e.ground=e.kind;e.kind='air';e.lift=time*(1+this.trait('aloft'))*grit(e);e.high=e.lift;e.grit=(e.grit||0)+1;e.drop=d;e.dropBy=by}
+sees(t,e){return e.bare>0||!(e.veiled&&!(e.revealed||e.seen>0)&&!t.reveal&&distance(t,e)>1.7)&&!(e.role==='Cloak'&&!e.revealed&&!e.morph&&e.age<5&&!t.reveal)}
+dragon(route,d,from,bites=1){const p=route.length-1.05;this.effects.push({kind:'dragon',route,p,left:60,age:0,next:.2,bites,hit:[],d,from,...spotOn(route,p)})}
+sunrise(t,first){
+ this.dawnLeft=0;const l=t.level-1,d=this.power(t),had=this.source;this.source=t;this.casts.push({sunrise:true,el:'Light',x:first.x,y:first.y,r:9,age:0})
+ first.p=0;first.tox=0
+ for(const e of this.enemies)if(alive(e)){this.strike(t,e,d*2,false);e.mark=Math.max(e.mark||0,6);if(e.kind!=='boss'&&!e.steady&&e!==first)e.fear=t.dawn+l}
+ this.source=had
+}
+// Road tiles the thorns have claimed: the closest ones to their tower first.
+thorns(t){return [...this.pathSet].map(k=>k.split(',').map(Number)).map(([x,y])=>[x,y,Math.hypot(x-t.x,y-t.y)]).sort((a,b)=>a[2]-b[2]||a[0]-b[0]||a[1]-b[1]).slice(0,t.grown||4)}
+icy(t,e){return e.route.length-1-e.p<(t.frozen||0)}
+dragonAt(c=this.clock){return {x:6+5*Math.cos(c*.5),y:4.4+2.6*Math.sin(c*.5)}}
+// What an ultimate does all the time, beside its attacks.
+reign(t,dt){
+ const l=t.level-1
+ if(t.glaciate)t.frozen=Math.min(60,(t.frozen||0)+dt/t.glaciate)
+ if(t.sun)t.hot=(t.hot||0)+dt
+ if((t.pulse2=(t.pulse2||0)-dt)>0)return
+ t.pulse2=t.circle||.5;const d=this.power(t),list=this.enemies.filter(alive);if(!list.length)return
+ this.source=t
+ if(t.sun){const heat=Math.min(4,1+t.hot/12);for(const e of list){this.strike({...t,burn:null,n:1},e,d*(t.sun+.1*l)*heat*.5,false);e.scorched=true}}
+ if(t.glaciate)for(const e of list)if(e.kind!=='air'&&this.icy(t,e)){this.strike({...t,n:1},e,d*.1,false);if((e.onIce=(e.onIce||0)+.5)>=3){e.onIce=0;stun(e,1.2);if(e.stun>0)e.ice=true}}
+ if(t.vines){const on=new Set(this.thorns(t).map(([x,y])=>x+','+y));for(const e of list)if(e.kind!=='air'&&on.has(Math.round(e.x)+','+Math.round(e.y))){infect(e,d*.55,1+t.x+13*t.y);if(!e.steady){e.wade=Math.max(e.wading>0?e.wade||0:0,.25);e.wading=.6}}}
+ if(t.circle){
+  let best=list[0],n=0;for(const a of list){const k=list.reduce((k,b)=>k+(distance(a,b)<=1.4?1:0),0);if(k>n){n=k;best=a}}
+  const {x,y}=best,from=this.dragonAt();for(const e of list)if(distance(e,{x,y})<=1.4)this.strike(t,e,d*.75,false)
+  this.fires.push({x,y,time:2.5,dps:d*.12,from:t.x+13*t.y});this.casts.push({breath:true,el:'Jade',x,y,tx:from.x,ty:from.y,r:1.4,age:0})
+ }
+ this.source=null
+}
+// Rites of the triples: true when the rite was cast.
+rite(t){
+ const range=t.ultimate?99:this.rangeOf(t),l=t.level-1,d=this.power(t),near=this.enemies.filter(a=>alive(a)&&reach(t,a)&&distance(t,a)<=range),lead=near.slice().sort((a,b)=>b.p-a.p)[0]
+ if(!lead)return false
+ const crowd=(list,r)=>{let best=list[0],n=0;for(const a of list){const k=list.reduce((k,b)=>k+(distance(a,b)<=r?1:0),0);if(k>n){n=k;best=a}}return best}
+ const send=(kind,e,ahead,more)=>{const p=Math.min(e.route.length-1.01,e.p+ahead);this.effects.push({kind,route:e.route,p,age:0,next:.1,hit:[],d,from:t.x+13*t.y,...spotOn(e.route,p),...more})}
+ switch(t.rite[0]){
+ case 'glacier':send('glacier',lead,.8,{left:20,end:Math.max(0,lead.p-t.slide-2*l)});break
+ case 'portal':send('portal',lead,1.1,{left:t.open+l});break
+ case 'front':this.effects.push({kind:'front',x:this.map===1?12.5:-.5,y:4,dir:this.map===1?-1:1,left:20,age:0,next:0,hit:[],d,from:t.x+13*t.y});break
+ case 'stasis':this.stasis=t.halt+.5*l;this.casts.push({halt:true,el:'Arcane',x:t.x,y:t.y,r:9,age:0});break
+ case 'march':{const e=near.filter(a=>a.kind!=='air').sort((a,b)=>b.p-a.p)[0]||lead,p=e.route.length-1.6,hp=[26,40,60][l];this.effects.push({kind:'march',route:e.route,p,men:t.column+2*l,hp,max:hp,left:90,age:0,next:.3,d,from:t.x+13*t.y,...spotOn(e.route,p)});break}
+ case 'chasm':{const e=near.filter(a=>a.kind!=='air'&&a.p<a.route.length-4).sort((a,b)=>b.p-a.p)[0];if(!e)return false;send('chasm',e,1.4,{left:11,room:t.chasm+2*l});break}
+ case 'hurricane':{const p=lead.route.length-1.2;this.effects.push({kind:'hurricane',route:lead.route,p,left:60,age:0,hit:[],held:[],room:t.eye+2*l,d,from:t.x+13*t.y,...spotOn(lead.route,p)});break}
+ case 'leviathan':{
+  const e=near.sort((a,b)=>b.hp-a.hp)[0],side=e.y<4?-1.6:9.6;this.casts.push({maw2:true,el:'Water',x:e.x,y:e.y,tx:e.x+(e.x<6?1.2:-1.2),ty:side,r:1.4,age:0});this.effects.push({kind:'serpent',x:e.x,y:e.y,tx:e.x+(e.x<6?1.2:-1.2),ty:side,left:1.5,age:0,from:t.x+13*t.y,d})
+  if(e.kind==='boss')this.strike(t,e,d*t.prey,false);else this.hurt(e,e.hp*3);break}
+ case 'tide':this.tide=t.ebb+l;this.casts.push({flood:true,el:'Water',x:6,y:4,r:9,age:0});break
+ case 'typhoon':if(this.effects.some(q=>q.kind==='typhoon'&&q.from===t.x+13*t.y))return false;this.effects.push({kind:'typhoon',x:t.x,y:t.y,size:t.typhoon[0],left:1e6,age:0,next:.3,from:t.x+13*t.y,d});break
+ case 'decree':this.decree=t.decree[0]+l;this.emperor=t.decree[1];this.casts.push({halt:true,el:'Light',x:t.x,y:t.y,r:9,age:0,gold:true});break
+ case 'transmute':{const e=near.filter(e=>e.kind!=='boss'&&!e.minion).sort((a,b)=>b.hp-a.hp)[0];if(!e)return false;e.reward*=t.transmute+l;this.casts.push({gild:true,el:'Jade',x:e.x,y:e.y,tx:t.x,ty:t.y,r:.8,age:0});this.hurt(e,e.hp*3);break}
+ case 'meteor':{
+  const e=crowd(this.enemies.filter(alive),2),p=Math.min(e.route.length-1.01,e.p+(e.stun>0?0:e.speed*.5)),{x,y}=spotOn(e.route,p)
+  this.bombs.push({x,y,time:.6,blast:d*4,radius:1.9,strike:d,big:true,crater:t.crater+2*l,tile:e.route[Math.min(e.route.length-3,Math.max(2,Math.round(p)+1))],from:1+t.x+13*t.y});break}
+ case 'temper':{
+  const list=this.towers.filter(b=>b!==t&&b.damage&&!b.tempered&&['shot','pulse','cast'].includes(b.mode)&&distance(b,t)<=2.6).sort((a,b)=>this.power(b)-this.power(a)).slice(0,1+l);if(!list.length)return false
+  for(const b of list){b.tempered=t.temper;this.casts.push({leap:true,el:'Storm',x:b.x,y:b.y,tx:t.x,ty:t.y,r:.4,age:0})}break}
+ case 'tar':for(const k of this.pathSet){const [x,y]=k.split(',').map(Number);if(Math.hypot(x-t.x,y-t.y)<=range)this.fires.push({x,y,time:t.tar+l,dps:d*.6,from:t.x+13*t.y,wall:true,tar:true})}break
+ case 'scatter':{
+  const best=crowd(near,1.8);this.effects.push({kind:'roam',still:true,x:best.x,y:best.y,left:1.2,age:0,next:99,from:t.x+13*t.y,d})
+  for(const e of near)if(distance(e,best)<=1.8){this.strike(t,e,d*1.5,false);if(e.kind==='boss'||e.steady||e.lift>0||e.flew>0||e.hp<=0)continue;back(e,1+this.die()*(t.scatter+2*l-1));this.raiseUp(e,1.2,0,t.x+13*t.y)}break}
+ }
+ return true
+}
+// Caster towers do not shoot. They cast one spell on the best targets.
+spell(t,list,d){
+ const level=t.level||1,show=(e,r=.6)=>this.casts.push({soft:true,el:t.element,x:e.x,y:e.y,r,age:0})
+ if(t.spell==='hex'){
+  const pick=list.filter(e=>e.kind!=='boss'&&!e.mech&&!(e.morph>0)).sort((a,b)=>b.hp-a.hp).slice(0,t.n);if(!pick.length)return false
+  for(const e of pick){if(e.rage)e.speed/=1.8;e.morph=t.last+level-1;e.hexed=true;e.blight=Math.max(e.blight||0,e.morph);show(e)}
+ }else if(t.spell==='flare'){
+  const pick=list.filter(e=>!(e.mark>1)).sort((a,b)=>b.hp-a.hp).slice(0,t.n+level-1);if(!pick.length)return false
+  for(const e of pick){e.mark=Math.max(e.mark||0,t.last);e.revealed=true;show(e)}
+ }else if(t.spell==='rewind'){
+  const pick=list.filter(e=>!e.steady&&e.p>2).sort((a,b)=>b.p-a.p).slice(0,t.n);if(!pick.length)return false
+  for(const e of pick){show(e);back(e,t.last+.5*(level-1));if(t.pause)stun(e,t.pause)}
+ }else if(t.spell==='devour'){
+  const best=(a,b)=>b.hp-a.hp,e=list.filter(e=>e.kind!=='boss').sort(best)[0]||list.sort(best)[0]
+  this.casts.push({maw:true,el:t.element,x:e.x,y:e.y,tx:t.x,ty:t.y,r:.6,age:0})
+  if(e.kind==='boss')this.strike(t,e,d)
+  else{if(e.champion)t.full=true;const n=e.hp;this.hurt(e,e.hp*2);if(t.spit){for(const a of list)if(a!==e&&alive(a)&&distance(a,e)<=1.6)this.hurt(a,n*t.spit);this.casts.push({burst:true,el:'Shadow',x:e.x,y:e.y,r:1.2,age:0})}}
+ }else if(t.spell==='geyser'){
+  let best=list[0],n=0;for(const a of list){const k=list.reduce((k,b)=>k+(distance(a,b)<=t.geyser[0]?1:0),0);if(k>n){n=k;best=a}}
+  this.casts.push({jet:true,el:'Water',x:best.x,y:best.y,r:t.geyser[0],age:0})
+  for(const e of list)if(distance(e,best)<=t.geyser[0]){this.strike(t,e,d);if(e.hp>0&&e.kind!=='boss'&&e.kind!=='air'&&!e.steady&&!(e.lift>0)&&!(e.flew>0))this.raiseUp(e,t.geyser[1],0,t.x+13*t.y)}
+ }else if(t.spell==='surf'){
+  const queue=list.sort((a,b)=>b.p-a.p);for(const e of t.twin&&queue.length>1?[queue[0],queue.at(-1)]:[queue[0]]){const p=Math.min(e.route.length-1.01,e.p+.8);this.effects.push({kind:'surf',route:e.route,p,end:Math.max(0,p-t.surf-level),left:9,age:0,next:0,hit:[],from:t.x+13*t.y,d,...spotOn(e.route,p)})}
+ }else if(t.spell==='downpour'){
+  this.effects.push({kind:'downpour',x:6,y:4,left:t.down,age:0,next:.2,from:t.x+13*t.y,d})
+ }else if(t.spell==='dragon'){
+  const e=list.sort((a,b)=>b.p-a.p)[0],other=this.routes.find(r=>r!==e.route)||e.route;this.dragon(e.route,d,t.x+13*t.y,level);if(t.twin)this.dragon(other,d,t.x+13*t.y,level)
+ }else if(t.spell==='weigh'){
+  const pick=list.sort((a,b)=>b.hp-a.hp).slice(0,t.n);for(const e of pick){this.casts.push({weigh:true,el:'Jade',x:e.x,y:e.y,r:.7,age:0});this.hurt(e,e.hp*(t.weigh+.06*(level-1))*(e.kind==='boss'?.2:1))}
+ }else if(t.spell==='master'){
+  const sum=this.towers.reduce((n,b)=>n+(b!==t&&b.damage&&distance(b,t)<=2.2?b.waveDamage||0:0),0),blow=(sum-(t.loaded||0))*(t.insight+.1*(level-1));if(blow<=0)return false
+  t.loaded=sum;const e=list.sort((a,b)=>b.hp-a.hp)[0];this.casts.push({fist:true,el:'Jade',x:e.x,y:e.y,tx:t.x,ty:t.y,r:1,age:0});this.hurt(e,blow)
+ }else if(t.spell==='freeze'){
+  this.casts.push({soft:true,el:t.element,x:t.x,y:t.y,r:this.rangeOf(t),age:0})
+  for(const e of list){this.strike(t,e,d);stun(e,t.last+.4*(level-1));if(e.stun>0)e.ice=true;if(t.bite)this.hurt(e,e.max*(e.kind==='boss'?.01:t.bite))}
+ }else if(t.spell==='twister'){
+  for(let turn=t.twin?2:1;turn>0;turn--){
+   let best=list[0],n=0;for(const a of list){const k=list.reduce((k,b)=>k+(distance(a,b)>t.lift[0]?0:b.steady||b.lift>0?.2:1),0);if(k>n){n=k;best=a}}
+   const time=(t.lift[1]+.4*(level-1))*(1+this.trait('aloft'));this.effects.push({kind:'twister',x:best.x,y:best.y,left:time,age:0,from:t.x+13*t.y})
+   for(const e of list)if(distance(e,best)<=t.lift[0]&&!(e.spun===t.n&&turn===1)){
+    e.spun=t.n;if(e.kind!=='boss'&&!e.steady&&!(e.lift>0)&&!(e.flew>0))this.raiseUp(e,t.lift[1]+.4*(level-1),d,t.x+13*t.y)
+    this.strike(t,e,d)
+   }
+  }
+ }else if(t.spell==='lava'||t.spell==='boulder'){
+  const queue=list.sort((a,b)=>b.p-a.p),lava=t.spell==='lava',aim=queue[0],at=spotOn(aim.route,Math.min(aim.route.length-1.01,aim.p+.6))
+  for(const e of t.twin&&queue.length>1?[queue[0],queue.at(-1)]:[queue[0]]){const p=Math.min(e.route.length-1.01,e.p+.6),q=spotOn(e.route,p)
+   this.effects.push({kind:t.spell,route:e.route,p,next:p,end:Math.max(0,p-(lava?t.lava[0]:t.roll)-(level-1)),left:9,age:0,from:t.x+13*t.y,d,hit:[],x:q.x,y:q.y})}
+  this.shots.push({x:t.x,y:t.y,tx:at.x,ty:at.y,age:0,color:t.color,kind:t.kind})
+ }else if(t.spell==='cloud'||t.spell==='hole'){
+  const size=t.cloud?.[0]||t.hole[0];let best=list[0],n=0;for(const a of list){const k=list.filter(b=>distance(a,b)<=size).length;if(k>n){n=k;best=a}}
+  const cloud=t.spell==='cloud';this.effects.push({kind:t.spell,id:this.dice=((this.dice||0)+1)>>>0,x:cloud?t.x:best.x,y:cloud?t.y:best.y,left:cloud?t.cloud[1]:t.hole[1],age:0,next:.2,from:t.x+13*t.y,d})
+  if(cloud&&t.twin)this.effects.push({kind:'cloud',second:true,id:this.dice=((this.dice||0)+1)>>>0,x:t.x+.4,y:t.y,left:t.cloud[1],age:0,next:.4,from:t.x+13*t.y,d})
+ }else if(t.spell==='creep'||t.spell==='orb'||t.spell==='roam'){
+  const e=list.sort((a,b)=>b.p-a.p)[0],p=Math.min(e.route.length-1.01,e.p+.4),at=spotOn(e.route,p)
+  this.effects.push({kind:t.spell,route:e.route,p,left:t.spell==='creep'?9:(t.orb||t.roam)[1],age:0,next:t.spell==='creep'?.25:.1,shells:t.creep?t.creep[0]+level-1:0,from:t.x+13*t.y,d,x:at.x,y:at.y})
+  this.shots.push({x:t.x,y:t.y,tx:at.x,ty:at.y,age:0,color:t.color,kind:t.kind})
+ }else if(t.spell==='erupt'){
+  const road=[...this.pathSet].map(k=>k.split(',').map(Number)).filter(([x,y])=>Math.hypot(x-t.x,y-t.y)<=this.rangeOf(t)),busy=road.filter(([x,y])=>list.some(e=>Math.hypot(e.x-x,e.y-y)<1.2))
+  for(let i=t.erupt[0]+2*(level-1);i>0;i--){const from=busy.length&&i%2?busy:road,[x,y]=from[Math.floor(this.die()*from.length)];this.bombs.push({x,y,time:.45+.16*(i%6),blast:d,radius:t.erupt[1],strike:d,from:1+t.x+13*t.y})}
+ }else{
+  let best=null,n=0;for(const a of list){const k=list.filter(b=>distance(a,b)<=t.rain[0]).length;if(k>n){n=k;best=a}}
+  this.storms.push({x:best.x,y:best.y,left:t.rain[1]*2,next:0,d,from:t.x+13*t.y})
+ }
+ return true
+}
+fire(t){
+ const range=this.rangeOf(t)
+ if(t.stand){if(this.blocks.filter(b=>b.from===t.x+13*t.y).length<this.crewOf(t)&&this.post(t)){const b=this.blocks.at(-1);t.cd=t.squad?1.5:0}return false}
+ if(t.mode==='hold'){
+  const held=this.enemies.filter(a=>alive(a)&&reach(t,a)&&!a.steady&&distance(t,a)<=range).sort((a,b)=>b.p-a.p).slice(0,t.many||1)
+  for(const e of held){stun(e,t.hold);if(this.trait('bones'))this.break(e);this.casts.push({soft:true,el:t.element,x:e.x,y:e.y,r:.6,age:0})}
+  return held.length>0
+ }
+ if(t.mode==='grasp'){
+  const list=this.enemies.filter(a=>alive(a)&&this.sees(t,a)&&distance(t,a)<=range),held=list.filter(e=>e.arm===1+t.x+13*t.y&&e.crush>0),free=t.arms+(t.level||1)-1-held.length
+  for(const e of list.filter(e=>!(e.crush>0)&&!(e.freed===1+t.x+13*t.y)).sort((a,b)=>b.p-a.p).slice(0,Math.max(0,free))){e.arm=1+t.x+13*t.y;e.crush=t.squeeze*(e.kind==='boss'?1:grit(e));if(e.kind!=='boss')e.freed=e.arm;e.grit=(e.grit||0)+1;e.hold={x:t.x,y:t.y};held.push(e)}
+  if(!held.length)return false
+  t.n++;const d=this.power(t);for(const e of held)this.strike(t,e,d);return true
+ }
+ if(t.mode==='mine'){
+  const from=t.x+13*t.y;if(this.mines.filter(m=>m.from===from).length>=t.mines)return false
+  const free=[...this.pathSet].map(k=>k.split(',').map(Number)).filter(([x,y])=>Math.hypot(x-t.x,y-t.y)<=range&&!this.mines.some(m=>m.x===x&&m.y===y))
+  if(!free.length)return false
+  const [x,y]=free[Math.floor(this.die()*free.length)];this.mines.push({x,y,from});return true
+ }
+ const list=this.enemies.filter(a=>alive(a)&&reach(t,a)&&this.sees(t,a)&&distance(t,a)<=range&&!(t.near&&distance(t,a)<t.near))
+ if(!list.length)return false
+ t.n++;const luck=t.cloud?1:this.luck(t);t.lucky=luck>2;let d=this.power(t)*luck
+ if(t.ley)d*=1+this.mana/100
+ if(t.tempered){d*=t.tempered;t.tempered=0;this.casts.push({bolt:true,el:'Storm',x:t.x,y:t.y,r:.6,age:0})}
+ if(t.arsenal)d+=(t.arsenal+.1*(t.level-1))*this.towers.reduce((n,b)=>n+(b!==t&&b.damage?this.power(b):0),0)
+ if(t.vigil)t.alarm=Math.min(1,Math.max(...this.enemies.map(e=>alive(e)?e.p/(e.route.length-1):0)))**2
+ if(t.heat&&(t.hot=(t.hot||0)+1)>=t.heat[1]){t.hot=0;for(const e of this.enemies)if(alive(e)&&distance(t,e)<=3)this.strike(t,e,d*(t.heat[2]+2*(t.level-1)),false);this.casts.push({burst:true,el:'Fire',x:t.x,y:t.y,r:2.4,age:0},{soft:true,el:'Storm',x:t.x,y:t.y,r:3,age:0})}
+ if(t.charge){d*=1+Math.min(t.charge[1],(t.idle||0)*t.charge[0]);t.idle=0}
+ if(t.mode==='cast')return this.spell(t,list,d)
+ if(t.mana&&t.n%t.mana===0)this.mana=Math.min(this.cap,this.mana+1)
+ if(t.swap&&this.elapsed>=(t.beat||0)){
+  const e=list.filter(e=>e.kind!=='boss'&&!e.steady&&!(e.lift>0)).sort((a,b)=>b.p-a.p)[0],z=e&&this.enemies.filter(a=>alive(a)&&a.route===e.route).sort((a,b)=>a.p-b.p)[0]
+  if(e&&z!==e&&e.p-z.p>1){this.casts.push({leap:true,el:'Arcane',x:z.x,y:z.y,tx:e.x,ty:e.y,r:.6,age:0});back(e,e.p-z.p);t.beat=this.elapsed+t.swap-(t.level-1)}
+ }
+ if(t.mode==='pulse'){for(const e of list)this.strike(t,e,d);this.casts.push({soft:true,el:t.element,x:t.x,y:t.y,r:range,age:0});return true}
+ const q=t.priority||(t.global?'strong':'first'),rank=a=>q==='strong'?a.hp:q==='weak'?-a.hp:q==='last'?-a.p:a.p
+ const pref=a=>(t.airX&&a.kind==='air'||t.bossX>1&&a.kind==='boss')&&!t.priority?1e9:0
+ list.sort((a,b)=>rank(b)+pref(b)-rank(a)-pref(a))
+ if(t.focus){
+  const held=list.find(a=>a.id===t.lock)||(t.eye2?list.slice().sort((a,b)=>distance(a,t.eye2)-distance(b,t.eye2))[0]:list[0])
+  list.splice(list.indexOf(held),1);list.unshift(held);t.lock=held.id;t.eye2={x:held.x,y:held.y};d*=1+Math.min(t.focus[1]+l1(t),(t.loaded||0)*t.focus[0])
+ }
+ const targets=list.slice(0,t.multi||1)
+ for(const e of targets){
+  let n=d
+  if(t.ramp){t.ramped=t.lock===e.id?Math.min(t.ramp[1],t.ramped+t.ramp[0]):t.ramped*(t.carry||0);t.lock=e.id;n*=1+t.ramped}
+  if(!t.focus)this.shots.push({x:t.x,y:t.y,tx:e.x,ty:e.y,age:0,color:t.color,kind:t.kind})
+  const {x,y}=e
+  const chilled=t.steam&&e.slow>0
+  this.strike(t,e,n)
+  if(t.steam){
+   if(chilled){e.slow=0;for(const a of this.enemies)if(alive(a)&&distance(a,{x,y})<=t.steam[0])this.strike(t,a,n*(t.steam[1]+.4*(t.level-1)),false);this.casts.push({steam:true,el:'Frost',x,y,r:t.steam[0],age:0})}
+   else chill(e,3)
+  }
+  if(t.gas&&this.effects.filter(q=>q.kind==='gas'&&q.from===t.x+13*t.y).length<4)this.effects.push({kind:'gas',x,y,size:.7,left:t.gas+1.5*(t.level-1),age:0,next:.1,d:n,from:t.x+13*t.y})
+  if(t.surge)for(const a of this.enemies)if(a!==e&&a.wet>0&&alive(a)){this.strike(t,a,n*t.surge,false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:'chain',hop:true})}
+  if(t.overkill)for(let left=-e.hp*(t.overkill+.2*(t.level-1)),from=e,i=0;left>1&&i<12;i++){const a=this.enemies.filter(alive).sort((a,b)=>b.hp-a.hp)[0];if(!a)break;const had=a.hp;this.shots.push({x:from.x,y:from.y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true});this.hurt(a,left);left-=had;from=a}
+  if(t.burn)for(let i=0;i<(t.trail||1);i++){const at=i?spotOn(e.route,e.p-i):{x,y};this.fires.push({x:at.x,y:at.y,time:t.burn[1],dps:n*t.burn[0],from:t.x+13*t.y,...(t.element==='Venom'?{acid:true}:{})})}
+  if(t.icefloor)this.fires.push({x,y,time:t.icefloor,dps:0,wall:true,frost:true})
+  if(t.shrapnel){this.enemies.filter(a=>a!==e&&alive(a)&&reach(t,a)&&distance(a,e)<2.2).slice(0,t.shrapnel[0]).forEach(a=>{this.strike(t,a,n*t.shrapnel[1],false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})})}
+  if(t.link&&!(e.linkTime>0)){const id=this.dice=((this.dice||0)+1)>>>0;for(const a of [e,...this.enemies.filter(a=>a!==e&&alive(a)&&!(a.linkTime>0)&&distance(a,e)<3).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,t.link[0]-1)]){a.linked=id;a.linkTime=t.link[2];a.share=t.link[1]+.05*(t.level-1)}}
+  if(t.icewall&&t.n%t.icewall[0]===0&&e.kind!=='air'){const c=e.route[Math.floor(e.p)+2],from=t.x+13*t.y;if(c&&Math.floor(e.p)+3<e.route.length&&!this.blocks.some(b=>b.x===c[0]&&b.y===c[1])&&this.blocks.filter(b=>b.ice&&b.from===from).length<3){const hp=t.icewall[1]+1.5*(t.level-1);this.blocks.push({from,ice:true,x:c[0],y:c[1],guard:false,hp,max:hp,cd:0,age:0,held:0})}}
+  if(t.rail){const dx=x-t.x,dy=y-t.y,len=Math.hypot(dx,dy)||1,far={x:t.x+dx/len*16,y:t.y+dy/len*16};let k=1;this.enemies.filter(a=>a!==e&&alive(a)&&lineDistance(a,t,far)<.5).sort((a,b)=>distance(t,a)-distance(t,b)).forEach(a=>{k+=t.rail;this.strike(t,a,n*k,false)});this.shots.at(-1).tx=far.x;this.shots.at(-1).ty=far.y}
+  if(t.splash)for(const a of this.enemies)if(a!==e&&alive(a)&&reach(t,a)&&Math.hypot(a.x-x,a.y-y)<=t.splash[0])this.strike(t,a,n*t.splash[1],false)
+  if(t.chain2)this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,e)<2.4).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,t.chain2[0]+(t.dusk&&!this.night(t)?2:0)).forEach(a=>{this.strike(t,a,n*t.chain2[1],false);this.shots.push({x,y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})})
+  if(t.pierce){const dx=x-t.x,dy=y-t.y,len=Math.hypot(dx,dy)||1,far={x:t.x+dx/len*(range+.6),y:t.y+dy/len*(range+.6)}
+   this.enemies.filter(a=>a!==e&&alive(a)&&reach(t,a)&&lineDistance(a,t,far)<.5).sort((a,b)=>distance(t,a)-distance(t,b)).slice(0,t.pierce[0]).forEach(a=>this.strike(t,a,n*t.pierce[1],false))}
+ }
+ return true
+}
+pets(dt){
+ for(const pet of this.allies){
+  pet.time-=dt;pet.cd-=dt;const walks=pet.bones||pet.thrall;if(walks)pet.age+=dt
+  const t=pet.owner<0?null:this.towers.find(a=>a.x+a.y*13===pet.owner)
+  if(pet.owner>=0&&!t){pet.time=0;continue}
+  let e=null;for(const a of this.enemies)if(alive(a)&&(!t||reach(t,a))&&(!e||(pet.second?a.hp>e.hp:a.p>e.p)))e=a
+  if(walks){let d=9;for(const a of this.enemies)if(alive(a)&&(!t||reach(t,a))&&distance(pet,a)<d){d=distance(pet,a);e=a}}
+  if(!e)continue
+  // Skeletons surround their victim, everything else flies straight at it.
+  const seat=(pet.seat||0)*2.1+pet.owner,goal=walks?{x:e.x+Math.cos(seat)*.5,y:e.y+Math.sin(seat)*.5}:e,n=Math.max(.001,distance(pet,goal)),f=Math.min(1,dt*(walks?4:7)/n)
+  pet.x+=(goal.x-pet.x)*f;pet.y+=(goal.y-pet.y)*f;if(walks)pet.look=n<.35?Math.atan2(e.x-pet.x,e.y-pet.y):null
+  if(pet.time<=0||pet.cd>0||n>1.3)continue
+  const might=walks?1+this.trait('undead'):1
+  this.source=t||this.guardian;pet.cd=t?this.rateOf(t):1
+  if(t){t.n++;if(walks)e.by=pet.owner;this.strike(t,e,this.power(t)*(t.moon?.17:1)*(pet.champ?2:1)*might);if(t.rebirth)for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=1)this.strike(t,a,this.power(t)*.6,false)}
+  else{if(walks)e.by=-2;this.hurt(e,pet.damage*might*(pet.champ?2:1));if(pet.kind==='Frost')chill(e,1.3);if(pet.kind==='Light')e.mark=2;if(pet.kind==='Venom')infect(e,pet.damage*.5);if(pet.kind==='Stone')stun(e,.3)}
+  this.shots.push({x:pet.x,y:pet.y,tx:e.x,ty:e.y,age:0,color:elements[pet.kind].color,kind:'arcane',pet:true});this.source=null
+ }
+ for(const a of this.allies)if(a.thrall&&a.time<=0&&a.owner>=0){const t=this.towers.find(t=>t.x+t.y*13===a.owner);if(t?.lastBreath){this.source=t;for(const e of this.enemies)if(alive(e)&&distance(e,a)<1.4)this.strike(t,e,this.power(t)*t.lastBreath);this.source=null;this.casts.push({burst:true,el:'Shadow',x:a.x,y:a.y,r:1.1,age:0})}}
+ this.allies=this.allies.filter(a=>a.time>0)
+}
+// A new skeleton climbs out. With a full crew, the one that has been up longest stays longer.
+raise(t){
+ const own=t.x+t.y*13,crew=this.allies.filter(a=>a.owner===own)
+ if(crew.length>=(t.cap||graveCap)){crew.sort((a,b)=>a.time-b.time)[0].time=9*(1+this.trait('restless'));return}
+ this.allies.push({owner:own,kind:t.element,bones:true,age:0,seat:t.seat=((t.seat||0)+1)%3,x:t.x+(crew.length-1)*.22,y:t.y,cd:0,time:9*(1+this.trait('restless'))})
+}
+// Everything that a death sets off through hybrids, masteries and ways.
+wake(e){
+ const near=(r,f)=>this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,e)<=r&&(!f||f(a))).sort((a,b)=>distance(a,e)-distance(b,e)),from=this.source,boom=(el,r)=>this.casts.push({burst:true,el,x:e.x,y:e.y,r,age:0})
+ const killer=this.towerAt(e.last),regular=e.kind!=='boss'
+ if(e.charge>0){const t=this.towerAt(e.chargeBy);if(t){this.source=t;for(const a of near(2.4).slice(0,t.charged[0])){this.strike(t,a,this.power(t)*t.charged[1],false);this.shots.push({x:e.x,y:e.y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})}boom('Storm',.8);this.source=from}}
+ if(killer?.focus)killer.loaded=(killer.loaded||0)+1
+ if(killer){if(killer.again)killer.cd=0;if(killer.tithe)this.mana=Math.min(this.cap,this.mana+killer.tithe)}
+ if(e.lantern){const q=e.lantern,t=this.towerAt(q.by);if(t&&q.n<t.lantern[1]){const a=this.enemies.filter(a=>a!==e&&alive(a)&&!a.lantern).sort((a,b)=>distance(a,e)-distance(b,e))[0]||near(99)[0];if(a){a.lantern={by:q.by,n:q.n+1,d:q.d*1.25};this.source=t;this.strike(t,a,q.d*1.25,false);this.source=from;this.casts.push({leap:true,el:'Light',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.4,age:0})}}}
+ for(const q of this.effects)if(q.kind==='typhoon'&&distance(q,e)<=q.size)q.size=Math.min(2.6,q.size+.05)
+ if(killer?.rebirth&&++killer.loaded>=killer.rebirth[0]-2*(killer.level-1)){
+  killer.loaded=0;const pet=this.allies.find(a=>a.owner===killer.x+13*killer.y)||e;this.source=killer;for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,pet)<=2.2)this.strike(killer,a,this.power(killer)*killer.rebirth[1],false);this.source=from
+  this.casts.push({burst:true,el:'Fire',x:pet.x,y:pet.y,r:2.2,age:0})}
+ for(const t of this.towers){
+  if(t.blocked>0)continue
+  if(t.dynamo&&distance(t,e)<=this.rangeOf(t))t.loaded++
+  if(t.clay&&regular&&!e.minion&&distance(t,e)<=this.rangeOf(t)&&(t.loaded=(t.loaded||0)+1)>=t.clay[0]){
+   const mine=t.x+13*t.y,c=e.route[Math.round(e.p)];if(e.p>1.5&&e.p<e.route.length-3&&!this.blocks.some(b=>b.x===c[0]&&b.y===c[1])&&this.blocks.filter(b=>b.clay&&b.from===mine).length<4){t.loaded=0;const hp=t.clay[1]+4*(t.level-1);this.blocks.push({from:mine,ice:true,clay:true,x:c[0],y:c[1],guard:false,hp,max:hp,cd:0,age:0,held:0});this.casts.push({burst:true,el:'Fire',x:c[0],y:c[1],r:.5,age:0})}}
+  if(t.corpse&&regular&&e.kind!=='air'&&distance(t,e)<=this.rangeOf(t)){
+   const c=e.route[Math.round(e.p)],mine=t.x+13*t.y;if(e.p>1.5&&e.p<e.route.length-3&&!this.blocks.some(b=>b.x===c[0]&&b.y===c[1])&&this.blocks.filter(b=>b.ice&&b.from===mine).length<3){const hp=t.corpse+t.level-1;this.blocks.push({from:mine,ice:true,corpse:e.kind,x:c[0],y:c[1],guard:false,hp,max:hp,cd:0,age:0,held:0})}}
+  if(t.colossus&&!e.minion&&++t.loaded>=t.colossus-3*(t.level-1)){t.loaded=0;const p=e.route.length-1.1;this.effects.push({kind:'colossus',route:e.route,p,left:60,age:0,next:.2,d:this.power(t),from:t.x+13*t.y,...spotOn(e.route,p)})}
+  if(t.knell&&!e.minion&&++t.loaded>=t.knell[0]){t.loaded=0;this.source=t;for(const a of this.enemies)if(a!==e&&alive(a))this.hurt(a,a.max*(a.kind==='boss'?.01:t.knell[1]+.02*(t.level-1)));this.source=from;this.casts.push({toll:true,el:'Shadow',x:t.x,y:t.y,r:7,age:0})}
+  if(t.pyre&&regular&&distance(t,e)<=this.rangeOf(t))this.fires.push({x:e.x,y:e.y,time:t.pyre[1],dps:e.max*t.pyre[0]*(1+.25*(t.level-1)),from:t.x+13*t.y})
+  if(t.cheer&&distance(t,e)<=t.range)for(const a of this.towers)if(a!==t&&distance(a,t)<=t.range)a.cheer2=2
+  if(t.reap&&!e.minion&&distance(t,e)<=this.rangeOf(t)&&++t.loaded>=t.reap[0]){t.loaded=0;const a=this.enemies.filter(alive).sort((a,b)=>b.hp-a.hp)[0];if(a){this.source=t;this.strike(t,a,this.power(t)*t.reap[1],false);this.casts.push({bolt:true,el:'Storm',x:a.x,y:a.y,r:.7,age:0});this.source=from}}
+ }
+ if(this.way==='')return
+ const n=k=>this.trait(k)
+ if(n('killMana'))this.mana=Math.min(this.cap,this.mana+n('killMana'))
+ if(n('wildfire')&&e.scorched)this.fires.push({x:e.x,y:e.y,time:3,dps:e.max*(regular?.05:.004)})
+ if(n('airBlast')&&regular&&(e.kind==='air'||e.ground==='air')){for(const a of near(1.6))this.hurt(a,e.max*n('airBlast'));boom('Fire',1.2)}
+ if(n('shatter')&&regular&&(e.slow>0||e.stun>0)){for(const a of near(1.4+n('shardReach'))){this.hurt(a,e.max*n('shatter'));if(n('shardChill'))chill(a,n('shardChill'))}boom('Frost',.9)}
+ if(n('contagion')&&e.tox>0&&!e.plague)for(const a of near(1.8,a=>!a.mech).slice(0,n('contagion'))){infect(a,Math.min(e.max*.5,e.tox*.45),e.toxBy);this.casts.push({leap:true,el:'Venom',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.4,age:0})}
+ if(n('court')&&!e.minion&&++this.deaths%n('court')===0){this.dragon(e.route,soldier(this,this.wave)*.9*(1+.03*this.trophies),-1,1);Object.assign(this.effects.at(-1),{court:true,hoard:n('hoard'),fire:n('dragonfire')})}
+ if(n('markJump')&&e.mark>0)for(const a of near(2.4).slice(0,n('markJump')))a.mark=Math.max(a.mark||0,4)
+ if(n('host')&&regular&&!e.minion&&(e.champion&&n('captains')||++this.deaths%n('host')===0))this.allies.push({owner:-1,kind:'Shadow',thrall:e.ground||e.kind,champ:!!e.champion,age:0,seat:this.deaths%3,x:e.x,y:e.y,cd:.4,time:10*(1+n('restless')),damage:soldier(this,this.wave)*.3*(1+.03*this.trophies)})
+}
+fell(e){
+ const regular=e.kind!=='boss',from=this.source
+ if(e.plague&&!e.minion){
+  const t=this.towers.find(t=>1+t.x+13*t.y===e.plague)
+  if(t)for(const a of this.enemies.filter(a=>alive(a)&&!a.mech&&distance(a,e)<=t.plague[1]).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,t.plague[0])){
+   infect(a,Math.min(e.max*.5,e.tox*t.plague[2]),e.plague);a.plague=e.plague;this.casts.push({leap:true,el:'Venom',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.4,age:0})}
+ }
+ if(regular&&(e.slow>0||e.stun>0)){
+  const t=this.towers.filter(t=>t.shatter&&!(t.blocked>0)&&distance(t,e)<=this.rangeOf(t)).sort((a,b)=>b.level-a.level)[0]
+  if(t){this.source=t;this.casts.push({burst:true,el:'Frost',x:e.x,y:e.y,r:t.shatter[0]*.7,age:0})
+   for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=t.shatter[0])this.hurt(a,e.max*t.shatter[1]*(1+.25*(t.level-1)));this.source=from}
+ }
+ if(regular&&!e.minion)for(const t of this.towers)if(t.thralls&&!(t.blocked>0)&&(e.by===t.x+13*t.y||distance(t,e)<=this.rangeOf(t))){
+  const own=t.x+13*t.y,crew=this.allies.filter(a=>a.owner===own);if(crew.length>=t.thralls+t.level-1)continue
+  this.allies.push({owner:own,kind:t.element,thrall:e.ground||e.kind,champ:!!e.champion,age:0,seat:t.seat=((t.seat||0)+1)%3,x:e.x,y:e.y,cd:.4,time:t.last*(1+this.trait('restless'))});break
+ }
+ if(regular&&!e.minion)for(const t of this.towers)if(t.moon&&!(t.blocked>0)&&(t.loaded=(t.loaded||0)+1)%2===0){
+  const own=t.x+13*t.y;if(this.allies.filter(a=>a.owner===own).length<t.moon+3*(t.level-1))this.allies.push({owner:own,kind:t.element,thrall:e.ground||e.kind,champ:!!e.champion,age:0,seat:t.seat=((t.seat||0)+1)%3,x:e.x,y:e.y,cd:.4,time:10*(1+this.trait('restless'))})}
+ this.wake(e)
+ for(const t of this.towers){
+  if(t.blocked>0||!(t.feast||t.souls!==undefined&&t.mode==='grave')||distance(t,e)>this.rangeOf(t)&&!(t.mode==='grave'&&e.by===t.x+t.y*13))continue
+  if(t.feast)t.feed=Math.min(t.feast[1],(t.feed||0)+t.feast[0])
+  else if(!e.minion){t.harvest=(t.harvest||0)+1;if(t.harvest>=this.blueprint(t.id).souls){t.harvest=0;this.raise(t)}}
+ }
+ if(!e.morph&&e.role==='Splitter'){this.child(e);this.child(e)}
+ if(this.wave%40===20){const boss=this.enemies.find(a=>a.kind==='boss'&&a.hp>0);if(boss&&!(boss.blight>0||poisoned(boss)))boss.hp=Math.min(boss.max,boss.hp+boss.max*.04)}
+}
+tick(dt){
+ if(this.done)return
+ this.shots=this.shots.filter(s=>(s.age+=dt)<.18);this.casts=this.casts.filter(c=>(c.age+=dt)<.6)
+ if(!this.active)return
+ this.elapsed+=dt;this.clock+=dt
+ for(const q of this.echoes)if((q.time-=dt)<=0){this.unleash(q.el,q.x,q.y,q.d,q.k);this.casts.push({el:q.el,x:q.x,y:q.y,r:strikes[q.el].radius,age:0})}
+ if(this.echoes.length)this.echoes=this.echoes.filter(q=>q.time>0)
+ this.statues=this.enemies.filter(a=>a.stone&&a.stun>0&&a.hp>0)
+ for(const k in this.waits)if(this.waits[k]>0)this.waits[k]=Math.max(0,this.waits[k]-dt)
+ if((this.trickle+=dt*.7)>=1){this.trickle-=1;this.mana=Math.min(this.cap,this.mana+1)}
+ const plan=themeFor(this,this.wave)
+ for(const b of this.bombs)if((b.time-=dt)<=0){const t=this.towerAt(b.from);this.source=t||this.guardian;for(const a of this.enemies)if(alive(a)&&distance(a,b)<=b.radius&&(!t||reach(t,a)))if(t)this.strike(t,a,b.blast);else this.hurt(a,b.blast);this.source=null;this.fires.push({x:b.x,y:b.y,time:3,dps:b.strike*.12,...(t?{from:b.from-1}:{})})
+  if(b.crater){const [x,y]=b.tile;if(!this.blocks.some(a=>a.x===x&&a.y===y))this.blocks.push({from:b.from-1,ice:true,crater:true,x,y,guard:false,hp:b.crater,max:b.crater,cd:0,age:0,held:0})}}
+ if(this.bombs.length)this.bombs=this.bombs.filter(b=>b.time>0)
+ const wane=dt/Math.max(.3,1+this.trait('fireTime')),heat=1+this.trait('fireHeat'),tar=this.trait('fireSlow')
+ this.fires=this.fires.filter(f=>(f.time-=f.rock||f.frost?dt:this.relics.includes(0)?wane*.5:wane)>0)
+ this.shields=this.enemies.filter(a=>!a.morph&&a.role==='Shield'&&a.hp>0)
+ for(const a of this.enemies){
+  if(a.blight>0)a.blight-=dt
+  if(a.fracture>0&&(a.fracture-=dt)<=0)a.exposure=0
+  if(a.mark>0)a.mark-=this.trait('markLong')?dt/2:dt
+  a.scorched=false;const from=new Set()
+  for(const f of this.fires)if(distance(a,f)<1.1&&a.kind!=='air'){
+   if(f.wall||tar)chill(a,.35)
+   if(f.frost)continue
+   if(f.from!==undefined){if(from.has(f.from))continue;from.add(f.from);this.source=this.towers.find(t=>t.x+13*t.y===f.from)||null}
+   a.scorched=true;this.hurt(a,f.dps*heat*dt);this.source=null
+  }
+ }
+ if(this.mines.length)this.mines=this.mines.filter(m=>{
+  const t=this.towers.find(t=>t.x+13*t.y===m.from);if(!t)return false
+  const e=this.enemies.find(a=>alive(a)&&a.kind!=='air'&&distance(a,m)<.45);if(!e)return true
+  this.source=t;const d=this.power(t);for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,m)<=t.splash[0])this.strike(t,a,a===e?d:d*t.splash[1])
+  this.source=null;this.casts.push({boom:true,el:t.element,x:m.x,y:m.y,r:t.splash[0],age:0});if(t.minefire)this.fires.push({x:m.x,y:m.y,time:4,dps:d*.15,from:m.from});return false
+ })
+ for(const q of this.storms||[])if((q.next-=dt)<=0){
+  q.next=.5;q.left--;const t=this.towers.find(t=>t.x+13*t.y===q.from);if(!t){q.left=0;continue}
+  this.source=t;for(const a of this.enemies)if(alive(a)&&reach(t,a)&&distance(a,q)<=t.rain[0])this.strike(t,a,q.d)
+  this.source=null;this.casts.push({rain:true,el:t.element,also:t.hybrid,x:q.x,y:q.y,r:t.rain[0],age:0})
+ }
+ if(this.storms?.length)this.storms=this.storms.filter(q=>q.left>0)
+ if(this.blocks.length)this.holdLine(dt)
+ if(this.effects.length)this.travel(dt)
+ this.spawnTimer-=dt
+ while(this.spawnTimer<=0&&this.spawnCount<this.total){
+  if(plan.both&&this.spawnCount%2===0){this.spawn();continue}
+  this.spawn();this.spawnTimer+=(this.veteran&&this.wave>=8?.96:1)*Math.max(.32,.68-this.wave*.008)*(plan.gap||1)*(plan.both?1.9:1)*(this.pact==='horde'?.8:1)
+  if(plan.packs&&this.spawnCount<this.total&&this.spawnCount%Math.ceil(this.total/plan.packs)===0)this.spawnTimer+=3.6
+ }
+ if(this.stasis>0)this.stasis-=dt
+ if(this.tide>0)this.tide-=dt
+ if(this.decree>0)this.decree-=dt
+ for(const t of this.zones||[])if(!(t.blocked>0)){const r=this.rangeOf(t);for(const e of this.enemies)if(distance(t,e)<=r){
+  if(t.bare){e.bare=.15;e.revealed=true;e.blight=Math.max(e.blight||0,.2)}
+  if(t.endless)e.still=.15
+  if(t.flood&&e.kind!=='air'){this.soak(e,.6);if(!e.steady){e.wade=Math.max(e.wading>0?e.wade||0:0,t.flood+.08*(t.level-1));e.wading=.12}if(t.drown&&e.hp>0){this.source=t;this.hurt(e,e.max*t.drown*dt*(e.kind==='boss'?.1:1));this.source=null}}
+  if(t.toll&&!e.paid&&!e.minion){e.paid=true;this.gold+=t.toll+t.level-1;if(t.customs)chill(e,t.customs);this.casts.push({coin:true,el:'Jade',x:e.x,y:e.y,r:.3,age:0})}
+  if(t.bogged&&e.kind!=='air'&&!e.steady&&!e.grim){e.mud=Math.min(e.kind==='boss'?.3:.7,(e.mud||0)+(t.bogged+.03*(t.level-1)+.05)*dt);e.muddy=.15}
+ }}
+ for(const e of this.enemies){
+  if(e.bare>0)e.bare-=dt
+  if(e.still>0)e.still-=dt
+  if(e.muddy>0)e.muddy-=dt
+  if(e.wading>0)e.wading-=dt
+  if(e.wet>0)e.wet-=dt
+  if(e.gilded>0)e.gilded-=dt
+  if(e.crush>0)e.crush-=dt
+  if(e.mud>0)e.mud=Math.max(0,e.mud-.05*dt)
+  if(e.morph>0){e.morph=Math.max(0,e.morph-dt);if(!e.morph){e.hexed=false;if(e.rage)e.speed*=1.8}}else if(e.hp>0&&!(e.bare>0&&e.kind!=='boss'))special(this,e,dt)
+  if(e.tox>0){const quick=e.hasty>0,part=e.tox*(1-Math.exp(-dt/(quick?1.1:2.2))),n=part*(quick?1.4:1);if(!(e.still>0))e.tox-=part;if(quick)e.hasty-=dt;this.source=e.toxBy?this.towers.find(t=>1+t.x+13*t.y===e.toxBy)||null:null;this.hurt(e,Math.min(n,Math.max(0,e.hp)));this.source=null}
+  e.poisonTime=poisoned(e)?.3:0
+  if(e.verdict>0&&(e.verdict-=dt)<=0&&e.hp>0){const t=this.towerAt(e.verdictBy);if(t){this.source=t;this.hurt(e,e.tally*(t.verdict[1]+.1*(t.level-1)));this.source=null;this.casts.push({burst:true,el:'Light',x:e.x,y:e.y,r:.8,age:0})}}
+  if(e.charge>0)e.charge-=dt
+  if(e.linkTime>0&&(e.linkTime-=dt)<=0)e.linked=0
+  if(this.way!==''&&e.hp>0){
+   const slim=e.kind==='boss'?.1:1
+   if(e.torn>0){if(this.trait('torn'))this.hurt(e,e.max*this.trait('torn')*e.torn*slim);e.torn=0}
+   if(e.wet>0&&this.trait('drowning'))this.hurt(e,e.max*this.trait('drowning')*dt*slim)
+   if(e.slow>0&&this.trait('frostbite'))this.hurt(e,e.max*this.trait('frostbite')*dt*slim)
+   if(this.trait('lethargy')&&poisoned(e))chill(e,.3)
+   if(this.trait('terror')&&e.hp<e.max*.4)chill(e,.3)
+   if(this.trait('burst')&&e.kind!=='boss'&&e.tox>=e.hp){const n=e.tox*this.trait('burst'),t=this.towerAt(e.toxBy);this.source=t;for(const a of this.enemies)if(a!==e&&alive(a)&&distance(a,e)<=1.3+this.trait('burstReach')){this.hurt(a,n)}this.hurt(e,e.hp*2);this.source=null;this.casts.push({burst:true,el:'Venom',x:e.x,y:e.y,r:1,age:0})}
+  }
+  if(e.hp<=0)continue
+  if(e.drum>0)e.drum-=dt
+  if(e.seen>0)e.seen-=dt
+  if(e.regen&&e.hp<e.max&&!(e.poisonTime>0||e.blight>0||e.mark>0||e.scorched))e.hp=Math.min(e.max,e.hp+e.max*e.regen*dt)
+  if(!(e.still>0))e.slow=Math.max(0,e.slow-dt);e.stun=Math.max(0,e.stun-dt);e.age+=dt
+  if(!e.stun)e.ice=e.stone=e.jade=false
+  if(e.flew>0&&(e.flew-=dt)<=0){e.kind='air';e.ground=''}
+  if(e.caught>0)e.caught-=dt
+  if(e.lift>0&&(e.lift-=dt)<=0){
+   e.kind=e.ground;e.lift=0;const t=this.towers.find(t=>t.x+13*t.y===e.dropBy)
+   if(t){this.source=t;this.strike(t,e,e.drop);this.source=null;this.casts.push({soft:true,el:'Wind',x:e.x,y:e.y,r:.6,age:0})}
+   if(e.hp<=0)continue
+  }
+  // Patience runs out: after 75 s on the field nothing holds an enemy any more, so no wave can stall.
+  if(e.age>75&&!e.steady&&e.kind!=='boss'){e.steady=e.grim=true;e.stun=e.fear=e.caught=e.drag=0}
+  let halt=e.stun>0||e.lift>0||e.caught>0||e.crush>0&&e.kind!=='boss'&&!e.steady&&!e.grim
+  if(this.tide>0&&e.kind!=='air'){this.soak(e,.6);if(!e.steady&&e.kind!=='boss'&&!e.grim){if(!halt)e.p=Math.max(0,e.p-.5*dt);halt=true}else if(e.kind==='boss')chill(e,.3)}
+  if(e.drag>0){const n=Math.min(e.drag,dt*7);e.drag-=n;e.p=Math.max(0,e.p-n);halt=true}
+  if(e.mad>0&&!e.grim){e.mad-=dt;halt=true;let a=null,d=2;for(const b of this.enemies)if(b!==e&&alive(b)&&distance(b,e)<d){d=distance(b,e);a=b}const t=this.towerAt(e.madBy);if(a&&t){this.source=t;this.hurt(a,e.max*t.mad[1]*dt);this.source=null}}
+  if(this.stasis>0&&e.kind!=='boss')halt=true
+  if(e.fear>0){e.fear-=dt;if(!halt)e.p=Math.max(0,e.p-e.speed*.8*dt);halt=true}
+  const wall=(this.blocks.length||this.statues.length)&&e.kind!=='air'&&!e.drag&&!e.grim?this.barrier(e):null;e.wall=!!wall
+  if(wall){if(wall.max&&wall.route)halt=true;else{wall.held++;const t=wall.guard||wall.ice?null:this.towers.find(t=>t.x+13*t.y===wall.from);if(t?.thorns){this.source=t;this.hurt(e,e.max*t.thorns*dt*(e.kind==='boss'?.1:1));this.source=null}}if(!halt)wall.hp-=dt*(e.kind==='boss'?14:e.champion?3:e.kind==='armor'?1.6:1);halt=true}
+  if(!halt)e.p+=e.speed*this.pace(e)*(e.drum>0?1.45:1)*(e.hexed?.65:1)*(1-(e.mud||0))*(this.stasis>0?.5:1)*dt
+  if(e.p>=e.route.length-1&&this.dawnLeft>0&&e.kind!=='boss'&&e.role!=='Carrier'){const t=this.towers.find(t=>t.dawn);if(t)this.sunrise(t,e)}
+  if(e.p>=e.route.length-1&&this.returns>0&&e.kind!=='boss'&&e.role!=='Carrier'){this.returns--;this.casts.push({leap:true,el:'Light',x:e.route[0][0],y:e.route[0][1],tx:e.x,ty:e.y,r:.8,age:0});e.p=0;e.hp*=.7;e.tox=0}
+  if(e.p>=e.route.length-1){
+   e.escaped=true;if(e.role==='Carrier')continue
+   const leak=e.role||({normal:'Raiders',armor:'Armored',air:'Flyers',boss:'Boss',shadow:'Shadow'})[e.kind]
+   this.leaks[leak]=(this.leaks[leak]||0)+1;if(e.kind!=='boss'&&this.wardLeft>0){this.wardLeft--;const w=this.towers.find(t=>t.wrath);if(w){this.source=w;for(const a of this.enemies)if(alive(a))this.hurt(a,a.max*(a.kind==='boss'?.02:w.wrath));this.source=null}continue}
+   this.lives-=e.kind==='boss'?(this.wave===40&&!this.endless?this.lives:5):this.pact==='glass'?3:1;continue
+  }
+  const i=Math.floor(e.p),f=e.p-i,[x,y]=e.route[i],[nx,ny]=e.route[i+1];e.x=x+(nx-x)*f;e.y=y+(ny-y)*f
+ }
+ if(this.blocks.length)this.clearRubble()
+ for(const t of this.towers){
+  if(t.cheer2>0)t.cheer2-=dt
+  if(t.boost?.safe)t.blocked=0
+  if(t.feathers&&this.elapsed>=(t.beat||0)){t.beat=this.elapsed+t.feathers[0];const key=1+t.x+13*t.y;this.source=t;for(const e of this.enemies)if(e.quills&&e.quillBy===key&&alive(e)){const n=e.quills;e.quills=0;this.hurt(e,this.power(t)*t.feathers[1]*n*this.factor(t,e));this.shots.push({x:e.x,y:e.y,tx:t.x,ty:t.y,age:0,color:t.color,kind:t.kind,hop:true})}this.source=null}
+  if(t.rally&&t.oath>=t.rally[0]){t.oath=0;t.n++;this.source=t;for(const e of this.enemies)if(alive(e)&&distance(t,e)<=this.rangeOf(t)){this.strike(t,e,this.power(t)*t.rally[1],false)}this.source=null;this.casts.push({soft:true,el:'Light',x:t.x,y:t.y,r:this.rangeOf(t),age:0})}
+  if(t.blocked>0){t.blocked=Math.max(0,t.blocked-dt);continue}
+  if(t.mode==='pet'&&this.allies.filter(a=>a.owner===t.x+t.y*13).length<(t.brood||1))this.allies.push({owner:t.x+t.y*13,kind:t.element,second:this.allies.some(a=>a.owner===t.x+t.y*13),ash:!!t.rebirth,x:t.x,y:t.y,cd:0,time:1e6})
+  if(t.mode==='grave'&&!t.risen&&this.enemies.some(a=>alive(a)&&reach(t,a)&&distance(t,a)<=this.rangeOf(t))){t.risen=true;this.raise(t)}
+  if(t.ultimate)this.reign(t,dt)
+  if(t.rite&&this.elapsed>=(t.beat||0)){this.source=t;if(this.rite(t))t.beat=this.elapsed+t.rite[1];this.source=null}
+  if(!['shot','pulse','hold','cast','mine','wall','squad','grasp'].includes(t.mode))continue
+  if(t.charge)t.idle=(t.idle||0)+dt
+  t.cd=Math.max(0,t.cd-dt);if(t.cd>0)continue
+  this.source=t;if(this.fire(t)){for(const m of this.towers)if(m.image?.includes(1+t.x+13*t.y)&&!(m.blocked>0)){const f=t.force||1,n=t.n;t.force=f*(m.mirror+.1*(m.level-1));this.source=m;const ran=this.fire(t);t.force=f;t.n=n;this.source=t;if(ran)this.casts.push({leap:true,el:'Water',x:t.x,y:t.y,tx:m.x,ty:m.y,r:.3,age:0})}
+   t.cd=this.rateOf(t)*(t.full?2:1);t.full=false;if(this.oaths)for(const a of this.towers)if(a.rally&&a!==t&&distance(a,t)<=2.2)a.oath=(a.oath||0)+1}this.source=null
+ }
+ if(this.allies.length)this.pets(dt)
+ // A death can kill others: keep going until nobody new has fallen.
+ for(let more=true;more;){more=false;for(const e of this.enemies.slice())if(!e.escaped&&e.hp<=0&&!e.fallen){e.fallen=true;more=true;this.fell(e)}}
+ const rich=this.towers.reduce((n,t)=>n+(t.bounty||0),0)
+ this.enemies=this.enemies.filter(e=>{if(e.escaped)return false;if(e.hp<=0){if(e.gilded>0)e.reward*=2;const by=this.towerAt(e.last);if(by?.coin)this.gold+=by.coin;this.gold+=e.reward;if(rich)this.gain=(this.gain||0)+e.reward*rich;this.kills++;return false}return true})
+ if(this.gain>=1){this.gold+=Math.floor(this.gain);this.gain%=1}
+ if(this.lives<=0){this.lives=0;this.done=true;this.active=false;this.result='lost';return}
+ if(this.spawnCount>=this.total&&!this.enemies.length){this.fires=[];this.bombs=[];this.storms=[];this.effects=[];this.echoes=[];this.allies=[];this.active=false;this.settle()}
+}
+settle(){
+ const heal=this.lives<25&&this.challenge!=='one'&&(this.trait('mend')&&this.wave%this.trait('mend')===0||this.towers.some(t=>t.heal&&t.since<this.wave&&this.wave%t.heal===0))
+ if(heal)this.lives++
+ const boss=this.wave%5===0
+ if(boss)this.wood++
+ for(const t of this.towers)if(t.koi){const leak=Object.keys(this.leaks||{}).length;t.feed=Math.max(0,Math.min(t.koi[1],(t.feed||0)+(leak?-3*t.koi[0]:t.since<this.wave?t.koi[0]:0)))}
+ this.reward();const won=this.closePact(),pay=45+this.wave*3
+ this.gold+=pay
+ this.message='Wave '+this.wave+' cleared! +'+(pay+(this.income||0))+' gold.'+(boss?' +1 wood.':'')+(heal?' +1 life.':'')+won
+ if(this.wave>5&&this.wave<20&&this.towers.length&&!this.towers.some(t=>t.damage&&t.hits!=='g'))this.message+=this.wave<9?' Flyers come from wave 10, and none of your towers can hit them yet.':' None of your towers can hit flyers!'
+ if(this.wave===40&&!this.endless){this.done=true;this.result='won'}
+}
+}
+const plain=g=>({...g,types:null,shields:null,zones:null,source:null,rules:null,statues:null,pathSet:null,routes:null,preview:null,shots:[],casts:[]})
+// Rebuilds a run from saved data. Tower numbers always come from the current roster.
+// Only what happened to a tower is kept from a save. Its abilities always come from the current roster.
+const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2'.split(' '))
+function revive(data){
+ const g=Object.assign(new Game(data.gov,data.veteran),data)
+ g.types=catalogFor(data.gov);setupMap(g,data.map);g.shots=[];g.casts=[]
+ for(const el of g.halls)g.picks[el]??=[el+3,el+4]
+ g.rules=null;g.towers=g.towers.filter(t=>g.blueprint(t.id));for(const t of g.towers)g.shape(t)
+ // A map may have been redrawn since the save: towers now standing on the road are paid back in full.
+ g.towers=g.towers.filter(t=>{const on=g.pathSet.has(t.x+','+t.y);if(on)g.gold+=t.spent;return !on})
+ g.layout();return g
+}
+const copyPlan=game=>revive(JSON.parse(JSON.stringify(plain(game))))
+function practice(gov,veteran,map,wave=10){
+ const game=new Game(gov,veteran);setupMap(game,map)
+ game.training=true;game.gold=20000;game.wood=20;game.mana=100;game.wave=Math.min(40,Math.max(1,Math.trunc(wave)||1))-1
+ return game
+}
+function outcome(before,after){
+ const actors=after.towers.filter(t=>t.waveDamage>0).sort((a,b)=>b.waveDamage-a.waveDamage),hits=Object.entries(after.leaks||{}).sort((a,b)=>b[1]-a[1])
+ return {wave:after.wave,loss:after.result==='lost',leaks:hits.reduce((s,x)=>s+x[1],0),breach:hits.map(([n,c])=>c+' × '+n).join(', '),kills:after.kills-before.kills,elapsed:Math.round((after.elapsed-before.elapsed)*10)/10,
+ investment:before.towers.reduce((n,t)=>n+t.spent,0),leader:actors[0]?.name||'–',damage:Math.round(actors.reduce((n,t)=>n+t.waveDamage,after.guardian?.waveDamage||0)),guardian:Math.round(after.guardian?.waveDamage||0)}
+}
+function simulate(game){
+ if(!game||game.active||game.done||game.waiting)return null
+ const copy=copyPlan(game);if(!copy.start())return null
+ copy.reward=()=>{} // boss rewards must not use up the campaign's random draw
+ for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
+ return copy.active?null:outcome(game,copy)
+}
+root.Rune={natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,classicWaves,traits,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+})(typeof window==='undefined'?globalThis:window)

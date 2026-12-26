@@ -1,0 +1,228 @@
+// Shared UI: lobby, building, the tower panel and the frame loop.
+const fmt=n=>Number(n.toFixed(2)).toLocaleString('en-US');
+const $=id=>document.getElementById(id);const {Game,govs,elements}=Rune;
+let selectedGov=null,g=null,buy=null,selected=null,paused=false,speed=1,last=0,tiles=[],layer,restartWasPaused=false,lastPlacement=null,veteran=false,guildRoot='',panel='shop';
+function mode(hard){veteran=hard;$('normalMode').classList.toggle('active',!hard);$('hardMode').classList.toggle('active',hard);$('modeText').textContent=hard?'Tougher enemies, tighter groups from wave 8 and extra specialists from wave 18.':'Mixed waves and captains from the first gate.';}
+$('normalMode').onclick=()=>mode(false);$('hardMode').onclick=()=>mode(true);
+function art(i,atlas='buildings'){return '<span aria-hidden="true" class="art '+atlas+'" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>';}
+// The first ten Governors share one sheet with the monsters, the later ones have their own.
+const face=i=>i<10?art(i,'portraits'):'<span aria-hidden="true" class="art portraits2" style="background-position:'+(i-10)*100+'% 0"></span>'
+function towerArt(t){
+ const shot=typeof engine!=='undefined'&&engine?.thumb?.(t)
+ return shot?'<img class="mini43" alt="" src="'+shot+'">':art(t.ultimate?11:Object.keys(elements).indexOf(t.element))
+}
+$('govs').innerHTML=govs.map((v,i)=>'<button class="gov" data-i="'+i+'" style="--accent:'+elements[v[1]].color+'">'+face(i)+'<span class="identity"><strong>'+v[0]+'</strong><em>'+v[1]+'</em></span></button>').join('');
+$('govs').addEventListener('click',e=>{const b=e.target.closest('.gov');if(!b)return;selectedGov=govs[Number(b.dataset.i)];document.querySelectorAll('.gov').forEach(x=>x.classList.toggle('selected',x===b));$('train').disabled=$('play').disabled=false;});
+function leakText(){
+ const hits=Object.entries(g.leaks||{}).sort((a,b)=>b[1]-a[1])
+ return hits.length?'Got through: '+hits.map(([k,n])=>n+' × '+k).join(', ')+'.':''
+}
+function note(s){$('notice').textContent=s;}
+function newGame(saved){
+ if(!selectedGov)return
+ $('restartDialog').classList.add('hidden');guildRoot=selectedGov[1];lastPlacement=null
+ g=saved?.gov?Rune.revive(saved):new Game(selectedGov,veteran);prepare(saved)
+ draft={};g.preview=null;buy=selected=null;paused=false;speed=1;showPanel('shop');deck.start()
+ $('speed').textContent='1×';$('choose').classList.add('hidden');$('game').classList.remove('hidden');$('restart').classList.remove('hidden');$('finish').classList.add('hidden')
+ $('shop').innerHTML='';$('board').innerHTML='';tiles=[]
+ for(let y=0;y<9;y++)for(let x=0;x<13;x++){const c=document.createElement('button');c.addEventListener('click',()=>onTile(x,y));$('board').append(c);tiles.push(c)}
+ layer=document.createElement('div');layer.className='entities';$('board').append(layer);paintRoutes()
+ note(g.wave?'Welcome back.':'You start with 1 wood. Spend it well: the next one comes after wave 5.');update();render();window.scrollTo(0,0)
+}
+$('play').onclick=()=>newGame();
+function back(){deck.exit();$('restartDialog').classList.add('hidden');paused=false;g=null;selected=null;buy=null;$('game').classList.add('hidden');$('restart').classList.add('hidden');$('finish').classList.add('hidden');$('choose').classList.remove('hidden');}
+$('restart').onclick=()=>{if(!g)return;restartWasPaused=paused;paused=true;$('restartDialog').classList.remove('hidden');$('restartSame').focus();};
+$('restartSame').onclick=()=>{if(g?.training)launchTraining(g.wave+(g.active?0:1));else newGame();window.scrollTo(0,0);};
+$('restartChoose').onclick=()=>{back();window.scrollTo(0,0);};
+$('restartCancel').onclick=()=>{$('restartDialog').classList.add('hidden');paused=restartWasPaused;$('restart').focus();};
+$('again').onclick=back;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('restartDialog').classList.contains('hidden'))return $('restartCancel').click()
+ if(!g||g.done||e.repeat||!$('restartDialog').classList.contains('hidden')||e.target?.closest?.('button,input,textarea,select,summary'))return
+ if(e.key==='Escape'){buy=null;selected=null;navigate('shop');deck.close()}
+ if(e.key===' '){e.preventDefault();$(g.active?'pause':'next').click()}
+ if(e.key==='f')$('invoke').click()
+ if(e.key==='r')$('researchTab').click()
+ if(e.key==='u'&&selected&&g.upgrade(selected))update()
+})
+function undoReady(){const a=lastPlacement;return !!(a&&g&&!g.done&&!g.active&&a.fresh&&g.towers.includes(a))}
+$('undoBuild').onclick=()=>{
+ if(!undoReady())return
+ const t=lastPlacement;g.sell(t);lastPlacement=null;if(selected===t){selected=null;showPanel('shop')}
+ note('Build undone. Full refund.');update()
+}
+$('cancelBuild').onclick=()=>{buy=null;selected=null;showPanel('shop');note('Placement canceled.');update()}
+function onTile(x,y){
+ g.preview=null;if(g.done)return
+ if(typeof depth44!=='undefined'&&depth44.aiming)return depth44.fire(x,y)
+ if(deck.tile(x,y))return
+ const t=g.towers.find(t=>t.x===x&&t.y===y)
+ if(t){selected=t;buy=null;showPanel('detail');update();return}
+ if(buy){
+  const reason=g.buildError(buy.id,x,y)
+  if(reason){note(reason+'. '+buy.name+' stays selected.');return}
+  if(g.build(buy.id,x,y)){lastPlacement=g.active?null:g.towers.at(-1);deck.placed();note(g.towers.at(-1).name+' built.');selected=null;update();return}
+ }
+ const f=g.fieldAt(x,y);if(f)note(Rune.fieldKinds[f.kind].name+': '+g.fieldText(f))
+ selected=null;showPanel('shop');update()
+}
+// Pictures in the shop are taken again once the surfaces have loaded.
+function restock(){if(!g)return;$('shop').innerHTML='';$('shop').dataset.mode='';delete $('detail').dataset.content;update()}
+function showPanel(id){
+ panel=id;deck.open(id)
+ for(const s of ['research','detail'])$(s).classList.toggle('hidden',s!==id)
+}
+function navigate(id){
+ if(id==='research')buy=null
+ if(id==='shop'){selected=null;g.preview=null}
+ showPanel(id);update()
+}
+
+/* ---------- shop: finished towers, sorted by school ---------- */
+$('guildTabs').onclick=ev=>{const b=ev.target.closest('[data-guild]');if(!b)return
+ guildRoot=b.dataset.guild;buy=null;selected=null;g.preview=null;showPanel('shop');update()}
+const reachText=t=>t.bless?'Strikes':t.damage||t.hold||t.spell||t.stand?({g:'Ground',a:'Air',b:'Ground + air'})[t.hits]:t.aura?'Aura':t.ward?'Shelter':t.gold||t.toll?'Income':t.mode==='flood'?'Ground':t.mode==='garden'?'Growth':t.mode==='mirror'?'Mirror':''
+function syncShop(){
+ if(guildRoot!=='Triple'&&!g.unlocked.includes(guildRoot))guildRoot=g.unlocked[0]
+ const tabs=g.unlocked.map(el=>'<button data-guild="'+el+'" aria-pressed="'+(guildRoot===el)+'" class="'+(guildRoot===el?'active':'')+'" style="--ink:'+elements[el].color+'">'+el+(g.halls.includes(el)?' ★':'')+'</button>').join('')+'<button data-guild="Triple" aria-pressed="'+(guildRoot==='Triple')+'" class="'+(guildRoot==='Triple'?'active':'')+'" style="--ink:#ffd86a">Triples '+Math.min(3,g.halls.length)+'/3</button>'
+ if($('guildTabs').dataset.tabs!==tabs){$('guildTabs').dataset.tabs=tabs;$('guildTabs').innerHTML=tabs}
+ const list=$('shop');if(list.dataset.mode!==guildRoot){list.innerHTML='';list.dataset.mode=guildRoot}
+ // Until its hall stands, a school shows one card for the four towers to choose from.
+ const gate=guildRoot==='Triple'||g.halls.includes(guildRoot)?'':guildRoot
+ if(list.dataset.gate!==gate){list.dataset.gate=gate;list.innerHTML=''}
+ for(const t of g.catalog(guildRoot)){
+  let row=[...list.children].find(x=>x.dataset.id===t.id)
+  if(!row){
+   row=document.createElement('div');row.className='shopRow'+(t.triple?' ult50 tri53':t.ultimate?' ult50':t.hybrid?' hyb50':t.hall?' hall50':'');row.dataset.id=t.id;row.style.setProperty('--ink',t.color)
+   row.innerHTML='<button class="buy" data-id="'+t.id+'"><span class="symbol">'+towerArt(t)+'</span><b>'+t.name+'</b><span class="cost">'+t.cost+' G</span><span class="reach50 r'+t.hits+(t.damage?'':'n')+'">'+(t.spell?'✦ ':'')+reachText(t)+'</span><small>'+card(t)+'</small><span class="why"></span></button><button class="inspect" aria-label="About '+t.name+'">ⓘ</button>'
+   row.lastChild.onclick=()=>{selected=null;buy=null;g.preview=t;showPanel('detail');update()}
+   row.firstChild.onclick=()=>{if(g.purchaseError(t)){if(g.lockReason(t).startsWith('Needs'))navigate('research');return}g.preview=null;buy=t;selected=null;if(deck.pick())return;note(t.name+' selected.');update()}
+   list.append(row)
+  }
+  if(gate&&t.slot===2&&!list.querySelector('.gate52')){const n=document.createElement('div');n.className='shopRow gate52';n.style.setProperty('--ink',t.color);n.innerHTML='<button class="buy"><span class="four52">'+g.hallOffer(gate).map(towerArt).join('')+'</span><b>'+Rune.halls[gate]+'</b><span class="cost">Choose 2 of 4</span></button>';n.firstChild.onclick=()=>$('researchTab').click();list.append(n)}
+  const b=row.firstChild,reason=g.purchaseError(t),lock=g.lockReason(t),why=b.querySelector('.why')
+  b.classList.toggle('off50',!!reason);b.setAttribute('aria-disabled',String(!!reason));b.classList.toggle('lock50',!!lock);b.classList.toggle('active',buy===t);b.classList.toggle('poor43',/^Need /.test(reason))
+  if(why.textContent!==lock)why.textContent=lock
+ }
+}
+const numbers=(t,o={})=>{
+ if(!t.damage)return ''
+ const p=o.damage??t.damage,rate=o.rate??t.rate,range=o.range??t.range
+ return '<div class="numbers"><span><b>'+fmt(Math.round(p))+'</b><small>'+(t.type||'')+'</small></span><span><b>'+fmt(rate)+' s</b><small>per attack</small></span>'+(t.mode==='pet'?'':'<span><b>'+(t.global?'All':fmt(range))+'</b><small>range</small></span>')+'<span><b>'+fmt(p/rate)+'</b><small>per second</small></span></div>'
+}
+const card=t=>(t.damage?'<i>'+t.damage+' '+t.type+' · every '+fmt(t.rate)+' s'+(t.global?' · whole map':t.range?' · range '+fmt(t.range):'')+'</i>':'')+t.text.join(' ')
+const mastery56=t=>t.master&&(t.level||1)<3?'<p class="master56"><b>Level III · '+t.master.name+'</b><br>'+t.master.text.join(' ')+'</p>':t.master?'<p class="master56"><b>'+t.master.name+'</b> mastered</p>':''
+const nature56=t=>!t.hybrid&&!t.ultimate&&t.damage&&Rune.traits[t.element]?'<p class="nature56"><b>All '+t.element+' towers</b> '+Rune.traits[t.element]+'</p>':''
+const chips=t=>'<div class="tags50">'+t.tags.map(k=>'<span>'+k+'</span>').join('')+'</div>'
+const badge50=t=>'<div class="ribbon50">'+towerArt(t)+'<div><b>'+(t.triple?t.chain.join(' + '):t.hybrid?t.chain.join(' + ')+' hybrid':t.ultimate?'Ultimate':t.hall?t.element+' · '+Rune.halls[t.element]:t.element)+'</b><small>'+(t.level?'Level '+['I','II','III'][t.level-1]+' · dealt '+Math.round(t.dealt||0).toLocaleString('en-US'):t.cost+' gold')+'</small></div></div>'
+// Upgrade many towers at once. The button for all towers asks once more, because it can spend all the gold.
+let sure58=0
+const same58=t=>g.towers.filter(a=>a.id===t.id)
+function many58(t){
+ const row=(id,name,list)=>{const p=g.upgradePlan(list),n=p.go.length;if(p.open<2)return '';const ask=id==='growAll'&&sure58>Date.now()
+  return '<button id="'+id+'" '+(n?'':'disabled')+(ask?' class="sure58"':'')+'><span>'+(ask?'Tap again to upgrade '+n:name+' · '+(n&&n<p.open?n+' of '+p.open:p.open))+'</span><small>'+(n?p.cost:'Need more than '+g.gold).toLocaleString('en-US')+' G</small></button>'}
+ const one=row('growSame','All '+t.name,same58(t)),all=g.towers.some(a=>a.id!==t.id)?row('growAll','All towers',g.towers):''
+ return one||all?'<div class="many58">'+one+all+'</div>':''
+}
+function detail(){
+ const box=$('detail'),t=selected
+ let html='Tap a tower to see it.'
+ if(t){
+  const o={damage:g.power(t),rate:g.rateOf(t),range:g.rangeOf(t)},b=t.boost||{},boost=[b.field||'',b.damage?'+'+Math.round(b.damage*100)+'% damage':'',b.rate?'+'+Math.round(b.rate*100)+'% speed':'',b.range?'+'+Math.round(b.range*100)+'% range':'',b.pack?'+'+Math.round(b.pack*100)+'% from Conductors':'',t.feed?'+'+Math.round(t.feed*100)+'% '+(t.koi?'from koi':'from souls'):'',b.uplift?'hits ground and air':'',g.aged(t)!==1&&t.damage?(g.aged(t)>1?'+':'−')+Math.abs(Math.round((g.aged(t)-1)*100))+'% from age':''].filter(Boolean),why=g.upgradeError(t),price=g.upgradeCost(t),help=g.helped(t)
+  const next=t.level<3?(t.damage?'Damage '+t.damage+' → <b>'+g.grown(t).damage+'</b>':t.aura?'Every bonus <b>+5 points</b>':t.mode==='mirror'?'Reflects <b>'+Math.round((t.mirror+.1*t.level)*100)+'%</b>':t.mode==='garden'?'<b>+'+Math.round((t.garden[0]+.01*t.level)*100)+'%</b> per wave':t.mode==='flood'?'Wading <b>'+Math.round((t.flood+.08*t.level)*100)+'% slower</b>':t.mode==='toll'?'Toll <b>'+(t.toll+t.level)+' gold</b>':t.weigh?'Takes <b>'+Math.round((t.weigh+.06*t.level)*100)+'%</b>':t.insight?'Strikes with <b>'+Math.round((t.insight+.1*t.level)*100)+'%</b>':t.ward?'Covers <b>'+(t.level+1)+' breaches</b>':t.spell?({hex:'Frog for <b>'+(t.last+t.level)+' s</b>',flare:'Marks <b>'+(t.n+t.level)+'</b> enemies',rewind:'Throws back <b>'+fmt(t.last+.5*t.level)+' tiles</b>'})[t.spell]:t.bless?'Blesses <b>'+(t.level+1)+' strikes</b> per wave':t.stand?'Wall lasts '+fmt(t.stand*[1,1.6,2.4][t.level-1])+' → <b>'+fmt(t.stand*[1,1.6,2.4][t.level])+' s</b>':t.gold?'Income '+t.gold+' → <b>'+Math.round(g.blueprint(t.id).gold*Rune.growth[t.level])+'</b> gold':'Stops for <b>'+fmt(t.hold+.4)+' s</b>'):''
+  html=badge50(t)+numbers(t,o)+(boost.length?'<p class="boost50">'+boost.join(' · ')+'</p>':'')+'<p>'+t.text.join(' ')+'</p>'+mastery56(t)+nature56(t)+(t.aura||t.uplift||t.dynamo||t.garden||t.mode==='mirror'?'<p class="boost50">'+(t.mode==='mirror'?'Reflects ':'Helps ')+help.length+(help.length===1?' tower':' towers')+' right now.</p>':'')+chips(t)
+   +(t.level<3?'<button class="commit19" id="grow" '+(why?'disabled':'')+'><span>Upgrade · '+price+' G</span><small>'+next+(t.level===2&&t.master?' and <b>'+t.master.name+'</b>':'')+'</small></button>'+(why?'<div class="missing19">'+why+'</div>':''):'<p class="boost50">Fully upgraded</p>')
+   +many58(t)+'<div class="tools19">'+(t.mode==='shot'&&t.damage?'<button id="target">Target · '+({first:'First',last:'Last',strong:'Strongest',weak:'Weakest'}[t.priority||'first'])+' ↻</button>':'')+'<button id="sell">Sell · '+g.refund(t)+' G</button></div>'
+ }else if(g.preview||buy){const p=g.preview||buy;html=badge50(p)+numbers(p)+'<p>'+p.text.join(' ')+'</p>'+mastery56(p)+nature56(p)+chips(p)+(g.purchaseError(p)?'<div class="missing19">'+g.purchaseError(p)+'</div>':'')}
+ if(box.dataset.content===html)return
+ box.dataset.content=html;box.innerHTML='<div class="work19" style="--school:'+(t||g.preview||buy||{color:'#c87542'}).color+'">'+html+'</div>'
+ if(!t)return
+ const on=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{if(selected===t)fn()}}
+ on('grow',()=>{if(g.upgrade(t)){note(t.name+' upgraded.');update()}})
+ const lift=(list,name)=>{const n=g.upgradeMany(list);sure58=0;note(n+(n===1?' tower':' towers')+' upgraded'+name+'.');update()}
+ on('growSame',()=>lift(same58(t),': '+t.name))
+ on('growAll',()=>{if(sure58>Date.now())return lift(g.towers,'');sure58=Date.now()+3000;update();setTimeout(()=>{if(g&&sure58&&sure58<=Date.now()+20){sure58=0;update()}},3050)})
+ on('target',()=>{t.priority=({first:'strong',strong:'weak',weak:'last',last:'first'})[t.priority||'first'];update()})
+ on('sell',()=>{if(g.sell(t)){selected=null;showPanel('shop');deck.close();note('Tower sold.');update()}})
+}
+
+/* ---------- wood: one per boss, more wishes than wood ---------- */
+let draft={}
+const hybridOf=el=>g.types.find(t=>t.hybrid===el&&!t.triple)
+function hallCard(w,why,main){
+ const mine=draft[w.el]||[],n=mine.length,h=w.el===main?'First step to every hybrid and to the ultimate.':'With '+Rune.halls[main]+' it opens the hybrid <b>'+hybridOf(w.el).name+'</b>: '+hybridOf(w.el).text.join(' ')
+ return '<article class="wish50 hall52" style="--ink:'+elements[w.el].color+'"><h3><small>Hall · choose 2 of 4, the others are gone for this run</small>'+w.name+' · '+w.el+'</h3><div class="pick52">'+g.hallOffer(w.el).map(t=>'<button data-pick="'+t.id+'" aria-pressed="'+mine.includes(t.id)+'"><span class="peek50">'+towerArt(t)+'</span><b>'+t.name+'</b><small>'+reachText(t)+' · '+t.cost+' G</small><span>'+t.text.join(' ')+'</span></button>').join('')+'</div><p>'+w.el+' strike +40%. '+h+'</p><button data-wish="'+w.id+'" '+(why||n<2?'disabled':'')+'>'+(why||(n<2?'Choose '+(2-n)+(n?' more':' towers'):'Take both · 1 wood'))+'</button></article>'
+}
+function council50(){
+ const list=g.wishList(),left=Math.max(0,7-Math.floor((g.wave-(g.active?1:0))/5)),a=g.gov[1]
+ const pic=t=>'<span class="peek50" title="'+t.name+'">'+towerArt(t)+'</span>',names=l=>l.map(t=>t.name).join(' · ')
+ const body=w=>{
+  const own=g.types.filter(t=>t.element===w.el&&!t.hybrid&&!t.ultimate)
+  if(w.kind==='school'){const h=g.types.find(t=>t.hybrid===w.el&&!t.triple),l=own.filter(t=>!t.hall);return [l,Rune.traits[w.el]+' <b>3 towers:</b> '+names(l)+'. <b>Strike:</b> '+Rune.strikes[w.el].name+'. With '+Rune.halls[a]+' <b>and</b> '+Rune.halls[w.el]+' it opens the hybrid <b>'+h.name+'</b>.']}
+  if(w.kind==='hall'){const l=g.types.filter(t=>g.picks[w.el]?.includes(t.id));return [l,'You chose <b>'+names(l)+'</b>. '+w.el+' strike +40%.']}
+  if(w.kind==='ultimate'){const t=g.blueprint('ultimate');return [[t],t.text.join(' ')+' Costs '+t.cost+' gold to build, one only.']}
+  if(w.kind==='champion')return [[],'A companion that hunts whoever is closest to the castle, in every wave. Grows with the waves.']
+  return [[],'Both lanes get two tiles longer for the rest of the run.']
+ }
+ const title={school:'New school',hall:'Hall',ultimate:'Ultimate',champion:'Champion',path:'Terrain'}
+ const html='<div class="purse50"><b>'+g.wood+'</b><div><strong>'+(g.wood===1?'1 wood to spend':g.wood+' wood to spend')+'</strong><span>'+(g.endless?'1 more after every fifth wave.':'Up to '+left+' more to come, one per fifth wave. That will not cover all '+g.wishTotal()+' wishes, so choose.')+'</span></div></div>'
+  +['school','hall','ultimate','champion','path'].map(k=>list.filter(w=>w.kind===k).map(w=>{const why=g.wishError(w.id),[l,text]=body(w)
+   if(k==='hall'&&!w.got)return hallCard(w,why,a)
+   return '<article class="wish50'+(w.got?' got50':'')+'" style="--ink:'+elements[w.el].color+'"><div>'+l.map(pic).join('')+'</div><h3><small>'+title[k]+'</small>'+w.name+'</h3><p>'+text+'</p>'+(w.got?'<em>✓ Yours</em>':'<button data-wish="'+w.id+'" '+(why?'disabled':'')+'>'+(why||'Take it · '+g.woodCost(w.id)+' wood')+'</button>')+'</article>'}).join('')).join('')
+  +'<div class="tri53head"><h3>Three halls, one masterpiece</h3><p>Raise three halls and the tower that unites them opens in the shop under Triples. No extra wood, one of each per run.</p></div>'
+  +g.types.filter(t=>t.triple).map(t=>'<article class="wish50 tri53card" style="--ink:#ffd86a"><div>'+pic(t)+'</div><h3><small>'+t.chain.join(' + ')+'</small>'+t.name+'</h3><p>'+t.text.join(' ')+'</p><ul>'+t.chain.map(el=>'<li class="'+(g.halls.includes(el)?'yes':'')+'">'+(g.halls.includes(el)?'✓ ':'')+Rune.halls[el]+'</li>').join('')+'</ul></article>').join('')
+ if($('wishes').dataset.key===html)return
+ $('wishes').dataset.key=html;$('wishes').innerHTML=html
+}
+$('wishes').onclick=e=>{const p=e.target.closest('[data-pick]')
+ if(p){const el=g.blueprint(p.dataset.pick).element,id=p.dataset.pick,d=draft[el]||[];draft[el]=d.includes(id)?d.filter(x=>x!==id):[...d,id].slice(-2);update();return}
+ const b=e.target.closest('[data-wish]');if(!b||b.disabled)return
+ const id=b.dataset.wish,w=g.wishList().find(w=>w.id===id)
+ if(!g.wish(id,w.kind==='hall'?draft[w.el]:undefined))return
+ if(w.kind==='path')paintRoutes();else if(w.kind!=='champion')guildRoot=w.kind==='ultimate'?g.gov[1]:w.el
+ note(w.name+' is yours.');checkpoint();update()}
+
+function update(){
+ if(!g)return
+ syncControls();render()
+ for(const k of ['gold','wood','lives','kills'])$(k).textContent=g[k]
+ $('wave').textContent=(g.training?g.wave+(g.active?0:1):g.wave)+(g.endless?' / ∞':' / 40')
+ $('next').disabled=g.active||g.done||g.waiting
+ $('next').textContent=g.active?'Wave '+g.wave+' in progress':g.done?'Game over':(g.training?'Play trial · Wave ':'Start wave ')+(g.wave+1)
+ $('forecast').textContent=(g.active?'Now':'Next')+' · '+Rune.waveInfo(g.wave+(g.active?0:1),g);if(typeof depth44!=='undefined')depth44.next()
+ if(buy&&g.purchaseError(buy)){buy=null;showPanel('shop');deck.close()}
+ const wants=g.wood>0&&g.wishList().some(w=>!g.wishError(w.id));$('researchTab').classList.toggle('available',wants);$('researchTab').textContent=wants?'Wood · '+g.wood:'Wood'
+ syncShop();$('buildbar').classList.toggle('building',!!buy);$('board').classList.toggle('placing',!!buy);$('undoBuild').classList.toggle('hidden',!undoReady());$('cancelBuild').classList.toggle('hidden',!buy)
+ if(deck.panel==='research')council50()
+ $('detail').classList.toggle('selectedDetail',!!selected);detail();deck.sync()
+ for(let y=0;y<9;y++)for(let x=0;x<13;x++){const c=tiles[y*13+x],t=g.towers.find(t=>t.x===x&&t.y===y);if(g.pathSet.has(x+','+y))continue
+  c.classList.toggle('occupied',!!t);c.classList.toggle('sel',!!t&&t===selected);const stamp=t?t.id+t.level:'';if(c.dataset.stamp===stamp)continue
+  c.dataset.stamp=stamp;c.innerHTML=t?'<span class="tower" style="border-color:'+t.color+'">'+towerArt(t)+'<span class="lvl">'+['I','II','III'][t.level-1]+'</span></span>':''}
+}
+$('next').onclick=()=>{if(g?.active){if(g.rush()){note('Wave '+g.wave+' called early.');update()}return}if(g?.training&&!g.active)livePlan=Rune.copyPlan(g);if(g?.start()){deck.close();note('Wave '+g.wave+' started.');paused=false;update()}}
+$('pause').onclick=()=>{if(g){paused=!paused;council()}}
+$('speed').onclick=()=>{speed=({1:2,2:3,3:5})[speed]||1;$('speed').textContent=speed+'×'}
+const px=x=>((x+.5)/13*100).toFixed(3)+'%',py=y=>((y+.5)/9*100).toFixed(3)+'%';
+const crests=[
+ ['#976c49','M6 22L2 12 9 5 15 8 22 5 30 12 26 22 22 20 21 28 11 28 10 20Z','M12 16L16 11 20 16 16 22Z'],
+ ['#934271','M16 5L22 11 29 6 25 14 31 16 24 19 29 28 20 23 16 29 12 23 3 28 8 19 1 16 7 14 3 6 10 11Z','M10 13L15 15 13 18 10 17ZM22 13L17 15 19 18 22 17Z'],
+ ['#399edc','M4 8L10 15 11 4 15 11 17 2 21 13 27 5 25 22 16 30 7 22Z','M9 18H23L16 25Z'],
+ ['#6c488f','M4 26L7 12Q16 -5 25 12L29 26 20 24 16 30 12 24Z','M9 15L15 17 13 20ZM23 15L17 17 19 20Z'],
+ ['#4f72af','M15 28L2 10 12 14 6 4 16 10 26 4 20 14 30 10Z','M17 5L10 18H15L12 28 23 12H18Z'],
+ ['#ae4235','M3 13L10 4 29 17 23 26 17 21 9 31 5 27 13 17Z','M7 11L11 7 14 10 10 14ZM20 18L23 14 27 17 23 21Z'],
+ ['#3f829b','M3 7L9 12 13 5 15 25 8 28 3 20ZM17 25L19 5 23 12 29 7 29 20 24 28Z','M6 15L12 18 8 21ZM26 15L20 18 24 21Z'],
+ ['#8c4ad5','M16 1L20 9 29 7 25 16 30 24 21 23 16 31 11 23 2 24 7 16 3 7 12 9Z','M6 16Q16 5 26 16Q16 27 6 16ZM14 16L16 20 18 16 16 12Z']
+]
+function crest(i){
+ const [c,p,q]=crests[i]
+ return '<svg class="bossSeal" role="img" aria-label="'+Rune.bosses[i+1]+'" viewBox="0 0 32 32"><path fill="'+c+'" stroke="#ffe0a2" stroke-width="1" d="'+p+'"/><path fill-rule="evenodd" fill="#fff9bf" d="'+q+'"/></svg>'
+}
+const bossArt=crests.map((_,i)=>crest(i))
+const icons={normal:10,armor:11,air:12,shadow:13,boss:14};
+function render(){if(!g)return;if(typeof sound!=='undefined')sound.fire(g.shots[g.shots.length-1]);if(typeof show3D==='function'&&show3D())return;let html='';if(selected&&selected.range>0)html+='<div class="range" style="left:'+px(selected.x)+';top:'+py(selected.y)+';width:'+(g.rangeOf(selected)*2/13*100)+'%;height:'+(g.rangeOf(selected)*2/9*100)+'%"></div>';for(const f of g.fires)html+='<div class="flame '+(f.wall?'rockWall':'')+'" style="left:'+px(f.x)+';top:'+py(f.y)+'"></div>';for(const a of g.allies)html+='<span class="spirit" style="left:'+px(a.x)+';top:'+py(a.y)+'">'+'✦'+'</span>'
+for(const b of g.blocks||[])html+='<span class="spirit" style="left:'+px(b.x)+';top:'+py(b.y)+'">'+(b.guard?'♟':'▣')+'</span>'
+for(const q of g.effects||[])html+='<span class="spirit" style="left:'+px(q.x)+';top:'+py(q.y)+'">'+({cloud:'☁',boulder:'●',hole:'◉',twister:'@',lava:'▲'})[q.kind]+'</span>'
+for(const b of g.bombs)html+='<span class="bomb20" style="left:'+px(b.x)+';top:'+py(b.y)+'"></span>'
+for(const e of g.enemies){html+='<div class="enemy '+(e.champion?'captain20 ':'')+(e.kind==='boss'?'boss ':'')+(e.morph?'morphed':e.stun?'stunned':e.slow?'chilled':e.poisonTime>0?'toxic':'')+'" style="left:'+px(e.x)+';top:'+py(e.y)+';background:'+(e.slow?'#397ca2':e.poisonTime>0?'#557b35':'')+'"><div class="bar"><i style="width:'+Math.max(0,e.hp/e.max*100)+'%"></i></div>'+(e.kind==='boss'?bossArt[(g.wave/5-1)%8]:art(icons[e.kind],'portraits'))+(e.role?'<small class="ability">'+e.role.slice(0,2)+'</small>':'')+'</div>';}for(const s of g.shots){const p=Math.min(1,s.age/.12);
+if(p===1)html+='<span class="impact" style="left:'+px(s.tx)+';top:'+py(s.ty)+';color:'+s.color+';width:'+(s.kind==='splash'?13:5)+'%"></span>';html+='<div class="shot" style="left:'+px(s.x+(s.tx-s.x)*p)+';top:'+py(s.y+(s.ty-s.y)*p)+';background:'+s.color+';color:'+s.color+'"></div>';}layer.dataset.effects=g.shots.length?'yes':'no';if(layer._html!==html){layer.innerHTML=html;layer._html=html;}}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(typeof animateWorld==='function')animateWorld(now);if(g&&!g.done&&!paused&&(g.active||g.shots.length)){const old=!!g.enemies.length+','+g.gold+','+g.wood+','+g.lives+','+g.wave+','+g.kills+','+g.active;const aimed=typeof depth44!=='undefined'&&depth44.aiming;for(let i=0;i<(aimed?1:speed);i++)g.tick(dt*(aimed?.12:.40));if(g.training&&!g.active&&livePlan){finishTraining();requestAnimationFrame(loop);return}if(g.message){if(typeof checkpoint==='function')checkpoint();note(g.message+' '+leakText());g.message='';}const curr=!!g.enemies.length+','+g.gold+','+g.wood+','+g.lives+','+g.wave+','+g.kills+','+g.active;if(old!==curr)update();if(g.done){finishGame();$('result').textContent=g.result==='won'?'Victory!':'The bastion has fallen';$('resultText').textContent='Wave '+g.wave+(g.endless?' · ':' / 40 · ')+g.kills+' enemies defeated';const best=g.towers.filter(t=>t.dealt).sort((a,b)=>b.dealt-a.dealt)[0];$('after').textContent=[g.pactsWon||g.rushes?(g.pactsWon||0)+' wagers won · '+(g.rushes||0)+' early calls':'',best?'Top direct damage · '+best.name+' ('+Math.round(best.dealt)+')':'',leakText(),g.message].filter(Boolean).join(' — ');$('finish').classList.remove('hidden');}}if(g&&!paused&&(g.active||g.shots.length||layer.dataset.effects==='yes'))render();requestAnimationFrame(loop);}requestAnimationFrame(loop);

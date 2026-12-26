@@ -1,0 +1,92 @@
+/* 5.0: towers as finished specialists, wood council */
+#game #shop .shopRow{width:112px}
+#game #shop .buy{height:122px;grid-template:minmax(0,1fr) auto auto/1fr;cursor:pointer}
+#game #shop .symbol{height:62px}
+#game #shop .buy .why{position:absolute;top:24px;width:104px;left:50%;transform:translateX(-50%);font:700 14px/1.15 var(--text);color:#ffe2ae;display:block;text-align:center}
+#game #shop .buy .why:empty{display:none}
+#game #shop .reach50{position:absolute;left:6px;top:5px;font:700 12px/1 var(--text);color:var(--mute);max-width:70px;text-align:left}
+#game #shop .reach50.rg{color:#e9b27a}#game #shop .reach50.ra{color:#8fe8ff}#game #shop .reach50.rgn,#game #shop .reach50.rbn{color:#ffe08a}
+#game #shop .buy:before{content:none}
+#game #shop .off50:not(.poor43){background:#1a141a;border-color:#ffffff14}
+#game #shop .lock50 .symbol{filter:grayscale(.85) brightness(.5)}#game #shop .lock50 b,#game #shop .lock50 .cost{color:#a3978d}
+#game #shop .poor43 .symbol{filter:brightness(.62)}
+#game #shop .hall50 .buy:not(.active),#game #shop .hyb50 .buy:not(.active),#game #shop .ult50 .buy:not(.active){border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+#game #shop .buy small i{display:block;font-style:normal;color:var(--gold);margin-bottom:3px}
+@media(hover:hover) and (min-width:761px){#game #shop .buy:hover small{width:250px;bottom:calc(100% + 22px);z-index:5}#game #shop .shopRow:hover{z-index:6}}
+.ribbon50{display:flex;gap:12px;align-items:center}.ribbon50 .mini43,.ribbon50 .art{width:66px;height:66px;flex:none;border-radius:12px;background-color:#1c151c}
+.ribbon50 b{display:block;font:800 17px/1.2 var(--text)}.ribbon50 small{color:var(--mute);font-size:15px}
+#game #detail .numbers{grid-template-columns:repeat(4,minmax(0,1fr));margin:2px 0}.numbers b{font:800 17px var(--text)}
+#game #detail .boost50{color:var(--good)!important;margin:0}
+.tags50{display:flex;flex-wrap:wrap;gap:5px}.tags50 span{font-size:14px;line-height:1;padding:5px 8px;border-radius:6px;background:#ffffff10;color:#e2d5c6}
+#game #detail .commit19{display:grid;gap:1px;padding:8px}#game #detail .commit19 small{color:inherit;font:500 15px/1.2 var(--text)}
+#game #detail .tools19{display:flex;gap:8px}#game #detail .tools19 button{flex:1}
+#game[data-panel=research] .sidebar{right:auto;left:50%;transform:translateX(-50%);width:min(920px,94vw)}
+.purse50{display:flex;gap:14px;align-items:center;margin-bottom:12px}.purse50>b{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:#5a3a22;border:2px solid #d0a27c;font:700 28px var(--display)}
+.purse50 strong{display:block;font:700 20px/1.2 var(--display)}.purse50 span{color:#ddd0c2;font-size:16px}
+#wishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.purse50{grid-column:1/-1}
+#wishes .wish50{display:flex;flex-direction:column;gap:7px;background:#ffffff08;border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:12px;padding:12px}
+.wish50>div{display:flex;gap:4px;min-height:0}.peek50{width:52px;height:52px}.peek50 .art{width:52px;height:52px}
+#game .sidebar .wish50 h3{margin:0;font:700 18px/1.15 var(--display);color:var(--fg)}.wish50 h3 small{display:block;font:500 14px var(--text);color:var(--mute)}
+#game .sidebar .wish50 p{font-size:15px;line-height:1.35;margin:0;flex:1}.wish50 p b{color:var(--gold)}
+.wish50 button{background:#e9a545;color:#22150a;border-color:#ffd693;font-weight:800;font-size:16px}.wish50 button:disabled{background:#1d161d;color:#a3978d;border-color:#ffffff1c;opacity:1}
+.wish50 em{font-style:normal;color:var(--good);font-weight:700;padding:9px 0}.got50{opacity:.72}
+#spell h3:first-child{margin-top:0!important}
+@media(max-width:1180px){#game #shop .shopRow{width:96px}}
+@media(max-width:900px){#wishes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px) and (orientation:portrait){
+ #game[data-panel=research] .sidebar{left:0;right:0;transform:none;width:auto;max-height:80dvh}#wishes{grid-template-columns:1fr}
+ #game #shop .shopRow{width:92px}#game #shop .buy{height:110px}#game #shop .buy .why{width:86px}
+ #sheet .lore43{width:auto}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:740px){#game #nav43{grid-template-columns:1fr 1fr 48px}}
+@media(max-height:540px) and (orientation:landscape){
+ #game[data-panel=research] .sidebar{left:auto;right:8px;transform:none;width:min(560px,70vw)}
+ #game #shop .shopRow{width:78px}#game #shop .buy{height:78px}#game #shop .reach50{font-size:11px}#game #shop .buy .why{top:18px;width:72px;font-size:13px}
+}
+#game #detail .tools19 button{margin:0}#game #shop .reach50{text-shadow:0 1px 3px #000,0 0 6px #000;z-index:1}
+@media(max-width:760px) and (orientation:portrait){#game #nav43{gap:4px}}
+@media(min-width:761px){#choose .confirm{position:sticky;bottom:0;background:#171118;z-index:4;padding-bottom:4px}}
+@media(min-width:981px) and (max-height:900px){#atlas .chartmap{background:#151018}#atlas .chartmap svg{height:176px}#atlas .mapinfo>small,#atlas .mapkey{display:none}.region .mode{margin-top:8px}}
+
+/* 5.2: a hall teaches two of four towers */
+#wishes .hall52{grid-column:1/-1}.pick52{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
+#wishes .pick52 button{display:grid;align-content:start;gap:3px;text-align:left;padding:10px;background:#2a2129;color:var(--fg);border:1px solid var(--line);font-weight:500;font-size:15px;line-height:1.3}
+#wishes .pick52 button:hover{border-color:var(--line2)}#wishes .pick52 button[aria-pressed=true]{background:#4a3420;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pick52 b{font:800 16px/1.2 var(--text)}.pick52 small{color:var(--gold);font-size:14px}.pick52 button>span:last-child{color:#ddd0c2}
+#wishes .hall52>button{justify-self:start;min-width:260px;align-self:flex-start}
+#game #shop .gate52 .buy{border-style:dashed;border-color:var(--ink)}#game #shop .gate52 .cost{font-size:14px}
+.four52{display:grid;grid-template-columns:1fr 1fr;width:76px;height:70px;filter:brightness(.75)}.four52 .mini43{width:38px;height:36px}.four52 .art{width:32px;height:32px}
+@media(max-width:900px){.pick52{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px) and (orientation:portrait){#wishes .hall52>button{align-self:stretch}}
+
+/* 5.3: towers of three halls */
+.tri53head{grid-column:1/-1;margin-top:8px}.tri53head h3{margin:0 0 2px!important}.tri53head p{margin:0!important}
+.tri53card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}.tri53card li{font-size:14px;line-height:1;padding:6px 9px;border-radius:6px;background:#ffffff10;color:var(--mute)}.tri53card li.yes{background:#27402c;color:var(--good);font-weight:700}
+#game #shop .tri53 .buy .why{font-size:13px;line-height:1.1}
+
+/* 5.4: ascension, special tiles, text on bright water */
+#climb{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#ffffff08;font-size:15px;line-height:1.4}#climb p{margin:0;color:#ddd0c2}
+.steps54{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.steps54 b{min-width:112px;text-align:center;font-size:17px}.steps54 button{min-width:44px;min-height:44px;font-size:20px;padding:0}.steps54 small{color:var(--mute);font-size:14px}
+#climb ul{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 16px}#climb li{color:#ddd0c2}#climb li b{color:var(--gold)}
+.gov{position:relative}.gov[data-climb]::after{content:attr(data-climb);position:absolute;top:6px;right:6px;padding:3px 7px;border-radius:6px;background:#171118e6;color:var(--gold);font-weight:700;font-size:13px;line-height:1.1}
+.spot54{font-size:20px;font-weight:700;text-shadow:0 1px 3px #000}#atlas .mapkey{flex-wrap:wrap;gap:4px 14px}
+#game #spells44 .free55>b{color:#1d1406;background:#ffd86a;border-radius:6px;padding:0 5px}
+.plus56{color:#a9e08c}.minus56{color:#ffb08a}
+#game #detail .nature56{font-size:14px;line-height:1.45;margin:8px 0;padding:8px 10px;border-radius:9px;background:#ffffff0a}
+#game #detail .master56{border-left:3px solid #ffd86a;padding:6px 10px;margin:8px 0;background:#ffd86a12;border-radius:0 9px 9px 0}
+#game #detail .master56 b{color:#ffd86a}
+#loot .lead56{color:var(--mute,#cbbfb4);margin:4px 0 12px}
+#loot button .price56{color:#ffb08a;margin-top:8px}
+#loot button.way56{border-color:#ffd86a88}
+#loot button.way56 em{display:block;font-style:normal;font-size:13px;color:var(--mute,#cbbfb4);margin-top:8px}
+/* 5.7: twelve Governors */
+#choose .roster .governors{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:6px}
+@media(min-width:981px){#choose .roster .identity{padding-inline:2px}#choose .roster .identity strong{font-size:clamp(10px,.85vw,14px);letter-spacing:0}}
+@media(max-width:980px){#choose .roster .governors{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:560px){#choose .roster .governors{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:560px){#choose #stage43{height:auto;min-height:0;overflow:hidden}#choose .lore43{position:relative;inset:auto;padding-top:90px}}
+/* 5.9: upgrade many towers at once */
+#game #detail .many58{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
+#game #detail .many58 button{display:grid;gap:1px;min-height:46px;padding:6px 8px;font:700 15px/1.2 var(--text)}
+#game #detail .many58 small{color:inherit;opacity:.85;font:500 14px/1.2 var(--text)}
+#game #detail .many58 .sure58{background:#e9a545;color:#22150a;border-color:#ffd693}

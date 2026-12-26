@@ -1,0 +1,60 @@
+const fs=require('fs'),vm=require('vm')
+const mode=process.argv[2]||'aim',N=+(process.argv[3]||1),vet=process.argv[4]==='vet'
+const ctx={console};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync((process.env.RB||'game')+'/game.js','utf8'),ctx);const Rune=ctx.Rune
+const smart=!/naive|spam/.test(mode)
+const cov={}
+function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].join();if(k in cov)return cov[k];let s=0;for(const p of g.pathSet){const [a,b]=p.split(',').map(Number),d=Math.hypot(a-x,b-y);if(d<=r&&d>=near)s++}return cov[k]=s}
+function spot(g,t){let best=null,bs=-1;for(let x=0;x<13;x++)for(let y=0;y<9;y++){if(g.pathSet.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
+ let s;if(t.aura||t.garden||t.mode==='mirror'||t.insight)s=g.towers.filter(a=>a.damage&&Math.hypot(a.x-x,a.y-y)<=(t.insight?2.2:t.range)).reduce((n,a)=>n+a.spent,0);else if(t.gold||t.ward||t.bless||t.global||t.mode==='pet')s=10-cover(g,x,y,2);else{s=cover(g,x,y,t.range,t.near||0);if(smart)s*=1+.8*g.towers.reduce((n,b)=>n+(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range?.2:0),0)+(t.pack?.25*g.towers.filter(b=>b.id===t.id&&Math.hypot(b.x-x,b.y-y)<1.6).length:0)}
+ if(s>bs){bs=s;best=[x,y,s]}}return best}
+// expected value of a tower against the coming waves
+function worth(g,t,lvl=1){
+ if(t.ward)return g.wave>4&&!g.towers.some(a=>a.ward)?.6:0
+ if(t.toll)return g.wave<24&&g.wave>1&&!g.towers.some(a=>a.toll)?.8:0
+ if(t.garden){const p=spot(g,t);return p&&g.wave<28?p[2]*.25/t.cost*.7:0}
+ if(t.mode==='mirror'||t.insight){const p=spot(g,t);return p?p[2]*(t.insight?.3:.22)/t.cost*.9/(1+g.towers.filter(a=>a.id===t.id).length):0}
+ if(t.flood)return g.towers.some(a=>a.id===t.id)?.1:.4
+ if(t.weigh)return g.wave>10?(g.towers.some(a=>a.id===t.id)?.2:.7):.3
+ if(t.gold)return g.wave<20&&g.wave>1?1.1:0
+ if(t.aura){const p=spot(g,t);return p?p[2]*((t.aura.damage||0)+(t.aura.rate||0)+(t.aura.range||0)*.7)/t.cost*(smart?1:.3)*.9:0}
+ if(t.hold||t.mode==='wall')return g.towers.some(a=>a.id===t.id)?.08:.3
+ if(t.bless)return g.wave>4&&!g.towers.some(a=>a.bless)?.6:0
+ if(t.spell==='devour')return g.towers.filter(a=>a.id===t.id).length<2?.6:.1
+ if(t.spell&&!t.damage)return g.towers.some(a=>a.id===t.id)?0:.5
+ if(t.rain)return t.damage*8*2.2/t.rate/t.cost
+ let v=0;for(let w=g.wave+1;w<=g.wave+4;w++){const th=Rune.themeFor(g,w),kinds=th.kind?[th.kind]:['normal','armor','normal','air','shadow'];let k=0
+  for(const kd of kinds){const ar=({normal:0,armor:1,air:0,shadow:2})[kd],ok=t.hits==='b'||(kd==='air'?t.hits==='a':t.hits==='g');k+=ok?Rune.armorTable[t.type][ar]*(kd==='air'&&t.airX||1):0}
+  k/=kinds.length;if(th.warded&&t.type==='Magic')k*=.33;k+=(t.tox||0)*.8;const dense=th.n>1.5?1.6:1
+  if(t.ley)k*=1.5;if(t.charge)k*=1.2;if(t.opener)k*=1.3;if(t.mode==='grave')k*=.5;if(t.spell&&!t.rain)k*=({lava:3.2,freeze:3,cloud:13,hole:16,boulder:4,twister:5,creep:7,erupt:8,roam:16,orb:26,geyser:2.4,surf:4,downpour:60,dragon:9})[t.spell]||1;if(t.squad)k*=2;if(t.arms)k*=3;if(t.surge)k*=2;if(t.patina)k*=1.15;if(t.link||t.rail||t.verdict||t.reap)k*=1.8;if(t.sink||t.hasten||t.pyre)k*=2;if(t.charged||t.rally||t.detonate||t.feathers)k*=1.4;if(t.thralls)k*=1.6;if(t.drag)k*=1.5;if(t.shatter)k*=1.6;if(t.plague)k*=1.5;k*=1+((t.splash?t.splash[1]*2*t.splash[0]:0)+(t.chain2?t.chain2[0]*t.chain2[1]*.7:0)+(t.pierce?t.pierce[0]*t.pierce[1]*.5:0)+(t.multi?(t.multi-1)*.7:0)+(t.mode==='pulse'?2*t.range/1.7:0))*dense
+  if(t.slow)k*=1.3;if(t.mark||t.crack)k*=1.25;if(t.vsSlow)k*=1.3;if(t.vsTox)k*=1.3;if(t.ramp)k*=1.6;if(t.exec)k*=1.15;if(t.feast)k*=1.5;if(w%5===0&&t.bossX)k*=t.bossX;v+=k/(w-g.wave)}
+ if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function plan(g){return g.order}
+function makeOrder(g){const [n,a,b,c,d]=g.gov,first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
+ const rest=shuffle([...[b,c,d].filter(x=>x!==first).map(s),h(b),h(c),h(d),'ultimate','champion','path'])
+ // sensible humans get the main hall early
+ const G=k=>k==='Fire'||k==='Stone';if(G(a)&&process.env.RB!=='rb551'){const air=shuffle([b,c,d].filter(x=>!G(x)))[0],x=G(first)?air:first;return g.plan%2?[s(x),h(a),...rest.filter(r=>r!==s(x)&&r!==h(a))]:[h(a),s(x),...rest.filter(r=>r!==s(x)&&r!==h(a))]}
+ return first===a?[h(a),...rest]:[s(first),h(a),...rest]}
+function spend(g,used){
+ while(g.cross?.length)g.walk(g.cross[Math.floor(Math.random()*g.cross.length)])
+ if(g.offer.length){const i=[3,11,2,1,10,6,7,8,5,4,9,0].find(i=>g.offer.includes(i)&&(i!==2||g.lives>12))??g.offer[0];g.pick(i)}
+ if(!mode.includes('nowood'))for(const id of plan(g)){if(g.wood<1)break;if(id==='ultimate'&&g.wood===1&&g.halls.includes(g.gov[1])&&!g.wishes.includes('ultimate'))break;if(g.wishError(id))continue;if(id.startsWith('hall:')){const p=shuffle(g.hallOffer(id.slice(5)).map(t=>t.id)).slice(0,2);g.wish(id,p)}else g.wish(id)}
+ for(let k=0;k<80;k++){
+  const opts=[]
+  for(const t of g.types){if(g.lockReason(t))continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+.12*same);opts.push({t,cost:t.cost,v})}
+  for(const t of g.towers)if(t.level<3){const b=g.blueprint(t.id),gain=[.9,1.3][t.level-1]/[1.1,1.9][t.level-1];let v=(smart?worth(g,b):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
+  opts.sort((a,b)=>b.v-a.v);const o=opts[0];if(!o||o.cost>g.gold){const c=opts.find(o=>o.cost<=g.gold);if(!c||(o&&o.cost<g.gold*2.2&&g.wave>3&&c.v<o.v*.6))break;if(c.up){g.upgrade(c.up);used[c.up.name+'↑']=(used[c.up.name+'↑']||0)+1}else{const p=spot(g,c.t);if(!p||!g.build(c.t.id,p[0],p[1]))break;used[c.t.name]=(used[c.t.name]||0)+1}continue}
+  if(o.up){g.upgrade(o.up);used[o.up.name+'↑']=(used[o.up.name+'↑']||0)+1}else{const p=spot(g,o.t);if(!p||!g.build(o.t.id,p[0],p[1]))break;used[o.t.name]=(used[o.t.name]||0)+1}
+ }}
+const best=(g,r)=>{let b=null,n=0;for(const e of g.enemies){if(e.hp<=0)continue;let k=0;for(const a of g.enemies)if(a.hp>0&&Math.hypot(a.x-e.x,a.y-e.y)<=r)k+=a.hp;if(k>n){n=k;b=e}}return b}
+const runs=[],waves=[],used={},dmg={}
+for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.env.M0||0);m<(+process.argv[8]||6);m++){if(process.argv[7]&&!process.argv[7].split(',').includes(String(gi)))continue;
+ const g=new Rune.Game(Rune.govs[gi],vet);if(process.env.ASC)g.climb(+process.env.ASC);Rune.setupMap(g,m);g.adventure=true;g.classic=mode.includes('classic');g.plan=(+(process.argv[5]||0)+gi+m+i)%4;g.order=makeOrder(g);let re=0
+ while(!g.done){spend(g,used);if(mode.includes('pact')){const o=g.pactOffer();if(o.length)g.takePact(o[g.wave%o.length].id)}
+  const b=g.lives,t0=g.elapsed;if(!g.start())throw Error('stuck '+g.wave);const w=g.wave,pact=g.pact
+  for(let k=0;g.active&&k<20000;k++){g.tick(.05);re+=.05;if(re>1.5&&g.enemies.length>4){re=0;if(mode.includes('aim')){if(!g.casted&&g.mana>=70)g.cast();for(const el of g.unlocked)if(!g.strikeError(el)){const e=best(g,Rune.strikes[el].radius);if(e){g.castAt(el,e.x,e.y);break}}}}}
+  if(g.active)throw Error('endless wave '+w)
+  waves.push({w,lost:b-g.lives,th:Rune.themeFor(g,w).id,time:g.elapsed-t0,dead:g.result==='lost',gold:g.gold,pact})}
+ for(const t of g.towers)dmg[t.name]=(dmg[t.name]||[0,0]).map((v,i)=>v+(i?t.spent:t.dealt||0))
+ runs.push({way:g.gov[0]+g.way,deeds:(g.deeds||[]).map(i=>g.gov[0]+g.way+i),hyb:Object.fromEntries(g.towers.filter(t=>t.hybrid&&!t.triple).map(t=>[t.name,Math.round((t.dealt||0)/t.spent)])),tri:g.towers.filter(t=>t.triple).length,ult:g.towers.some(t=>t.ultimate),triD:g.towers.filter(t=>t.triple).map(t=>[t.name,Math.round(t.dealt/t.spent)]),first:g.gov[1+g.plan%4],picks:Object.values(g.picks).map(p=>p.map(x=>g.blueprint(x).name)),gi,m,w:g.wave,won:g.result==='won',lives:g.lives,plan:g.plan,n:g.towers.length})}
+require('fs').writeFileSync(process.argv[6],JSON.stringify(runs))
