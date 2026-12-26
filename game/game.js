@@ -464,7 +464,7 @@ const masteries={
 const adepts={
  Steel:[['Second angle',{flank:true}],['Shield push',{back:[4,.6]}],['Signals',{signal:.5}],['Snagged line',{snag:true}],['Ranging in',{bracket:[.15,.6]}],['On the leash',{leash:2}],['Flankers',{flankers:true}]],
  Light:[['Relay',{beamshot:.4}],['Prism',{prism:2}],['Glare',{glare:3}],['Refraction',{split:[2,.5]}],['Hallowed ground',{hallow:5}],['Final word',{final:.3}],['Web of light',{web:3.2}]],
- Shadow:[['Night sight',{haunter:2.5}],['Open graves',{opengraves:true}],['Offering',{offering:3}],['Soul stream',{stream:.35}],['Dark authority',{overlord:true}],['Twice dead',{again6:true}],['Wake the dead',{wakeall:5}]],
+ Shadow:[['Night sight',{haunter:2.5}],['Open graves',{opengraves:true}],['Offering',{sacrifice6:3}],['Soul stream',{stream:.35}],['Dark authority',{overlord:true}],['Twice dead',{again6:true}],['Wake the dead',{wakeall:5}]],
  Stone:[['Rolling stone',{tumble:.6}],['Ore carts',{ore:1}],['Challenge',{bait:4}],['Scree',{scree:4}],['Standing stone',{menhir:[10,4]}],['Quick reload',{glut:3}],['Falling masonry',{collapse6:1.6}]],
  Venom:[['Fresh blood',{seek:true}],['Toadstools',{toadstool:5}],['Chain reaction',{twinbrew:true}],['Carriers',{carriers:true}],['Tunnels',{tunnel:true}],['Scent',{seek:true}],['Dripping acid',{drip:.9}]],
  Storm:[['Stray sparks',{conduct:true}],['Lightning rod',{earth:true}],['Conductive air',{conductive:.5}],['Thunder air',{thick:2}],['Static cling',{cling:true}],['Remote fuse',{relay:8}],['Mains current',{gridfeed:.1}]],
@@ -1786,7 +1786,7 @@ strike(t,e,d,main=true){
  if(t.plague&&!e.mech)e.plague=1+t.x+13*t.y
  if(t.drag&&main&&!e.steady&&e.hp>0){e.drag=(t.drag+.4*(t.level-1))*grit(e)*(e.kind==='boss'?.15:1);e.grit=(e.grit||0)+1;e.hook={x:t.x,y:t.y};if(t.anchor&&e.kind!=='boss'&&e.kind!=='air')e.anchor=t.anchor;if(t.snag)for(const a of this.enemies)if(a!==e&&alive(a)&&a.route===e.route&&!a.steady&&a.kind!=='boss'&&a.p<e.p&&a.p>e.p-e.drag&&!(a.drag>0)){a.drag=(a.p-e.p+e.drag)*grit(a);a.grit=(a.grit||0)+1;a.snagged=this.elapsed+.6;this.snags=(this.snags||0)+1}}
  if(t.back&&t.n%t.back[0]===0){back(e,t.back[1]);if(t.collide&&e.hp>0)this.pileUp(t,e,d)}
- if(t.exec&&e.kind!=='boss'&&e.hp>0&&e.hp<e.max*t.exec){if(t.offering)e.offered=t.offering;this.hurt(e,e.hp*2);this.gold+=this.trait('execGold')}
+ if(t.exec&&e.kind!=='boss'&&e.hp>0&&e.hp<e.max*t.exec){if(t.sacrifice6)e.offered=t.sacrifice6;this.hurt(e,e.hp*2);this.gold+=this.trait('execGold')}
  if(t.flash&&e.wet>0&&e.hp>0){e.wet=0;stun(e,t.flash+.5*(t.level-1));if(e.stun>0)e.ice=true}
  else if(t.wet)this.soak(e,t.wet)
  if(t.daze&&t.n%t.daze[0]===0&&e.kind!=='boss'&&!e.steady&&e.hp>0&&!(e.fear>0)){e.fear=t.daze[1]*grit(e);e.grit=(e.grit||0)+1;if(t.panic)e.panic=t.panic}
