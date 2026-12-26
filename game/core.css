@@ -75,6 +75,8 @@
 #game #detail .nature56{font-size:14px;line-height:1.45;margin:8px 0;padding:8px 10px;border-radius:9px;background:#ffffff0a}
 #game #detail .master56{border-left:3px solid #ffd86a;padding:6px 10px;margin:8px 0;background:#ffd86a12;border-radius:0 9px 9px 0}
 #game #detail .master56 b{color:#ffd86a}
+#game #detail .adept60{border-left-color:#8fd8ff;background:#8fd8ff12}
+#game #detail .adept60 b{color:#8fd8ff}
 #loot .lead56{color:var(--mute,#cbbfb4);margin:4px 0 12px}
 #loot button .price56{color:#ffb08a;margin-top:8px}
 #loot button.way56{border-color:#ffd86a88}

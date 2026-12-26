@@ -1,0 +1,4 @@
+#!/bin/sh
+# Mehrere Bot-Läufe parallel: sim/par.sh <Partien je Karte> <vet|n> <Ordner mit game.js> <Ausgabename>  (alle Governors, 8 Karten, gezielt und wahllos)
+for m in ${MODES:-aim naiveaim}; do for g in ${GOVS:-0,1,2 3,4,5 6,7,8 9,10,11}; do echo "$m $g"; done; done | xargs -P4 -L1 sh -c 'RB='$3' node sim/bot12.js $0 '$1' '$2' 0 out/'$4'-$0-$1.json $1 8'
+for m in ${MODES:-aim naiveaim}; do echo "== $4 $m"; node sim/rep2.js out/$4-$m-*.json | cut -c1-${W:-60}; node -e "let r=[];for(const f of process.argv.slice(1))r=r.concat(JSON.parse(require('fs').readFileSync(f)));for(const w of [10,20,30,40]){const a=r.map(x=>x.log.find(l=>l[0]===w)).filter(Boolean),m=i=>Math.round(a.reduce((s,l)=>s+l[i],0)/a.length);console.log('w'+w,'n',a.length,'Gold übrig',m(1),'Türme',m(2),'Stufe III',m(4),'Sorten',m(5))}" out/$4-$m-*.json; done
