@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9.2 vom 26.12.2026 (live noch 5.9.1).
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 5.9.2 vom 26.12.2026.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -54,7 +54,6 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 5.9.2 ins Live-Artifact übernehmen (`game.js`, `index.html`), braucht Zustimmung
 - Schwierigkeit bei der Kartenwahl anzeigen (vorgeschlagen, unbeantwortet)
 - Auf Veteran: Ember Gorge entschärfen, Neressa ist weiter die stärkste, Selyra und Zephyra knapp unter dem Ziel
 - Echtes Handy und echte Grafikkarte sind ungetestet
