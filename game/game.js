@@ -376,7 +376,7 @@ const roster={
 // What a school is good at, all of its towers are good at, and all of them pay for it.
 // Hybrids, triples and ultimates are free of both: they are the reward for combining.
 // Cursed ground: deaths on one road tile until it slows, grasps, and sends a ghost.
-const curseAt=[10,35,90]
+const curseAt=[12,42,105]
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'every hit cracks armor, so all towers deal 10% more to the target. Crossfire: hits by Steel towers from opposite sides crack it far deeper, and hits from three sides around it surround the enemy and stop it for a moment',minus:'25% less damage to bosses',shape(t){t.damage=Math.round(t.damage*.92);t.crack??=[.1,2];t.bossX??=.75}},
  Fire:{plus:'always hits an area, 25% more damage',minus:'shorter range, cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
@@ -385,8 +385,8 @@ const shoots=t=>t.damage>0,natures={
  Venom:{plus:'every hit poisons, past any armor. Two different agents on one enemy react: poison + spores root it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s',minus:'slow to kill, useless against machines',shape(t){t.tox??=.9}},
  Arcane:{plus:'every hit switches off abilities for a second',minus:'attacks 8% slower',shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
  Stone:{plus:'25% more damage, every sixth hit stuns. Stone towers that touch form a bastion: from 2 on, a stun by one makes the others fire at once, from 3 on they raise a barricade on the road, stronger with 4',minus:'cannot hit flyers',shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
- Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more. Two Light towers in one row or column, four tiles apart at most, join in a beam across the road that marks and burns. Where two beams cross, it burns three times as hot',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
- Shadow:{plus:'grows with every death in range, past any armor. Deaths in its range curse the road where they happen, for the whole run: '+curseAt[0]+' on one tile slow ground troops there by a fifth, after '+curseAt[1]+' hands reach out and hold them, after '+curseAt[2]+' a ghost rises there in every wave',minus:'10% shorter range',shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
+ Light:{plus:'every hit reveals and marks for a second: everyone deals 30% more. Two Light towers in one row, column or diagonal, four tiles apart at most, join in a beam across the road that marks and burns. Where two beams cross, it burns three times as hot',minus:'20% less damage of its own',shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
+ Shadow:{plus:'grows with every death in range, past any armor. Deaths in its range curse the road where they happen, for the whole run: '+curseAt[0]+' on one tile slow ground troops there by a sixth, after '+curseAt[1]+' hands reach out and hold them, after '+curseAt[2]+' a ghost rises there in every wave',minus:'10% shorter range, 15% less damage of its own',shape(t){t.damage=Math.round(t.damage*.85);t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
  Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: soaked enemies walk 15% slower and take 25% more from Storm and Frost',minus:'full force only up close, up to 30% less at the edge of its range',shape(t){t.wet=4;t.fade=.3}},
  Jade:{plus:'every wave a tower stands adds 4% damage, up to +40%. Towers awaken after 5 waves and again after 12, upgrades do not interrupt that',minus:'starts 10% weaker',shape(t){t.patina=[.04,.4]}}
@@ -1227,12 +1227,12 @@ flank(t,e){
  e.ringed=now+6*(this.towers.some(b=>b.signal&&distance(b,e)<=b.range)?.5:1);stun(e,.8);crack(e,[.3,3]);this.rings=(this.rings||0)+1
  this.casts.push({fx6:'ring',el:'Steel',x:e.x,y:e.y,r:.8,age:0})
 }
-// Light: which towers see each other in a row or column, with road between them.
+// Light: which towers see each other in a row, column or diagonal, with road between them.
 shine(){
  const l=this.towers.filter(t=>t.element==='Light'),key=t=>1+t.x+13*t.y,road=[...this.pathSet].map(k=>{const [x,y]=k.split(',').map(Number);return {x,y}});this.beams=[];this.foci=[]
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){
-  const a=l[i],b=l[j],n=distance(a,b),line=a.x===b.x||a.y===b.y
-  if(!(line&&n<=4&&!l.some(c=>c!==a&&c!==b&&lineDistance(c,a,b)<.1))&&!(a.web&&n<=a.web||b.web&&n<=b.web))continue
+  const a=l[i],b=l[j],n=distance(a,b),line=a.x===b.x||a.y===b.y||Math.abs(a.x-b.x)===Math.abs(a.y-b.y)
+  if(!(line&&n<=4.3&&!l.some(c=>c!==a&&c!==b&&lineDistance(c,a,b)<.1))&&!(a.web&&n<=a.web||b.web&&n<=b.web))continue
   if(!road.some(c=>lineDistance(c,a,b)<.45))continue
   const w=.45*Math.max(1,...this.towers.filter(c=>c.prism&&lineDistance(c,a,b)<=c.range).map(c=>c.prism))
   this.beams.push({a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},ka:key(a),kb:key(b),w})
@@ -1263,9 +1263,9 @@ haunt(){
  const busy=this.grabs||(this.grabs={}),up=this.ghosts||(this.ghosts={})
  for(const e of this.enemies)if(alive(e)&&e.kind!=='air'){
   const c=this.curse(e.x,e.y);if(!c)continue
-  if(!e.steady){e.wade=Math.max(e.wading>0?e.wade||0:0,.2);e.wading=.12}const k=Math.round(e.x)+','+Math.round(e.y)
-  if(c>1&&!(busy[k]>this.elapsed)&&!e.steady&&!(e.stun>0)){busy[k]=this.elapsed+7;this.grasp6(e,.6)}
-  if(c>2&&!up[k]&&this.allies.filter(a=>a.ghost).length<3){up[k]=1;const [x,y]=k.split(',').map(Number);this.allies.push({owner:-1,ghost:true,kind:'Shadow',thrall:'shadow',age:0,seat:this.allies.length%3,x,y,cd:.4,time:9*(1+this.trait('restless')),damage:soldier(this,this.wave)*.1*(1+.03*this.trophies)});this.casts.push({fx6:'ghost',el:'Shadow',x,y,r:.7,age:0})}
+  if(!e.steady){e.wade=Math.max(e.wading>0?e.wade||0:0,.16);e.wading=.12}const k=Math.round(e.x)+','+Math.round(e.y)
+  if(c>1&&!(busy[k]>this.elapsed)&&!e.steady&&!(e.stun>0)){busy[k]=this.elapsed+8;this.grasp6(e,.6)}
+  if(c>2&&!up[k]&&this.allies.filter(a=>a.ghost).length<3){up[k]=1;const [x,y]=k.split(',').map(Number);this.allies.push({owner:-1,ghost:true,kind:'Shadow',thrall:'shadow',age:0,seat:this.allies.length%3,x,y,cd:.4,time:9*(1+this.trait('restless')),damage:soldier(this,this.wave)*.08*(1+.03*this.trophies)});this.casts.push({fx6:'ghost',el:'Shadow',x,y,r:.7,age:0})}
  }
 }
 // Venom: an agent settles on an enemy. If it meets another one, they react and are used up.
@@ -1563,7 +1563,7 @@ reward(){
 start(){
  if(this.waiting||this.active||this.done||(!this.endless&&this.wave>=40))return false
  this.wave++;this.bombs=[];this.startKills=this.kills;this.allies=[];this.guardian={waveDamage:0}
- for(const t of this.towers){t.waveDamage=0;t.fresh=false;t.n=0;t.lock=0;t.ramped=0;t.blocked=0;t.cd=t.mode==='hold'||t.stand?0:t.cd;t.risen=false;t.full=false;t.cheer2=0;t.oath=0;t.loaded=0;t.beat=0;t.hot=0;t.pulse2=0;if(t.frozen)t.frozen/=2;if(t.vines)t.grown=t.grown?Math.min(99,t.grown+t.vines+t.level-1):4;t.alarm=0;t.tempered=0;this.deploy(t)}
+ for(const t of this.towers){t.waveDamage=0;t.fresh=false;t.n=0;t.lock=0;t.ramped=0;t.blocked=0;t.cd=t.mode==='hold'||t.stand?0:t.cd;t.risen=false;t.full=false;t.cheer2=0;t.oath=0;if(!t.discharge)t.loaded=0;t.beat=0;t.hot=0;t.pulse2=0;if(t.frozen)t.frozen/=2;if(t.vines)t.grown=t.grown?Math.min(99,t.grown+t.vines+t.level-1):4;t.alarm=0;t.tempered=0;this.deploy(t)}
  this.blocks=this.blocks.filter(b=>!b.ice)
  for(const t of this.towers)if(jadeRule(t)&&this.wakeOf(t)>(t.awake||0)){this.shape(t);this.casts.push({fx6:'awaken',el:'Jade',x:t.x,y:t.y,r:1,age:0})}
  this.caps=[];this.halos=[];this.ghosts={};this.grabs={}

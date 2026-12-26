@@ -12,12 +12,12 @@ function run(g,label){g.start();let k=0;const hit=n=>seen[n]=(seen[n]||0)+1;whil
   if(g.halos.length)hit('halo');if(g.allies.some(a=>a.ghost))hit('ghosts');if(g.towers.some(t=>t.zeroed>0))hit('zeroed');if(!isFinite(g.gold))return bad.push('gold '+label)}
  if(g.active)bad.push('endless '+label);return g}
 for(const [name,el] of [['Aldren','Steel'],['Aurelia','Light'],['Morvane','Shadow']]){const gov=R.govs.find(g=>g[0]===name)
- for(const halls of [[3,4],[5,6],[3,6]])for(const map of [2,4])for(const [w,s] of [[11,1],[14,1],[21,5],[27,2]]){const g=setup(gov,[0,0,1,2,...halls,0,1].filter((i,n,a)=>!(el==='Light'&&(i===4||i===6)&&a.indexOf(i)<n)).map(i=>el+i),w,s,map);if(el==='Shadow'){for(const k of g.pathSet)g.graves[k]=w<14?6:22+w*2}run(g,name+halls+map+w)}
+ for(const halls of [[3,4],[5,6],[3,6]])for(const map of [2,4])for(const [w,s] of [[11,1],[14,1],[21,5],[27,2]]){const g=setup(gov,[0,0,1,2,...halls,0,1].filter((i,n,a)=>!(el==='Light'&&(i===4||i===6)&&a.indexOf(i)<n)).map(i=>el+i),w,s,map);if(el==='Shadow'){for(const k of g.pathSet)g.graves[k]=w<14?9:w<20?38:101;for(const t of g.towers)if(t.discharge)t.loaded=11}run(g,name+halls+map+w)}
  for(const lv of [1,2])run(setup(gov,[0,0,1,2,3].map(i=>el+i),18,3,2,lv),name+' lv'+lv)}
 // Der Fluch bleibt über Wellen und Speicherstände erhalten.
 {const g=setup(R.govs.find(g=>g[0]==='Morvane'),[0,0,1,2,3].map(i=>'Shadow'+i),12,1),h=run(g,'keep'),n=Object.values(h.graves).reduce((a,b)=>a+b,0);if(!n)bad.push('no graves');const c=R.copyPlan(h);if(JSON.stringify(c.graves)!==JSON.stringify(h.graves))bad.push('graves lost');console.log('graves after one wave',n)}
-// Strahlen: nur in einer Reihe, höchstens vier Felder, nur mit Straße dazwischen
-{const g=new R.Game(R.govs.find(g=>g[0]==='Aurelia'),true);R.setupMap(g,0);for(const [x,y,x2,y2,want] of [[3,0,3,2,1],[3,0,4,2,0],[3,2,5,2,0],[3,0,3,6,0]]){g.towers=[{element:'Light',x,y,range:1},{element:'Light',x:x2,y:y2,range:1}];g.shine();if(g.beams.length!==want)bad.push('beam '+[x,y,x2,y2])}}
+// Strahlen: nur in Reihe, Spalte oder Diagonale, höchstens vier Felder, nur mit Straße dazwischen
+{const g=new R.Game(R.govs.find(g=>g[0]==='Aurelia'),true);R.setupMap(g,0);for(const [x,y,x2,y2,want] of [[3,0,3,2,1],[3,0,4,2,0],[3,0,5,2,1],[3,2,5,2,0],[3,0,3,6,0]]){g.towers=[{element:'Light',x,y,range:1},{element:'Light',x:x2,y:y2,range:1}];g.shine();if(g.beams.length!==want)bad.push('beam '+[x,y,x2,y2])}}
 console.log(seen);for(const k of ['crossfire','ring','snag','anchor','leash','crash','zeroed','lit','focal','relay','split','halo','awe','verdict','curse','hands','ghost','ghosts','soul','toll','harvest'])if(!seen[k])bad.push('never '+k)
 if(process.argv[2])for(const el of ['Steel','Light','Shadow'])for(const t of new R.Game(R.govs.find(g=>g[1]===el)).types.filter(t=>t.element===el))console.log(t.name,'|',t.text.join(' '),'| II',t.adept?.name,t.adept?.text.join(' '),'| III',t.master?.name,t.master?.text.join(' '))
 console.log('bad',[...new Set(bad)])
