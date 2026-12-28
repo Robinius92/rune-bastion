@@ -112,7 +112,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
 ## Offen
 - 6.2: Robins Eindruck, danach erst live. Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
-- Entdeckt, nicht behoben: in `game/fx.mjs` stehen die eigenen Geschosse von 21 Türmen der Schulen Fire, Frost und Water (Brazier bis Leviathan) in `RAY` statt in `SHOT` und werden deshalb nie gezeichnet, die Türme schießen mit den Standardgeschossen. Vermutlich beim Zusammenführen passiert, auch live
+- Entdeckt, nicht behoben: in `game/fx.mjs` stehen die eigenen Geschosse von 23 Türmen aus Fire, Frost und Water samt Mischungen (Brazier bis Leviathan) in `RAY` statt in `SHOT` und werden deshalb nie gezeichnet, die Türme schießen mit den Standardgeschossen. Vermutlich beim Zusammenführen passiert, auch live
 - Tooltip-Texte: Robins Eindruck beim Spielen steht aus
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
 - Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
