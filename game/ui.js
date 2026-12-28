@@ -85,7 +85,11 @@ $('guildTabs').onclick=ev=>{const b=ev.target.closest('[data-guild]');if(!b)retu
  guildRoot=b.dataset.guild;buy=null;selected=null;g.preview=null;showPanel('shop');update()}
 const reachText=t=>t.bless?'Strikes':t.damage||t.hold||t.spell||t.stand?({g:'Ground',a:'Air',b:'Ground + air'})[t.hits]:t.aura?'Aura':t.ward?'Shelter':t.gold||t.toll?'Income':t.mode==='flood'?'Ground':t.mode==='garden'?'Growth':t.mode==='mirror'?'Mirror':''
 // Wood spent toward the nearest triple: two schools and two halls.
-const triSteps=()=>Math.max(...g.types.filter(t=>t.triple).map(t=>t.chain.filter(el=>g.unlocked.includes(el)).length-1+Math.min(2,t.chain.filter(el=>g.halls.includes(el)).length)))
+const triSteps=()=>Math.max(0,...g.types.filter(t=>t.triple&&near62(t)).map(t=>t.chain.filter(el=>g.unlocked.includes(el)).length-1+Math.min(2,t.chain.filter(el=>g.halls.includes(el)).length)))
+// A triple is still within reach if its schools fit into the four a run allows.
+const near62=t=>g.unlocked.length+t.chain.filter(el=>!g.unlocked.includes(el)).length<=4
+// Which triples a school leads to: those that are complete with it first.
+const triples62=el=>{const l=g.triplesWith(el).sort((a,b)=>a.missing.length-b.missing.length);return l.length?'<p class="tri62"><b>Triples:</b> '+l.map(({t,missing})=>'<i class="word62'+(missing.length?'':' now62')+'"'+tip62(t.name+'\n'+t.chain.join(' + '),t.text.join(' '))+'>'+t.name+'</i>'+(missing.length?' <small>+ '+missing.join(' + ')+'</small>':'')).join(' · ')+'</p>':'<p class="tri62"><b>Triples:</b> none with the schools you know</p>'}
 function syncShop(){
  if(guildRoot!=='Triple'&&!g.unlocked.includes(guildRoot))guildRoot=g.unlocked[0]
  const tabs=g.unlocked.map(el=>'<button data-guild="'+el+'" aria-pressed="'+(guildRoot===el)+'" class="'+(guildRoot===el?'active':'')+'" style="--ink:'+elements[el].color+'"'+tip62(el+' towers',Rune.traits[el]+'\n'+Rune.schoolRules[el])+'>'+el+(g.halls.includes(el)?' ★':'')+'</button>').join('')+'<button data-guild="Triple" aria-pressed="'+(guildRoot==='Triple')+'" class="'+(guildRoot==='Triple'?'active':'')+'" style="--ink:#ffd86a"'+tip62('Triples','Know three schools and raise two of their halls. The number shows how many of these four steps you have taken.')+'>Triples '+triSteps()+'/4</button>'
@@ -169,19 +173,20 @@ function council50(){
  const pic=t=>'<span class="peek50"'+tip62(t.name,card(t).replace('</i>','.\n'))+'>'+towerArt(t)+'</span>',names=l=>l.map(t=>t.name).join(' · ')
  const body=w=>{
   const own=g.types.filter(t=>t.element===w.el&&!t.hybrid&&!t.ultimate)
-  if(w.kind==='school'){const h=g.types.find(t=>t.hybrid===w.el&&!t.triple),l=own.filter(t=>!t.hall);return [l,Rune.traits[w.el]+' '+Rune.schoolRules[w.el]+' <b>Towers:</b> '+names(l)+'. <b>Strike:</b> <i class="word62"'+tip62(Rune.strikes[w.el].name,Rune.strikes[w.el].desc)+'>'+Rune.strikes[w.el].name+'</i>. With '+Rune.halls[a]+' <b>and</b> '+Rune.halls[w.el]+' it opens the hybrid <b>'+h.name+'</b>.']}
+  if(w.kind==='school'){const h=g.types.find(t=>t.hybrid===w.el&&!t.triple),l=own.filter(t=>!t.hall);return [l,Rune.traits[w.el]+' '+Rune.schoolRules[w.el]+' <b>Towers:</b> '+names(l)+'. <b>Strike:</b> <i class="word62"'+tip62(Rune.strikes[w.el].name,Rune.strikes[w.el].desc)+'>'+Rune.strikes[w.el].name+'</i>. With '+Rune.halls[a]+' <b>and</b> '+Rune.halls[w.el]+' it opens the hybrid <b>'+h.name+'</b>: '+h.text.join(' ')+triples62(w.el)]}
   if(w.kind==='hall'){const l=g.types.filter(t=>g.picks[w.el]?.includes(t.id));return [l,'You chose <b>'+names(l)+'</b>. '+w.el+' strike +40%.']}
   if(w.kind==='ultimate'){const t=g.blueprint('ultimate');return [[t],t.text.join(' ')+' Costs '+t.cost+' gold to build, one only.']}
   if(w.kind==='champion')return [[],'A companion that hunts whoever is closest to the castle, in every wave. Grows with the waves.'+({Frost:' It slows.',Light:' It marks.',Venom:' It poisons.',Stone:' It stuns.'}[a]||'')]
   return [[],'Both lanes get two tiles longer for the rest of the run.']
  }
+ const schools=list.filter(w=>w.kind==='school'),room=4-g.unlocked.length
  const title={school:'New school',hall:'Hall',ultimate:'Ultimate',champion:'Champion',path:'Terrain'}
  const html='<div class="purse50"><b>'+g.wood+'</b><div><strong>'+(g.wood===1?'1 wood to spend':g.wood+' wood to spend')+'</strong><span>'+(g.endless?'1 more after every fifth wave.':'Up to '+left+' more to come, one per fifth wave. That will not cover all '+g.wishTotal()+' wishes, so choose.')+'</span></div></div>'
-  +['school','hall','ultimate','champion','path'].map(k=>list.filter(w=>w.kind===k).map(w=>{const why=g.wishError(w.id),[l,text]=body(w)
+  +['school','hall','ultimate','champion','path'].map(k=>(k==='school'&&room>0?'<div class="tri53head"><h3>Learn '+(room===1?'one more school':room+' more schools')+'</h3><p>You know '+g.unlocked.join(', ')+'. Any of these '+schools.filter(w=>!w.got).length+' will do. Each opens a hybrid with '+a+', and three schools can open a triple.</p></div>':'')+list.filter(w=>w.kind===k).map(w=>{const why=g.wishError(w.id),[l,text]=body(w)
    if(k==='hall'&&!w.got)return hallCard(w,why,a)
    return '<article class="wish50'+(w.got?' got50':'')+'" style="--ink:'+elements[w.el].color+'"><div>'+l.map(pic).join('')+'</div><h3><small>'+title[k]+'</small>'+w.name+'</h3><p>'+text+'</p>'+(w.got?'<em>✓ Yours</em>':'<button data-wish="'+w.id+'" '+(why?'disabled':'')+'>'+(why||'Take it · '+g.woodCost(w.id)+' wood')+'</button>')+'</article>'}).join('')).join('')
   +'<div class="tri53head"><h3>Three schools, one masterpiece</h3><p>Know all three schools and raise the halls of any two: the tower that unites them opens in the shop under Triples. No extra wood, one of each per run.</p></div>'
-  +g.types.filter(t=>t.triple).map(t=>'<article class="wish50 tri53card" style="--ink:#ffd86a"><div>'+pic(t)+'</div><h3><small>'+t.chain.join(' + ')+'</small>'+t.name+'</h3><p>'+t.text.join(' ')+'</p><ul>'+t.chain.map(el=>'<li class="'+(g.unlocked.includes(el)?'yes':'')+'">'+(g.unlocked.includes(el)?'✓ ':'')+el+'</li>'+(g.halls.includes(el)?'<li class="yes">✓ '+Rune.halls[el]+'</li>':'')).join('')+'</ul></article>').join('')
+  +g.types.filter(t=>t.triple&&near62(t)).map(t=>'<article class="wish50 tri53card" style="--ink:#ffd86a"><div>'+pic(t)+'</div><h3><small>'+t.chain.join(' + ')+'</small>'+t.name+'</h3><p>'+t.text.join(' ')+'</p><ul>'+t.chain.map(el=>'<li class="'+(g.unlocked.includes(el)?'yes':'')+'">'+(g.unlocked.includes(el)?'✓ ':'')+el+'</li>'+(g.halls.includes(el)?'<li class="yes">✓ '+Rune.halls[el]+'</li>':'')).join('')+'</ul></article>').join('')
  if($('wishes').dataset.key===html)return
  $('wishes').dataset.key=html;$('wishes').innerHTML=html
 }
