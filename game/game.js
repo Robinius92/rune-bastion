@@ -466,17 +466,17 @@ const hybrids={
  'Frost Storm':{name:'Lightning Fence',damage:130,rate:1,range:3.5,type:'Magic',slow:1.5,rite:['fence',9],fence:[6,1.6]},
  'Frost Stone':{name:'Winter Cairn',damage:150,rate:1.2,range:3.3,type:'Siege',splash:[1.1,.6],slow:1.5,stun:[3,.7],cairn:[7,4,1.7]},
  'Frost Light':{name:'Aurora Spire',damage:85,rate:.9,range:3.5,type:'Holy',multi:2,reveal:true,slow:1.5,rite:['aurora',1],aurora:1.5},
- 'Frost Shadow':{name:'Shadowglass',damage:215,rate:1,range:3.5,type:'Chaos',slow:1.5,rite:['shade',7],shade:4},
+ 'Frost Shadow':{name:'Shadowglass',damage:240,rate:1,range:3.5,type:'Chaos',slow:1.5,rite:['shade',7],shade:5},
  'Frost Jade':{name:'Snow Lotus',damage:140,rate:1,range:3.3,type:'Holy',splash:[1.2,.5],slow:1.8,lotus:[4,6]},
  'Storm Venom':{name:'Eel Pit',damage:32,rate:1,range:2.9,type:'Magic',mode:'pulse',tox:2.6,sparks:.6},
  'Light Storm':{name:'Storm Lighthouse',damage:150,rate:4.5,range:20,type:'Holy',mode:'sweep',global:true,reveal:true,mark:2},
  'Jade Storm':{name:'Fortune Drum',damage:125,rate:.95,range:3.5,type:'Magic',chain:[2,.5],fortune:[.03,6]},
  'Light Venom':{name:'Leech Chapel',damage:85,rate:.95,range:3.5,type:'Holy',multi:2,tox:2,leech:[5,12]},
  'Venom Wind':{name:'Featherblight Mill',damage:75,rate:.95,range:3.5,type:'Pierce',splash:[1.2,.7],tox:2,back:[3,.8],light:1.5},
- 'Shadow Stone':{name:'Gargoyle Crypt',damage:125,rate:1,range:3.4,type:'Chaos',gargoyles:[10,.4,4]},
+ 'Shadow Stone':{name:'Gargoyle Crypt',damage:125,rate:1,range:3.4,type:'Chaos',gargoyles:[10,.5,4]},
  'Stone Wind':{name:'Dune Caller',damage:130,rate:1,range:3.5,type:'Siege',splash:[1.2,.5],rite:['sand',8],sand:[1.6,5]},
  'Light Water':{name:'Prism Fountain',damage:115,rate:.95,range:3.4,type:'Holy',multi:2,wet:4,rainbow:3},
- 'Shadow Wind':{name:'Raven Roost',damage:120,rate:1,range:3.5,type:'Chaos',airX:1.4,ravens:[2,12,.18]}
+ 'Shadow Wind':{name:'Raven Roost',damage:120,rate:1,range:3.5,type:'Chaos',airX:1.4,ravens:[2,12,.24]}
 }
 /* ---------- level III: every tower of a school learns something instead of just hitting harder ---------- */
 const masteries={

@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Stand 6.1 mit Klassenregeln für alle zwölf Klassen, live seit 26.12.2026 und gleich mit `main` (`game/`). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Auf `main` liegt 6.2 (freie Elementwahl, 23 neue Zweier, noch nicht live). Live ist 6.1 seit 26.12.2026, Commit `3e75b1e`. Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -14,11 +14,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
+- Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
-- Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane), `sim/s62.py <Governor-Nummer>` (2 Vaelkor, 3 Ilyne, 10 Maris: Türme und Kampf). Ausgabe in `out/`
+- Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane), `sim/s62.py <Governor-Nummer>` (2 Vaelkor, 3 Ilyne, 10 Maris: Türme und Kampf), `sim/s65.py <Ausgabe> "<Turm>" …` (neue Zweier im Kampf). `sim/zoo.py` braucht `sim/zoo.html` als Kopie in `game/`, danach wieder löschen. Ausgabe in `out/`
 - `sim/unit.js`, `s54.py`, `s55.py` sind ältere Prüfungen und können nicht mehr passen
 
 ## Aufbau
@@ -54,7 +55,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.1: Vaelkor bekommt Glutstraße, Ilyne Durchfrieren, Maris Strömung („Alle drei so bauen“)
 - Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
+- 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
+
 ## Stand
+- 6.2, freie Elementwahl: jede Klasse lernt drei beliebige Schulen, für die es einen Zweier mit der eigenen gibt (`schoolsOf`, `mostSchools`). Die drei alten Partner stehen zuerst, alte Spielstände laufen weiter. Die Holz-Auswahl nennt je Schule die 3er, die damit noch erreichbar sind
+- 6.2, 23 neue Zweier (`hybrids` ab Position 27), jeder mit eigener Mechanik, eigenem Modell (`sculpt/pairs.py`), Geschoss und Effekt. Damit gibt es 49 von 66 Paaren, und jede Klasse kann jeden 3er bauen, in dem ihr Element steckt
+- 6.2, Balance nur grob geprüft, auf Veteran mit frei gewählten Schulen (`FREE=1`, 288 Partien, davon 192 vor den letzten kleinen Anpassungen): gezielt 74 %, so wie 6.1. Der Bot baute 13 der 23 neuen Türme in diesen Partien nicht oder nicht bis zum Ende, sie sind nur einzeln über `mess` verglichen. `mapWins` ist nicht nachgezogen, das folgt mit den größeren Karten
 - 6.1, Zielwahl: auf der Grundeinstellung (First, bei Türmen über die ganze Karte Strongest) gelten die eigenen Vorlieben eines Turms wieder, auch nach dem Zurückstellen und in alten Spielständen. Andere Einstellungen setzen sie weiter außer Kraft
 - 6.1, Tooltip-Texte (live seit 26.12.2026): alle Texte mit dem Code verglichen, falsche berichtigt, lange gekürzt, fehlende ergänzt. Am Spielablauf ändert sich nichts (12 Governors mit je 3 Wellen, alt und neu gleich)
   - `describe` in `game/game.js` erzeugt die Turmtexte aus den Werten der aktuellen Stufe, `riteText` die der Triples. `usualOf` nennt, was für die ganze Schule gilt und nicht bei jedem Turm steht, `schoolRules` die Klassenregel. `learned` nennt bei Stufe II und III nur, was sich ändert. Feste Texte in `adepts`, `masteries`, `ways`, `strikes` bei Wertänderungen von Hand nachziehen
@@ -105,13 +111,15 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.2: Robins Eindruck, danach erst live. Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
+- Entdeckt, nicht behoben: in `game/fx.mjs` stehen die eigenen Geschosse von 21 Türmen der Schulen Fire, Frost und Water (Brazier bis Leviathan) in `RAY` statt in `SHOT` und werden deshalb nie gezeichnet, die Türme schießen mit den Standardgeschossen. Vermutlich beim Zusammenführen passiert, auch live
 - Tooltip-Texte: Robins Eindruck beim Spielen steht aus
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
 - Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
 - 6.1: Robins Eindruck beim Spielen steht aus. Alle neun Klassen sind auf `main` zusammengeführt. `game/models.mjs` beim Zusammenführen von Branches nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
-- `game/models.mjs` wächst mit jeder Klasse (jetzt 14 MB), das Laden dauert entsprechend länger
+- `game/models.mjs` wächst mit jeder Klasse (jetzt 16,6 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
 - Echtes Handy und echte Grafikkarte sind ungetestet
 - Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen
