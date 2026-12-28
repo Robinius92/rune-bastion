@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Auf `main` liegt 6.3 (freie Elementwahl, 23 neue Zweier, Karten mit 17×11 Feldern und 50 Wellen, noch nicht live). Live ist 6.1 seit 26.12.2026, Commit `3e75b1e`. Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Live ist 6.3 seit 28.12.2026 (freie Elementwahl, 23 neue Zweier, Karten mit 17×11 Feldern und 50 Wellen), Commit `3e0027e`, im Live-Artifact die Version `1798465219-3f77`. Zurück zu 6.1: Commit `3e75b1e`, im Live-Artifact die Version `1798303202-06fb` (Partien, die in 6.3 begonnen oder weitergespielt wurden, laufen dort nicht richtig). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -59,7 +59,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
-- 6.3, größere Karten (nicht live): Brett 17×11 statt 13×9 (`COLS`, `ROWS`, `MID` in `game/game.js`, außen `Rune.cols`, `Rune.rows`), 50 statt 40 Wellen (`LAST`, je Partie `lastWave(g)`). Classic behält seine 40 Wellen
+- 6.3 ist auf Robins Wunsch („stells gleich live“) seit 28.12.2026 live, gleicher Link. Geprüft: 24 alte Spielstände aus 6.1, alle Mechaniken, Prüfsummen der Live-Dateien
+- 6.3, größere Karten: Brett 17×11 statt 13×9 (`COLS`, `ROWS`, `MID` in `game/game.js`, außen `Rune.cols`, `Rune.rows`), 50 statt 40 Wellen (`LAST`, je Partie `lastWave(g)`). Classic behält seine 40 Wellen
   - Turmschlüssel sind `x+COLS*y`, nie mehr `x+13*y`. Die Mitte der 3D-Szene liegt bei 8/5. `fx.mjs`, `gfx.mjs`, `world.mjs` und `scene.mjs` enthalten die Maße als feste Zahlen
   - Wer eine Bosswelle führt, steht in `bossPlan` (`bossesAt`, `bossName`, `bossNo`). Welle 40 bringt Frost King und Stormbringer, 45 Broodmother und Worldbreaker, 50 den Nameless. Immer `bossNo` verwenden, nicht aus der Welle rechnen
   - Alte Spielstände wandern mit (`widen`): jede alte Spalte und Reihe hat einen Platz auf dem neuen Brett. Eine alte Partie geht danach bis Welle 50
@@ -70,7 +71,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
   - Reine Kampfzeit rund 59 min bei 1×, 12 min bei 5× (vorher 41 und 8). Rechenzeit der Spiellogik bei 5× mit 50 Türmen wie vorher
 - 6.2, freie Elementwahl: jede Klasse lernt drei beliebige Schulen, für die es einen Zweier mit der eigenen gibt (`schoolsOf`, `mostSchools`). Die drei alten Partner stehen zuerst, alte Spielstände laufen weiter. Die Holz-Auswahl nennt je Schule die 3er, die damit noch erreichbar sind
 - 6.2, 23 neue Zweier (`hybrids` ab Position 27), jeder mit eigener Mechanik, eigenem Modell (`sculpt/pairs.py`), Geschoss und Effekt. Damit gibt es 49 von 66 Paaren, und jede Klasse kann jeden 3er bauen, in dem ihr Element steckt
-- 6.2: 23 Türme aus Fire, Frost und Water samt Mischungen (Brazier bis Leviathan) zeigen wieder ihre eigenen Geschosse. Die Einträge standen in `game/fx.mjs` in `RAY` statt in `SHOT`, live (6.1) ist das noch so
+- 6.2: 23 Türme aus Fire, Frost und Water samt Mischungen (Brazier bis Leviathan) zeigen wieder ihre eigenen Geschosse. Die Einträge standen in `game/fx.mjs` in `RAY` statt in `SHOT`
 - 6.2, Balance nur grob geprüft, auf Veteran mit frei gewählten Schulen (`FREE=1`, 288 Partien, davon 192 vor den letzten kleinen Anpassungen): gezielt 74 %, so wie 6.1. Der Bot baute 13 der 23 neuen Türme in diesen Partien nicht oder nicht bis zum Ende, sie sind nur einzeln über `mess` verglichen. `mapWins` ist seit 6.3 nachgezogen
 - 6.1, Zielwahl: auf der Grundeinstellung (First, bei Türmen über die ganze Karte Strongest) gelten die eigenen Vorlieben eines Turms wieder, auch nach dem Zurückstellen und in alten Spielständen. Andere Einstellungen setzen sie weiter außer Kraft
 - 6.1, Tooltip-Texte (live seit 26.12.2026): alle Texte mit dem Code verglichen, falsche berichtigt, lange gekürzt, fehlende ergänzt. Am Spielablauf ändert sich nichts (12 Governors mit je 3 Wellen, alt und neu gleich)
@@ -122,7 +123,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.2 und 6.3: Robins Eindruck, danach erst live. Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
+- 6.2 und 6.3: Robins Eindruck beim Spielen steht aus (Länge, Ruckeln bei 5×, Balance). Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
 - Tooltip-Texte: Robins Eindruck beim Spielen steht aus
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
 - Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
