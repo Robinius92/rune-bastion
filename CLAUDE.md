@@ -35,6 +35,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 28.12.2026: größere Karten und 50 Wellen, weil ihm 40 Wellen zu schnell vergehen. Er spielt immer mit Tempo 5×
 - Überlegtes Bauen muss besser abschneiden als wahlloses Mischen
 - Triple-Türme sollen stark bleiben, aber früher kommen
 - Er spielt immer Veteran. Balance daher dort beurteilen (`vet` statt `n` beim Bot), Normal nur gegenprüfen. Zielwert Veteran rund 60 % Bot-Siege mit dem alten Bot. Mit dem klügeren Bot entspricht dem rund 72 % (so schwer wie 6.0)
@@ -55,6 +56,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Pull Requests dürfen die Threads selbst zusammenführen. Live geht weiterhin nichts, bevor er es gesehen hat
 
 ## Stand
+- 6.2, größere Karten (Branch `claude/project-thread-eyr0j4`, nicht live): Brett 17×11 statt 13×9 (`COLS`, `ROWS`, `MID` in `game/game.js`, außen `Rune.cols`, `Rune.rows`), 50 statt 40 Wellen (`LAST`, je Partie `lastWave(g)`). Classic behält seine 40 Wellen
+  - Turmschlüssel sind `x+COLS*y`, nie mehr `x+13*y`. Die Mitte der 3D-Szene liegt bei 8/5. `fx.mjs`, `gfx.mjs`, `world.mjs` und `scene.mjs` enthalten die Maße als feste Zahlen
+  - Wer eine Bosswelle führt, steht in `bossPlan` (`bossesAt`, `bossName`, `bossNo`). Welle 40 bringt Frost King und Stormbringer, 45 Broodmother und Worldbreaker, 50 den Nameless. Immer `bossNo` verwenden, nicht aus der Welle rechnen
+  - Alte Spielstände wandern mit (`widen`): jede alte Spalte und Reihe hat einen Platz auf dem neuen Brett. Eine alte Partie geht danach bis Welle 50
+  - Gegnerleben: 6 % weniger ab Welle 12, Wellen 41 bis 50 steigen um rund 11 % je Welle (`finale`)
+  - Balance grob, Veteran, simuliert: gezielt 67 % (96 Partien), gemischt 35 % (48), Normal gezielt 94 % (48). `mapWins` ist noch nicht neu gemessen. Reine Kampfzeit rund 61 min bei 1×, 12 min bei 5× (vorher 41 und 8)
 - 6.1, Zielwahl: auf der Grundeinstellung (First, bei Türmen über die ganze Karte Strongest) gelten die eigenen Vorlieben eines Turms wieder, auch nach dem Zurückstellen und in alten Spielständen. Andere Einstellungen setzen sie weiter außer Kraft
 - 6.1, Tooltip-Texte (live seit 26.12.2026): alle Texte mit dem Code verglichen, falsche berichtigt, lange gekürzt, fehlende ergänzt. Am Spielablauf ändert sich nichts (12 Governors mit je 3 Wellen, alt und neu gleich)
   - `describe` in `game/game.js` erzeugt die Turmtexte aus den Werten der aktuellen Stufe, `riteText` die der Triples. `usualOf` nennt, was für die ganze Schule gilt und nicht bei jedem Turm steht, `schoolRules` die Klassenregel. `learned` nennt bei Stufe II und III nur, was sich ändert. Feste Texte in `adepts`, `masteries`, `ways`, `strikes` bei Wertänderungen von Hand nachziehen
@@ -114,4 +121,5 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 14 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
 - Echtes Handy und echte Grafikkarte sind ungetestet
-- Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen
+- 6.2: nach dem Paket mit den neuen 2er-Türmen zusammenführen, dann Feinbalance und `mapWins`
+- Ideen: Gegner, die Türme angreifen

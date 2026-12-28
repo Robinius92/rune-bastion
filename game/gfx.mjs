@@ -92,7 +92,7 @@ export function createGfx(renderer,scene,camera){
  function put(mat,shape,x,y,z,w,h,d,c,{ry=0,rx=0,rz=0,k=1,ord='XYZ',tint=null,lay=null}={}){
   if(!(w&&h&&d))return
   if(h<0){h=-h;rx+=Math.PI}
-  if(G.turned){x=12-x;z=8-z;ry+=Math.PI;if(rx||rz)ord='YXZ'}
+  if(G.turned){x=16-x;z=10-z;ry+=Math.PI;if(rx||rz)ord='YXZ'}
   const key=mat+shape,cap=pool===still?4200:1400
   let m=pool[key]
   if(!m){
@@ -104,7 +104,7 @@ export function createGfx(renderer,scene,camera){
    root.add(m)
   }
   if(m.count>=cap)return
-  mtx.position.set(x-6,y,z-4);mtx.rotation.set(rx,ry,rz,ord);mtx.scale.set(w,h,d);mtx.updateMatrix()
+  mtx.position.set(x-8,y,z-5);mtx.rotation.set(rx,ry,rz,ord);mtx.scale.set(w,h,d);mtx.updateMatrix()
   m.layerAt.array[m.count]=lay??layerOf(mat,shape,c);m.setMatrixAt(m.count,mtx.matrix);col.set(c);if(tint)col.lerp(tcol.set(tint),.6);m.setColorAt(m.count++,col.multiplyScalar(k))
  }
  /* ---------- sculpted models ---------- */
@@ -112,7 +112,7 @@ export function createGfx(renderer,scene,camera){
  let low=!!globalThis.matchMedia?.('(pointer:coarse)').matches
  function model(name,x,y,z,w,{ry=0,rx=0,rz=0,h=w,d=w,phase=0,swing=0,idle=1,ink='#ffffff',tint=null,by=.5,ord='YXZ'}={}){
   if(!gpu)return
-  if(G.turned){x=12-x;z=8-z;ry+=Math.PI}
+  if(G.turned){x=16-x;z=10-z;ry+=Math.PI}
   const key='@'+name;let m=pool[key]
   if(!m){
    const q=sculpts[name+low]||=unpack(meta,blob,name,low),cap=pool===still?300:120,geo=q.geo.clone()
@@ -123,7 +123,7 @@ export function createGfx(renderer,scene,camera){
    geo.setAttribute('aAnim',m.animAt);geo.setAttribute('aTint',m.tintAt);root.add(m)
   }
   const i=m.count;if(i>=m.instanceMatrix.count)return
-  mtx.position.set(x-6,y,z-4);mtx.rotation.set(rx,ry,rz,ord);mtx.scale.set(w,h,d);mtx.updateMatrix();m.setMatrixAt(i,mtx.matrix);m.setColorAt(i,col.set(ink))
+  mtx.position.set(x-8,y,z-5);mtx.rotation.set(rx,ry,rz,ord);mtx.scale.set(w,h,d);mtx.updateMatrix();m.setMatrixAt(i,mtx.matrix);m.setColorAt(i,col.set(ink))
   m.animAt.array.set([phase,swing,G.clock+phase*.1,idle],i*4)
   if(tint){col.set(tint);m.tintAt.array.set([col.r,col.g,col.b,by],i*4)}else m.tintAt.array[i*4+3]=0
   m.count++
@@ -162,7 +162,7 @@ export function createGfx(renderer,scene,camera){
  let head=0,wrote=false
  function spark(x,y,z,vx,vy,vz,life,s0,s1,c,k,kind=0,drag=1.5,grav=0){
   const i=head;head=(head+1)%N;wrote=true
-  pp[i*3]=x-6;pp[i*3+1]=y;pp[i*3+2]=z-4;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz
+  pp[i*3]=x-8;pp[i*3+1]=y;pp[i*3+2]=z-5;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz
   pi[i*4]=G.clock;pi[i*4+1]=life;pi[i*4+2]=s0;pi[i*4+3]=s1
   col.set(c);pc[i*4]=col.r*k;pc[i*4+1]=col.g*k;pc[i*4+2]=col.b*k;pc[i*4+3]=kind
   pm[i*3]=drag;pm[i*3+1]=grav;pm[i*3+2]=0
@@ -247,7 +247,7 @@ export function createGfx(renderer,scene,camera){
  G.use=v=>{pool=v?moving:still}
  G.wipe=v=>clear(v?moving:still)
  G.begin=dt=>{G.clock+=dt;uTime.value=G.clock;pool=moving;clear(moving);bn=0;camera.getWorldDirection(G.eye)
-  lamps.forEach((l,i)=>{const f=glows[i],p=f?(G.clock-f.born)/f.life:1;if(p>=1){l.intensity=0;return}l.position.set(f.x-6,f.y,f.z-4);l.color.set(f.c);l.intensity=f.power*(1-p)**1.6})}
+  lamps.forEach((l,i)=>{const f=glows[i],p=f?(G.clock-f.born)/f.life:1;if(p>=1){l.intensity=0;return}l.position.set(f.x-8,f.y,f.z-5);l.color.set(f.c);l.intensity=f.power*(1-p)**1.6})}
  G.upload=()=>{send(still);send(moving);if(wrote){for(const a of Object.values(attr))a.needsUpdate=true;wrote=false}
   bg.setDrawRange(0,bn/4*6);ap.needsUpdate=au.needsUpdate=ac.needsUpdate=true}
  G.render=render

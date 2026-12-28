@@ -2,7 +2,7 @@
 require('../game/game.js');const R=Rune,bad=[],seen={}
 function setup(gov,ids,wave,seed,map=2,lv=3){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}
- const near=(x,y,r)=>[...g.pathSet].filter(q=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<r}).length,c=[];for(let y=0;y<9;y++)for(let x=2;x<12;x++)if(!g.pathSet.has(x+','+y))c.push([near(x,y,2),x,y])
+ const near=(x,y,r)=>[...g.pathSet].filter(q=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<r}).length,c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y))c.push([near(x,y,2),x,y])
  const cross=k=>g.towers.filter(b=>{const n=Math.hypot(b.x-k[1],b.y-k[2]);if(!((b.x===k[1]||b.y===k[2])&&n<=4&&n>1))return false;const dx=Math.sign(k[1]-b.x),dy=Math.sign(k[2]-b.y);for(let i=1;i<n;i++)if(g.pathSet.has((b.x+dx*i)+','+(b.y+dy*i)))return true;return false}).length
  for(const id of ids){const q=c.filter(k=>!g.towers.some(t=>t.x===k[1]&&t.y===k[2])).sort((a,b)=>cross(b)*6+b[0]-cross(a)*6-a[0])[0];if(g.build(id,q[1],q[2])){for(let l=1;l<lv;l++)g.upgrade(g.towers.at(-1))}else bad.push('build '+id+' '+g.buildError(id,q[1],q[2]))}
  for(const t of g.towers)t.since=wave-3;return g}

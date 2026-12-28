@@ -91,7 +91,7 @@ const hud43=(()=>{
   [stats[2],'Lives\nEvery enemy that gets through costs one, a boss five. The last boss ends the run.'],[wave,'Wave\nTap to see what is coming.'],
   [$('researchTab'),'Wood\nSpend it on schools, halls, your ultimate or a champion.'],[$('overviewTab'),'Overview\nYour way and relics, armor table, enemies and battle report.'],[$('prefs'),'Settings\nSound, view, save and restart.'],
   [$('hardMode'),'Veteran\nEnemies have more health, up to 35% extra from wave 20 on.'],[$('train'),'Training\nTry towers with 20 wood and plenty of gold. Your save stays untouched.'],
-  [$('trial').parentElement,'Challenge\nAn extra limit for this run: 12 combat towers at most, or a single life.'],[$('adventure').parentElement,'Boss relics\nAfter every boss you choose one of three relics. Enemies are a little tougher.'],[$('infinite').parentElement,'Endless\nThe run goes on after wave 40.']
+  [$('trial').parentElement,'Challenge\nAn extra limit for this run: 12 combat towers at most, or a single life.'],[$('adventure').parentElement,'Boss relics\nAfter every boss you choose one of three relics. Enemies are a little tougher.'],[$('infinite').parentElement,'Endless\nThe run goes on after wave '+Rune.last+'.']
  ])n.dataset.tip=text
  const bubble=el('div','tip62','<b></b><span></span>');bubble.setAttribute('role','tooltip');document.body.append(bubble)
  let owner=null,said='',wait=0

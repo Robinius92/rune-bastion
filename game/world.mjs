@@ -13,7 +13,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
  const scene=new T.Scene(),FOV=24,camera=new T.PerspectiveCamera(FOV,1,4,140)
  const hemi=new T.HemisphereLight('#ffffff','#808080',1.2);scene.add(hemi)
  const sun=new T.DirectionalLight('#ffffff',3)
- sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});sun.shadow.normalBias=.035;scene.add(sun)
+ sun.castShadow=true;sun.shadow.mapSize.set(1792,1792);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});sun.shadow.normalBias=.035;scene.add(sun)
  const G=createGfx(renderer,scene,camera),land=createScene(G,scene,{hemi,sun}),towers=createTowers(G),foes=createFoes(G),fx=createFx(G,towers)
  const {put}=G;let mood=1
  const tone=new T.Color(),ember=new T.Color('#ff9a40'),night=new T.Color('#8a90ff')
@@ -40,7 +40,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   W=canvas.clientWidth;H=canvas.clientHeight;if(!W||!H)return
   renderer.setSize(W,H,false)
   const fw=Math.max(80,W-inset.l-inset.r),fh=Math.max(80,H-inset.t-inset.b),a=Math.abs(Math.sin(angle)),b=Math.abs(Math.cos(angle))
-  unit=Math.max((13.9*b+9.3*a+.4)/fw,((13.2*a+9.1*b)*.8+1.05)/fh)/zoom
+  unit=Math.max((17.9*b+11.3*a+.4)/fw,((17.2*a+11.1*b)*.8+1.05)/fh)/zoom
   const far=Math.tan(FOV*PI/360)*2,dx=Math.sin(angle)*14,dz=Math.cos(angle)*14,len=Math.hypot(14,19)
   camera.aspect=W/H
   let D=H*unit/far,sx=0,sy=0
@@ -50,13 +50,13 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
    camera.position.set(tx+dx/len*D,19/len*D,tz+dz/len*D);camera.lookAt(tx,.35,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
    if(zoom!==1||n===3)break
    let l=1e9,r=-1e9,t=1e9,m=-1e9
-   for(const [cx,cz,cy] of [[-7.2,-4.7,1.2],[7,-4.7,1.2],[-7.2,4.7,-.3],[7,4.7,-.3],[-7.2,4.7,.9],[7,4.7,.9]]){ndc.set(cx,cy,cz).project(camera);const u=(ndc.x+1)*W/2,v=(1-ndc.y)*H/2+lift;l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);m=Math.max(m,v)}
+   for(const [cx,cz,cy] of [[-9.2,-5.7,1.2],[9,-5.7,1.2],[-9.2,5.7,-.3],[9,5.7,-.3],[-9.2,5.7,.9],[9,5.7,.9]]){ndc.set(cx,cy,cz).project(camera);const u=(ndc.x+1)*W/2,v=(1-ndc.y)*H/2+lift;l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);m=Math.max(m,v)}
    const k=Math.max((r-l)/fw,(m-t)/fh);D*=k;sx+=(inset.l+fw/2-(l+r)/2)/k;sy+=(inset.t+fh/2-(t+m)/2)/k;unit=D*far/H
   }
   away=D;dirty=true
  }
- const bound=()=>{if(zoom===1)tx=tz=0;tx=T.MathUtils.clamp(tx,-6,6);tz=T.MathUtils.clamp(tz,-4,4)}
- function setZoom(z){zoom=T.MathUtils.clamp(z,1,2.8);bound();frame()}
+ const bound=()=>{if(zoom===1)tx=tz=0;tx=T.MathUtils.clamp(tx,-8,8);tz=T.MathUtils.clamp(tz,-5,5)}
+ function setZoom(z){zoom=T.MathUtils.clamp(z,1,3.6);bound();frame()}
  function move(action){
   if(action==='home'){W=canvas.clientWidth;H=canvas.clientHeight;angle=rest();zoom=1;tx=tz=0;cache=''}
   if(action==='left'||action==='right')angle+=(action==='left'?-1:1)*PI/8
@@ -71,7 +71,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
  }
  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0)
  function point(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera);return ray.ray.intersectPlane(plane,new T.Vector3())}
- function project(x,z,y=.5){ndc.set(x-6,y,z-4).project(camera);return {x:(ndc.x+1)*W/2,y:(1-ndc.y)*H/2}}
+ function project(x,z,y=.5){ndc.set(x-8,y,z-5).project(camera);return {x:(ndc.x+1)*W/2,y:(1-ndc.y)*H/2}}
  // Raise the view so that a selected tile stays visible above a bottom sheet.
  function reveal(x,z,freeBottom){
   if(x==null){liftTo=0;return}
@@ -80,7 +80,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
  let drag,hover,pinch=0
  const fingers=new Map()
  const striking=()=>typeof depth44!=='undefined'&&depth44.aiming
- function aim(e){const p=point(e);hover=p?{x:Math.round(p.x+6),y:Math.round(p.z+4),u:p.x+6,v:p.z+4}:null;dirty=true}
+ function aim(e){const p=point(e);hover=p?{x:Math.round(p.x+8),y:Math.round(p.z+5),u:p.x+8,v:p.z+5}:null;dirty=true}
  canvas.onpointerleave=()=>{hover=null;dirty=true}
  canvas.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);aim(e);canvas.setPointerCapture(e.pointerId)
   if(fingers.size===2){const [a,b]=[...fingers.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])/zoom;if(drag)drag.moved=true;return}
@@ -98,11 +98,11 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
  canvas.onpointerup=e=>{
   drop(e);if(e.pointerType!=='mouse')hover=null;dirty=true
   if(!drag||drag.id!==e.pointerId)return
-  if(striking()&&fingers.size===0){drag=null;const p=point(e);if(p)depth44.fire(p.x+6,p.z+4);return}
+  if(striking()&&fingers.size===0){drag=null;const p=point(e);if(p)depth44.fire(p.x+8,p.z+5);return}
   const tap=!drag.moved;drag=null;if(!tap)return
-  const p=point(e),x=Math.round(p.x+6),z=Math.round(p.z+4),r=canvas.getBoundingClientRect(),u=e.clientX-r.left,v=e.clientY-r.top
+  const p=point(e),x=Math.round(p.x+8),z=Math.round(p.z+5),r=canvas.getBoundingClientRect(),u=e.clientX-r.left,v=e.clientY-r.top
   const near=picks.map(q=>({q,d:Math.hypot(u-q.u,v-q.v)})).filter(a=>a.d<a.q.r).sort((a,b)=>a.d-b.d)[0]
-  if(near)click(near.q.x,near.q.z);else if(x>=0&&x<13&&z>=0&&z<9)click(x,z)
+  if(near)click(near.q.x,near.q.z);else if(x>=0&&x<17&&z>=0&&z<11)click(x,z)
  }
 
  /* ---------- menus ask for a portrait of what they sell ---------- */
@@ -110,7 +110,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   const key=[t.id,t.name,t.level||1].join()
   if(!fresh)return ''
   if(key in thumbs)return thumbs[key]
-  const s={...t,x:6,y:4,level:t.level||1,chain:t.chain||[t.element]},m=map
+  const s={...t,x:8,y:5,level:t.level||1,chain:t.chain||[t.element]},m=map
   land.apply(0);const url=G.portrait(()=>{towers.structure(s);towers.pulse(s,0)},t.ultimate?1.16:!t.site?.98:.9,t.ultimate?.86:!t.site?.7:.62)
   land.apply(m);cache='';dirty=true
   return thumbs[key]=url
@@ -145,8 +145,8 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   }
   if(hint)put('glow','ring',hint.x,.07,hint.y,.96,.96,.4,'#ffe2a0',{rx:PI/2,k:1.6+.6*Math.sin(G.clock*6)})
   if(buy){
-   for(let x=0;x<13;x++)for(let z=0;z<9;z++)if(!g.buildError(buy.id,x,z))put('glow','box',x,.02,z,.84,.015,.84,'#7fd8a8',{k:.09+.02*Math.sin(G.clock*4)})
-   if(hover&&(!drag||!drag.moved)&&hover.x>=0&&hover.x<13&&hover.y>=0&&hover.y<9){
+   for(let x=0;x<17;x++)for(let z=0;z<11;z++)if(!g.buildError(buy.id,x,z))put('glow','box',x,.02,z,.84,.015,.84,'#7fd8a8',{k:.09+.02*Math.sin(G.clock*4)})
+   if(hover&&(!drag||!drag.moved)&&hover.x>=0&&hover.x<17&&hover.y>=0&&hover.y<11){
     const {x,y}=hover,ok=!g.buildError(buy.id,x,y)
     put('glow','ring',x,.07,y,.98,.98,.5,ok?'#8fffc8':'#ff5a48',{rx:PI/2,k:1.8})
     if(ok){towers.structure({...buy,x,y,level:1,ghost:true,chain:buy.chain||[buy.element]});if(buy.range&&!buy.global)hoop(x,y,buy.range,'#ffe08a');if(buy.near)hoop(x,y,buy.near,'#ff6a50')

@@ -42,7 +42,7 @@ export function createScene(G,scene,lights){
  let bio=BIOMES[3],ground,groundKey=''
  function bake(roads,map){
   const key=map+[...roads].sort().join('|');if(key===groundKey)return;groundKey=key
-  const D=gpu?72:5,W=13*D,H=9*D,rgb=new Uint8Array(W*H*4),nor=new Uint8Array(W*H*4),emi=new Uint8Array(W*H*4),hgt=new Float32Array(W*H)
+  const D=gpu?72:5,W=17*D,H=11*D,rgb=new Uint8Array(W*H*4),nor=new Uint8Array(W*H*4),emi=new Uint8Array(W*H*4),hgt=new Float32Array(W*H)
   const has=(x,z)=>roads.has(x+','+z),[gr,gg,gb]=bio.ground,[rr,rg,rb]=bio.road,S=bio.slab,soft=1-S
   function roadDist(x,z){
    const cx=Math.round(x),cz=Math.round(z);let d=2
@@ -55,7 +55,7 @@ export function createScene(G,scene,lights){
    return d
   }
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-   const x=(i+.5)/D-.5,z=8.5-(j+.5)/D,k=(j*W+i)*4,n=f2(x*1.7,z*1.7),fine=f2(x*9,z*9),blade=soft?n2(x*34,z*21):.5
+   const x=(i+.5)/D-.5,z=10.5-(j+.5)/D,k=(j*W+i)*4,n=f2(x*1.7,z*1.7),fine=f2(x*9,z*9),blade=soft?n2(x*34,z*21):.5
    const d=roadDist(x,z)+(n-.5)*(.16+soft*.12),road=1-smooth(.4,.47+soft*.05,d)
    const [gap,id]=cells(x*3.6+n*.5,z*3.6),cob=smooth(.03,.2,gap)
    const ex=.5-Math.abs(x-Math.round(x)),ez=.5-Math.abs(z-Math.round(z)),edge=Math.min(ex,ez)+(fine-.5)*.035
@@ -79,7 +79,7 @@ export function createScene(G,scene,lights){
   }
   const tex=(a,srgb)=>{const t=new T.DataTexture(a,W,H,T.RGBAFormat);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}
   if(!ground){
-   ground=new T.Mesh(new T.PlaneGeometry(13,9),new T.MeshStandardMaterial({roughness:.88,emissive:'#ffffff'}))
+   ground=new T.Mesh(new T.PlaneGeometry(17,11),new T.MeshStandardMaterial({roughness:.88,emissive:'#ffffff'}))
    ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;root.add(ground)
   }
   const m=ground.material
@@ -95,7 +95,7 @@ export function createScene(G,scene,lights){
    void main(){
    if(wet>.5){
     float e=.07,h=swell(p);vec3 N=normalize(vec3(h-swell(p+vec2(e,0.)),e*1.15,h-swell(p+vec2(0.,e)))),V=normalize(cameraPosition-vec3(p.x,-1.02,p.y));
-    float shore=length(max(abs(p)-vec2(6.8,4.8),0.)),near=1.-smoothstep(.2,4.4,shore+vn(vec3(p*.7,2.))*1.6),fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);
+    float shore=length(max(abs(p)-vec2(8.8,5.8),0.)),near=1.-smoothstep(.2,4.4,shore+vn(vec3(p*.7,2.))*1.6),fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);
     vec3 col=mix(w0,w1,near*.8+h*.22);col*=.6+.5*h;vec3 R=reflect(-V,N);
     col=mix(col,w2*(.55+.6*smoothstep(0.,1.,R.y)),clamp(fr*2.2+.1,0.,.8));
     float gl=max(dot(N,normalize(V+sun)),0.);col+=ray*(pow(gl,700.)*1.5+pow(gl,70.)*.09);
@@ -108,9 +108,9 @@ export function createScene(G,scene,lights){
    float vein=1.-smoothstep(0.,.06,abs(a-.5)),heat=smoothstep(.5,.72,fbm(vec3(q*.5-s,3.)));
    float cr=fbm(vec3(p*2.4,1.)),ck=smoothstep(.0,.05,abs(fbm(vec3(p*1.5,9.))-.5));vec3 c=c0*(.35+1.9*cr*cr+.5*vn(vec3(p*11.,2.)))*(.45+.55*ck)+c1*smoothstep(.36,.66,a)*(.25+heat);
    c+=mix(c2,c3*1.25,vein)*vein*vein*(.12+heat*.95)*gain;
-   c*=mix(1.,.3,smoothstep(6.,13.,length(p*vec2(.8,1.1))));gl_FragColor=vec4(c,1.);}`}))
+   c*=mix(1.,.3,smoothstep(8.,16.,length(p*vec2(.8,1.1))));gl_FragColor=vec4(c,1.);}`}))
  sea.rotation.x=-Math.PI/2;sea.position.y=-1.02;root.add(sea)
- const gates=[1,7].map(z=>{
+ const gates=[1,9].map(z=>{
   const m=new T.Mesh(new T.PlaneGeometry(1.15,1.5),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{t:uTime,open:{value:1}},
    vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:NOISE+`uniform float t,open;varying vec2 q;void main(){float r=length(q),a=atan(q.y,q.x);
@@ -123,9 +123,9 @@ export function createScene(G,scene,lights){
  const hearth=new T.PointLight('#ffa050',9,5,1.7);root.add(hearth)
 
  function keep(g){
-  G.model('castle',-.98,.02,4,.88,{ink:bio.tile})
+  G.model('castle',-.98,.02,5,.88,{ink:bio.tile})
   // Halls and champion show up beside the castle.
-  g.halls?.forEach((el,n)=>{const q=[[-1.25,1.7],[-1.25,6.3],[-2.05,.85],[-2.05,7.15]][n]||[-2,4];G.model('hall',q[0],.05,q[1],.92,{ink:Rune.elements[el].color,ry:n*.7});G.model('rock'+n%3,q[0],-.62,q[1],1.15,{ink:bio.rim[0],ry:n})})
+  g.halls?.forEach((el,n)=>{const q=[[-1.25,2.7],[-1.25,7.3],[-2.05,1.85],[-2.05,8.15]][n]||[-2,5];G.model('hall',q[0],.05,q[1],.92,{ink:Rune.elements[el].color,ry:n*.7});G.model('rock'+n%3,q[0],-.62,q[1],1.15,{ink:bio.rim[0],ry:n})})
  }
  // Trees, rocks and whatever else grows there.
  function plant(x,z,back,r){
@@ -161,30 +161,30 @@ export function createScene(G,scene,lights){
  function build(g,yaw){
   G.use(0);G.wipe(0);G.turned=false;apply(g.map);bake(g.pathSet||Rune.pathSet,g.map)
   G.turned=g.map===1
-  put('stone','box',6,-.66,4,13.7,1.24,9.7,bio.cliff,{lay:1})
+  put('stone','box',8,-.66,5,17.7,1.24,11.7,bio.cliff,{lay:1})
   let seed=91+g.map*7;const r=()=>((seed=seed*16807%2147483647)/2147483647)
-  for(let i=0;i<76;i++){
-   const p=i/76*45,a=p<13.4?[p-.7,-.72]:p<22.5?[12.75,p-13.9]:p<35.9?[35.2-p,8.72]:[-.72,44.5-p]
-   if(a[0]<0&&a[1]>1.6&&a[1]<6.4)continue
+  for(let i=0;i<96;i++){
+   const p=i/96*57,a=p<17.4?[p-.7,-.72]:p<28.5?[16.75,p-17.9]:p<45.9?[45.2-p,10.72]:[-.72,56.5-p]
+   if(a[0]<0&&a[1]>1.6&&a[1]<8.4)continue
    const w=.5+r()*.55;G.model('rock'+Math.floor(r()*2.99),a[0]+r()*.25,-.4-r()*.2,a[1]+r()*.25,w*1.25,{h:.7+r()*.6,ink:bio.rim[r()>.5?0:1],ry:r()*6})
   }
-  for(let x=-3;x<16;x++)for(let z=-4;z<13;z++){
-   if(x>-1.5&&x<13.5&&z>-1.5&&z<9.5||x<0&&z>=1&&z<=7||r()<.36)continue
-   plant(x+(r()-.5)*.4,z+(r()-.5)*.4,z<0?1:z>8?.42:.7,r)
+  for(let x=-3;x<20;x++)for(let z=-4;z<15;z++){
+   if(x>-1.5&&x<17.5&&z>-1.5&&z<11.5||x<0&&z>=1&&z<=9||r()<.36)continue
+   plant(x+(r()-.5)*.4,z+(r()-.5)*.4,z<0?1:z>10?.42:.7,r)
   }
-  if(bio.slab<.5&&bio.name!=='fjord')for(let i=0;i<190;i++){const x=r()*12.6-.3,z=r()*8.6-.3;if((g.pathSet||Rune.pathSet).has((G.turned?12-Math.round(x):Math.round(x))+','+(G.turned?8-Math.round(z):Math.round(z))))continue;r()>.16?G.model('tuft',x,0,z,.55+r()*.45,{ry:r()*6,ink:{autumn:'#a98444',jade:'#4f8a60',thorn:'#6a6a58'}[bio.name]||'#718a44'}):G.model('rock'+i%3,x,.01,z,.08+r()*.1,{ry:r()*6,ink:'#8a857a'})}
+  if(bio.slab<.5&&bio.name!=='fjord')for(let i=0;i<300;i++){const x=r()*16.6-.3,z=r()*10.6-.3;if((g.pathSet||Rune.pathSet).has((G.turned?16-Math.round(x):Math.round(x))+','+(G.turned?10-Math.round(z):Math.round(z))))continue;r()>.16?G.model('tuft',x,0,z,.55+r()*.45,{ry:r()*6,ink:{autumn:'#a98444',jade:'#4f8a60',thorn:'#6a6a58'}[bio.name]||'#718a44'}):G.model('rock'+i%3,x,.01,z,.08+r()*.1,{ry:r()*6,ink:'#8a857a'})}
   G.turned=false
-  const gx=g.map===1?12:0
-  gates.forEach((m,k)=>{const z=k?7:1;m.position.set(gx-6,.74,z-4);m.rotation.y=yaw
+  const gx=g.map===1?16:0
+  gates.forEach((m,k)=>{const z=k?9:1;m.position.set(gx-8,.74,z-5);m.rotation.y=yaw
    const cs=Math.cos(yaw),sn=Math.sin(yaw)
    G.model('gate',gx,.0,z,.86,{ry:yaw})})
-  hearth.position.set(gx?5.3:-5.3,1.1,0)
+  hearth.position.set(gx?7.3:-7.3,1.1,0)
   G.turned=false;spots(g);G.turned=g.map===1;keep(g);G.turned=false
   for(const q of g.routes)for(let k=2;k<q.length-1;k+=4){
    const [x,z]=q[k],[u,v]=q[k+1],a=Math.atan2(u-x,v-z)
    for(const d of [-1,1])put('glow','box',x+d*.09*Math.cos(a),.02,z-d*.09*Math.sin(a),.045,.02,.24,bio.arrow,{ry:a-d*.78,k:.7})
   }
-  if(g.map>=3&&!g.detour)for(const z of [0,8])for(let x=1;x<5;x++)put('glow','box',x,.02,z,.4,.02,.045,bio.arrow,{k:.8})
+  if(g.map>=3&&!g.detour)for(const z of [0,10])for(let x=1;x<6;x++)put('glow','box',x,.02,z,.4,.02,.045,bio.arrow,{k:.8})
  }
  // Special tiles stay readable with or without a tower on them.
  function spots(g){
@@ -204,19 +204,19 @@ export function createScene(G,scene,lights){
   }
   hearth.intensity=9+1.2*Math.sin(G.clock*9)+.8*Math.sin(G.clock*23)
   if(ground)ground.material.emissiveIntensity=2.4+.5*Math.sin(G.clock*1.1)
-  const w=g.wave+(g.active?0:1),gx=g.map===1?12:0
+  const w=g.wave+(g.active?0:1),gx=g.map===1?16:0
   gates.forEach((m,k)=>{
-   const z=k?7:1,open=g.routes.some((r,i)=>r[0][1]===z&&(Rune.routeFor(w,0)===i||Rune.routeFor(w,1)===i)),u=m.material.uniforms.open
+   const z=k?9:1,open=g.routes.some((r,i)=>r[0][1]===z&&(Rune.routeFor(w,0)===i||Rune.routeFor(w,1)===i)),u=m.material.uniforms.open
    u.value+=((open?1:0)-u.value)*Math.min(1,dt*3);pooled(gx,z,1.3,'#ff4a2a',.12+.55*u.value)
    if(open&&!G.quiet&&Math.random()<dt*7)spark(gx+R(.4),R(1.3,.2),z+R(.2),R(.5),R(.5),R(.4),R(1,.5),.1,.02,'#ff7a45',4)
   })
   if(G.quiet)return
   const n=bio.name,c=bio.mote
-  if(n==='fjord'){for(let i=0;i<2;i++)if(Math.random()<dt*22)spark(R(16,-4),R(6,2.5),R(12,-4),R(.5),R(-.5,-.9),R(.3),R(6,3),.075,.06,c,1.1,0,.05)}
-  else if(n==='autumn'){if(Math.random()<dt*9)spark(R(16,-4),R(4,2),R(11,-4),R(.8),R(-.3,-.6),R(.4),R(6,4),.17,.15,Math.random()>.5?c:'#d8501c',.9,3,.06)}
-  else{if(Math.random()<dt*14)spark(R(15,-3),n==='ember'?R(.4,-.9):R(1.6,.1),R(11,-3),R(.25),R(.4,.05)+(n==='ember'?.25:0),R(.2),R(5,2.4),.075,.03,c,n==='ember'?3.4:2.2,0,.12,.03)
-   if(n==='ember'&&Math.random()<dt*2)spark(R(17,-5),-.9,R(13,-5),R(.1),R(.4,.2),R(.1),R(4,2.5),1.4,3.2,'#241112',.7,2,.4)
-   if(n==='thorn'&&Math.random()<dt*2)spark(R(15,-3),.1,R(10,-2),R(.2),.05,R(.1),5,1.4,2.6,'#33422a',.25,2,.3)}
+  if(n==='fjord'){for(let i=0;i<2;i++)if(Math.random()<dt*22)spark(R(20,-4),R(6,2.5),R(14,-4),R(.5),R(-.5,-.9),R(.3),R(6,3),.075,.06,c,1.1,0,.05)}
+  else if(n==='autumn'){if(Math.random()<dt*9)spark(R(20,-4),R(4,2),R(13,-4),R(.8),R(-.3,-.6),R(.4),R(6,4),.17,.15,Math.random()>.5?c:'#d8501c',.9,3,.06)}
+  else{if(Math.random()<dt*14)spark(R(19,-3),n==='ember'?R(.4,-.9):R(1.6,.1),R(13,-3),R(.25),R(.4,.05)+(n==='ember'?.25:0),R(.2),R(5,2.4),.075,.03,c,n==='ember'?3.4:2.2,0,.12,.03)
+   if(n==='ember'&&Math.random()<dt*2)spark(R(21,-5),-.9,R(15,-5),R(.1),R(.4,.2),R(.1),R(4,2.5),1.4,3.2,'#241112',.7,2,.4)
+   if(n==='thorn'&&Math.random()<dt*2)spark(R(19,-3),.1,R(12,-2),R(.2),.05,R(.1),5,1.4,2.6,'#33422a',.25,2,.3)}
  }
  return {build,live,apply,get bio(){return bio}}
 }

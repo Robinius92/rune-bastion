@@ -36,7 +36,7 @@ const depth44=(()=>{
   if(aiming)update();sync()
  }
  function fire(x,y){
-  const el=aiming;if(!el||x<-1||x>13||y<-1||y>9)return aim('')
+  const el=aiming;if(!el||x<-1||x>Rune.cols||y<-1||y>Rune.rows)return aim('')
   aiming=''
   if(g.castAt(el,x,y)){try{sound.fire({kind:elements[el].kind})}catch{}}
   $('game').classList.remove('aiming44');cameraDirty=true;update()
@@ -88,8 +88,8 @@ const depth44=(()=>{
  function announce(){
   if(game!==g){game=g;wave=g.active?g.wave:-1;lives=g.lives;aiming='';shown='';$('game').classList.remove('aiming44')}
   if(g.active&&wave!==g.wave){
-   wave=g.wave;const th=Rune.themeFor(g,wave),boss=Rune.bossWave(g,wave),n=((wave/5-1)%8)+1
-   banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bosses[n]:th.name)+'</strong><span>'+(boss?bossSkills[n]:th.tip)+'</span></div>'
+   wave=g.wave;const th=Rune.themeFor(g,wave),boss=Rune.bossWave(g,wave)
+   banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):th.name)+'</strong><span>'+(boss?bossSkill(g,wave):th.tip)+'</span></div>'
    banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),3600)
   }
   if(g.lives<lives){hurt.classList.remove('on44');void hurt.offsetWidth;hurt.classList.add('on44')}

@@ -158,7 +158,7 @@ const deck=(()=>{
   if(!e){panes.enemy.dataset.value='';panes.enemy.textContent='Unit no longer on the field.';return}
   const name=({normal:'Raiders',armor:'Armored',air:'Flyers',boss:'Boss',shadow:'Shadow'})[e.kind]
   const counters=Object.entries(Rune.armorTable).filter(([,values])=>values[e.armor]>1).map(([k,values])=>k+' +'+Math.round((values[e.armor]-1)*100)+'%')
-  const ability=e.kind==='boss'?bossSkills[(((e.w||g.wave)/5-1)%8)+1]:e.role==='Elemental'?'Takes 68% less from '+Object.keys(elements)[(e.w||g.wave)%12]:skills[Rune.roles.indexOf(e.role)]
+  const ability=e.kind==='boss'?bossSkills[Rune.bossNo(g,e)]:e.role==='Elemental'?'Takes 68% less from '+Object.keys(elements)[(e.w||g.wave)%12]:skills[Rune.roles.indexOf(e.role)]
   const html='<h3>'+(e.champion?'Captain · ':'')+name+(e.role?' · '+e.role:'')+'</h3><progress max="'+e.max+'" value="'+Math.ceil(e.hp)+'"></progress><p>'+Math.ceil(e.hp)+' / '+e.max+' HP</p><p>'+(e.steady?'Cannot be slowed, stunned or pushed<br>':'')+(e.warded?'Magic does a third<br>':'')+(e.mech?'Poison has no effect<br>':'')+(e.wet>0?'Soaked<br>':'')+(e.veiled?'Invisible from afar<br>':'')+(ability||'No special ability')+'</p><b>Effective attacks</b><p>'+(counters.join(' · ')||'No armor advantage')+'</p>'
   if(panes.enemy.dataset.value!==html){panes.enemy.dataset.value=html;panes.enemy.innerHTML=html}
  }
@@ -175,7 +175,7 @@ const deck=(()=>{
   $('buildStatus').textContent=buy?buy.name+' · Tap a tile':'Built'
   for(const c of tiles)c.classList.remove('chosen18')
   game.classList.toggle('pending43',!!pending)
-  if(pending)tiles[pending.y*13+pending.x]?.classList.add('chosen18')
+  if(pending)tiles[pending.y*Rune.cols+pending.x]?.classList.add('chosen18')
   if(current==='shop'&&pending)$('sectionName').textContent='Build on tile '+(pending.x+1)+' / '+(pending.y+1)
   if(!pending&&current==='shop')$('sectionName').textContent=labels.shop
   if(current==='detail')$('sectionName').textContent=selected?.name||g.preview?.name||'Tower'
