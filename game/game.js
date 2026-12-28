@@ -57,7 +57,7 @@ function basePressure(g,w){
  const [a,x]=curve20[i-1],[b,y]=curve20[i]
  const curve=x+(y-x)*(w-a)/(b-a)
  const ramp=Math.min(1,Math.max(0,(w-3)/10))
- const zone=[.75,.78,.8,1.5,.85,1.09,1.09,1.09][g.map||0]
+ const zone=[.75,.78,.72,1.5,.83,1.09,1.09,1.02][g.map||0]
  const normal=1+(curve-1)*(g.adventure?1:.86)*zone*(1+ramp*Math.max(0,w-16)*.013)
  const late=Math.max(0,w-16)/23
  return normal*(1+ramp*(.19+late*.26)+.10*Math.max(0,1-Math.abs(w-9)/6))*(g.veteran?1.09-.045*ramp+.015*late:1)
@@ -201,8 +201,8 @@ const regions=[
  ['The Labyrinth','The longest march. Both lanes weave across the whole board and meet again and again. Small islands, many sides.','#7a6a48','#f0d39a','#d8963c']
 ]
 // Difficulty shown when picking a map: simulated Veteran win rate in %, in the order of regions. After new measurements only change these numbers.
-const mapWins=[82,84,71,61,72,65,76,78]
-const mapLevels=[[80,'Easier'],[70,'Average'],[0,'Harder']] // from this win rate on
+const mapWins=[67,72,72,75,69,72,66,64]
+const mapLevels=[[74,'Easier'],[67,'Average'],[0,'Harder']] // from this win rate on
 const mapLevel=i=>{const n=mapLevels.findIndex(([from])=>mapWins[i]>=from);return {rank:n+1,name:mapLevels[n][1]}}
 function trace(points){
  let [x,y]=points[0],r=[[x,y]]
@@ -398,13 +398,13 @@ const voltsAt=5,runesAt=10
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'every hit cracks armor: all towers deal 10% more for 2 s',minus:'25% less damage to bosses',rule:['Crossfire','An enemy hit by Steel towers from opposite sides takes 18% more from all towers. Hit from three sides around it, it also stops for 0.8 s and takes 30% more.'],shape(t){t.damage=Math.round(t.damage*.92);t.crack??=[.1,2];t.bossX??=.75}},
  Fire:{plus:'hits an area, 40% more damage',minus:'short range, cannot hit flyers',rule:['Burning road','Attacks heat the road, and hot road burns. If two different Fire towers have heated it, it erupts, hits everyone around and heats the tiles beside it.'],shape(t){t.hits='g';t.damage=Math.round(t.damage*1.4);t.range=+(t.range*(t.mode==='pulse'?.95:.85)).toFixed(1);if(!t.mode)t.splash??=[.9,.5]}},
- Frost:{plus:'every hit slows',minus:'10% less damage',rule:['Freezing solid','Every hit chills. At '+coldAt+' colds an enemy freezes solid for a moment and chills everyone close by. Champions need '+(coldAt+2)+', bosses are only slowed.'],shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.9)}},
- Storm:{plus:'long range, every shot jumps to another enemy',minus:'damage is a roll of the dice',rule:['Discharge','Every hit leaves a charge. At '+voltsAt+' charges the enemy discharges and hits everyone near it. Damage lost to low rolls is added then.'],shape(t){t.range=+(t.range*1.1).toFixed(1);if(!t.mode)t.chain??=[1,.45]}},
+ Frost:{plus:'every hit slows',minus:'5% less damage',rule:['Freezing solid','Every hit chills. At '+coldAt+' colds an enemy freezes solid for a moment and chills everyone close by. Champions need '+(coldAt+2)+', bosses are only slowed.'],shape(t){t.slow??=1.5;t.damage=Math.round(t.damage*.95)}},
+ Storm:{plus:'long range, every shot jumps to another enemy',minus:'10% less damage, and a roll of the dice',rule:['Discharge','Every hit leaves a charge. At '+voltsAt+' charges the enemy discharges and hits everyone near it. Damage lost to low rolls is added then.'],shape(t){t.range=+(t.range*1.1).toFixed(1);t.damage=Math.round(t.damage*.9);if(!t.mode)t.chain??=[1,.45]}},
  Venom:{plus:'every hit poisons. Poison adds up, ignores armor and stops healing',minus:'slow to kill, poison is useless against machines',rule:['Reactions','Two of these on one enemy react. Poison + spores hold it, spores + acid leave a toxic cloud, acid + poison dissolve its armor for 5 s.'],shape(t){t.tox??=.9}},
  Arcane:{plus:'every hit switches off abilities for 1 s',minus:'attacks 8% slower',rule:['Déjà vu','After '+runesAt+' hits an enemy is thrown back a tile. On road it has to walk again it takes 8% more from all towers for each tile it was thrown, up to 32%.'],shape(t){t.silence??=1;t.rate=+(t.rate*1.08).toFixed(2)}},
  Stone:{plus:'25% more damage, every 6th attack stuns',minus:'cannot hit flyers',rule:['Bastion','Stone towers that touch, corners included, work together. If one stuns, the others fire at once. Three keep a barricade on the road, four a stronger one.'],shape(t){t.hits='g';t.damage=Math.round(t.damage*1.25);t.stun??=[6,.4]}},
  Light:{plus:'every hit reveals and marks for 1 s: everyone deals 25% more',minus:'20% less damage of its own',rule:['Beams','Two Light towers in one row, column or diagonal, up to 4 tiles apart and with road between them, join in a beam that marks and burns. Where beams cross, it burns three times as hot.'],shape(t){t.reveal=true;t.mark??=1;t.damage=Math.round(t.damage*.8)}},
- Shadow:{plus:'ignores armor, every death in range adds 0.3% damage, up to 30%',minus:'10% shorter range, 8% less damage of its own',rule:['Cursed ground','Deaths in range curse the road tile for the whole run. '+curseAt[0]+' deaths slow ground troops there, '+curseAt[1]+' make hands hold them, '+curseAt[2]+' raise a ghost in every wave.'],shape(t){t.damage=Math.round(t.damage*.92);t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
+ Shadow:{plus:'ignores armor, every death in range adds 0.3% damage, up to 30%',minus:'10% shorter range',rule:['Cursed ground','Deaths in range curse the road tile for the whole run. '+curseAt[0]+' deaths slow ground troops there, '+curseAt[1]+' make hands hold them, '+curseAt[2]+' raise a ghost in every wave.'],shape(t){t.feast??=[.003,.3];t.range=+(t.range*.9).toFixed(1)}},
  Wind:{plus:'fast, 1.5× damage against flyers',minus:'10% less against ground troops',rule:['Updraft','Three different Wind towers on one enemy within 3 s lift it off the ground. Its fall hurts everyone beside it.'],shape(t){t.airX=Math.max(1.5,t.airX||0);t.groundX=.9}},
  Water:{plus:'every hit soaks for 4 s: 15% slower, 25% more damage from Storm and Frost',minus:'up to 30% weaker at the edge of its range',rule:['Current','Where two Water towers reach the same road, a current slows soaked ground troops further. Where three do, a whirlpool drags them together and back every '+whirlEvery+' s.'],shape(t){t.wet=4;t.fade=.3}},
  Jade:{plus:'every wave a tower stands adds 4% damage, up to 40%',minus:'starts 10% weaker',rule:['Awakening','Towers awaken after 5 waves and again after 12. Upgrades do not interrupt that.'],shape(t){t.patina=[.04,.4]}}
@@ -1050,7 +1050,7 @@ function soldier(g,w){return finale(w)*pace(w)*(1+(marchFactor[g.map||0]-1)*Math
 // Balance table of 5.0, set by simulated runs: [wave, share of the old health].
 const easePoints=[[1,1],[5,.92],[10,.76],[15,.66],[20,.6],[30,.64],[40,.63]]
 // 6.3: a little softer for the wide board, and the ten added waves climb about 11% each.
-const finale=w=>(1-.06*Math.min(1,w/12))*Math.pow(.98,Math.max(0,Math.min(LAST,w)-40))
+const finale=w=>(1-.07*Math.min(1,w/12))*Math.pow(.98,Math.max(0,Math.min(LAST,w)-40))
 function ease(w){if(w>=40)return easePoints.at(-1)[1];const i=easePoints.findIndex(p=>p[0]>w),[a,x]=easePoints[i-1],[b,y]=easePoints[i];return x+(y-x)*(w-a)/(b-a)}
 const strikeRun={
  Steel(g,a,d){g.hurt(a,d*.75);crack(a,[.25,3])},

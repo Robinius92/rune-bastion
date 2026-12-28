@@ -73,9 +73,7 @@ const SHOT={
  'Gargoyle Crypt':{arc:.15,life:.2,look:'gaze',hit:'curse'},
  'Dune Caller':{arc:.5,life:.28,look:'sand',hit:'dune'},
  'Prism Fountain':{beam:'prism',hit:'prism'},
- 'Raven Roost':{arc:.4,life:.24,look:'raven',hit:'claw'}}
-// Beams that need no flight: colour outside and inside, width, seconds.
-const RAY={sun:['#ff9a20','#fff0b0',.26,.34],lamp:['#ffc84a','#fff4c8',.13,.2],dawn:['#ffb030','#fff8dc',.24,.32],doom:['#7a18d0','#ff5a78',.2,.34],mirror:['#ff6a20','#ffc8ff',.15,.24],aurora:['#4fffb0','#e0c8ff',.12,.26],prism:['#ffffff','#ffffff',.07,.24],
+ 'Raven Roost':{arc:.4,life:.24,look:'raven',hit:'claw'},
  'Brazier':{arc:.55,life:.24,look:'coal',hit:'coal'},
  'Ember Mortar':{arc:1.7,life:.4,look:'shell',hit:'embers',muzzle:1},
  'Magma Cannon':{arc:.7,life:.26,look:'magma',hit:'coal',muzzle:1},
@@ -99,6 +97,8 @@ const RAY={sun:['#ff9a20','#fff0b0',.26,.34],lamp:['#ffc84a','#fff4c8',.13,.2],d
  'Typhoon Shrine':{arc:.2,life:.24,look:'gust',hit:'water'},
  'Moon Garden':{arc:.8,life:.36,look:'moon',hit:'moon'},
  'Leviathan':{arc:.4,life:.24,look:'jet',hit:'water'}}
+// Beams that need no flight: colour outside and inside, width, seconds.
+const RAY={sun:['#ff9a20','#fff0b0',.26,.34],lamp:['#ffc84a','#fff4c8',.13,.2],dawn:['#ffb030','#fff8dc',.24,.32],doom:['#7a18d0','#ff5a78',.2,.34],mirror:['#ff6a20','#ffc8ff',.15,.24],aurora:['#4fffb0','#e0c8ff',.12,.26],prism:['#ffffff','#ffffff',.07,.24]}
 export function createFx(G,towers){
  const {put,pooled,spark,ribbon,flash}=G
  let seen=new WeakSet(),known=new Map(),flying=[],waves=[],pools=[],beams=[],game=null,cast=false,falls=new Map()
