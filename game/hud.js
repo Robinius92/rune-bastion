@@ -29,7 +29,7 @@ const hud43=(()=>{
   document.documentElement.style.setProperty('--school',elements[e].color)
   q('.big43').innerHTML=q('.face43').innerHTML=face(i)
   q('.lore43 small').textContent=e+' · '+elements[e].desc;q('.lore43 h2').textContent=selectedGov[0]
-  q('.trait43').innerHTML='<b>'+Rune.traits[e]+'</b><span>'+Rune.schoolRules[e]+'</span><span>Learns any three of '+more.map(k=>word(k,Rune.traits[k]+'\n'+Rune.schoolRules[k])).join(', ')+'. Hybrids: '+list(t=>t.hybrid&&!t.triple)+'. Ultimate: '+list(t=>t.ultimate)+'. Triples: '+list(t=>t.triple)+'. After wave 10: '+Rune.ways[selectedGov[0]].map(w=>word(w.name,w.text+'\n− '+w.price)).join(' or ')+'.</span>';q('.spell43').innerHTML='<b>'+s[0]+'</b> '+s[1]
+  q('.trait43').innerHTML='<b>'+Rune.traits[e]+'</b><span>'+Rune.schoolRules[e]+'</span><span>Learns any three of '+more.map(k=>word(k,Rune.traits[k]+'\n'+Rune.schoolRules[k])).join(', ')+'. Ultimate: '+list(t=>t.ultimate)+'. After wave 10: '+Rune.ways[selectedGov[0]].map(w=>word(w.name,w.text+'\n− '+w.price)).join(' or ')+'.</span><details class="fuse62"><summary>All hybrids and triples</summary><span><b>Hybrids:</b> '+list(t=>t.hybrid&&!t.triple)+'.</span><span><b>Triples:</b> '+list(t=>t.triple)+'.</span></details>';q('.spell43').innerHTML='<b>'+s[0]+'</b> '+s[1]
  }
  $('govs').addEventListener('click',show)
  $('resume').addEventListener('click',show)

@@ -589,7 +589,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
    G.shade(x,z,1.5,.35*a);put('glow','hair',x,.06,z,r*2.1,r*2.1,.6,'#e8c080',{rx:PI/2,k:.7*a})
   }else if(q.kind==='aurora'){ // curtains of northern light
    const a=Math.min(1,q.age/.8),C=['#4fffb0','#5fd8ff','#c070ff']
-   for(let j=0;j<3;j++)for(let i=0;i<(quiet?7:13);i++){const f=i/(quiet?6:12)-.5,t=f*2.9,sw=.28*Math.sin(t*1.7+k*(.9+.2*j)+j*2);put('glow','box',x+t,1.55+.1*Math.sin(k+i),z+(j-1)*.42+sw,quiet?.3:.17,(1.1+.35*Math.sin(i*1.3+k*1.4+j))*a,.02,C[j],{ry:.5*Math.cos(t*1.7+k),k:.42*(1-Math.abs(f)*1.5)*a})}
+   for(let j=0;j<3;j++){const N=quiet?7:15;for(let i=0;i<=N;i++){const f=i/N-.5,X=x+f*3.1,Z=z+(j-1)*.4+.26*Math.sin(f*5+k*(.9+.2*j)+j*2),e=(1-(f*2)**2)*(.6+.4*Math.sin(i*1.3+k*2.2+j*2))*a;if(e>.05)ribbon([X,.75,Z],[X+.1,1.2+.8*e,Z],.34,.26*e+.05,0,0,C[(j+(i%5>3?1:0))%3])}}
    pooled(x,z,1.6,'#3fe0a0',.45*a);put('glow','hair',x,.06,z,3,3,.6,'#7fffd0',{rx:PI/2,k:.6*a});if(!quiet&&Math.random()<dt*12)spark(x+R(1.2),R(1.8,1),z+R(.8),0,-.4,0,1.2,.1,.03,'#d8fff0',2.6,3,1)
   }else if(q.kind==='boulder62'){ // the cairn's stone falls from above
    const f=Math.max(0,q.left/.45),h=5.5*f*f+.3;G.model('rock1',x+f*.8,h,z,.95,{rx:k*6,ry:k*3,ink:'#a8b8c0'});if(!G.gpu)put('stone','rock',x+f*.8,h,z,.8,.8,.8,'#8a949c');ribbon([x+f*.8+.4*f,h+1.6,z],[x+f*.8,h,z],.2,.5,0,0,'#c8ecff');G.shade(x,z,1.1*(1-f*.6),.7);put('glow','hair',x,.06,z,2.6,2.6,2,'#a8e0ff',{rx:PI/2,k:1.4*(1-f)});if(!quiet)spark(x+f*.8+R(.3),h,z+R(.3),R(.3),.5,R(.3),.6,.3,.7,'#bfe0ee',.5,2,1)

@@ -253,7 +253,7 @@ export function createTowers(G){
   'Leech Chapel'(t,ry,s,k){put('glow','orb',t.x,1.65*s,t.y,.1+.03*Math.sin(k*3),.13,.1,'#c8ff60',{k:1.4})},
   'Steam Engine'(t,ry,s,k){const f=Math.min(1,(t.loaded||0)/(t.pressure||20));for(let i=0;i<8;i++){const a=i/8*TAU;put(i/8<f?'glow':'metal','orb',t.x+Math.cos(a)*.6,.2,t.y+Math.sin(a)*.6,.07,.07,.07,i/8<f?'#ff7a30':'#6b4a34',{k:2.2})}},
   // The lamp turns with the beam: two bright cones, and the light it throws over the ground.
-  'Storm Lighthouse'(t,ry,s,k){if(t.turn===undefined||t.blocked>0)return;const a=t.turn,u=Math.cos(a),v=Math.sin(a),y=1.36*s;for(let i=0;i<3;i++)ribbon([t.x+u*.15,y,t.y+v*.15],[t.x+u*16,.35,t.y+v*16],.2-.055*i,.55+.25*i,0,0,i?'#fff4c8':'#ffc850');for(let i=1;i<12;i++)pooled(t.x+u*i*1.1,t.y+v*i*1.1,.55+.03*i,'#ffd870',.42-.02*i);put('glow','orb',t.x+u*.1,y,t.y+v*.1,.26,.26,.26,'#fff8dc',{k:2.6})}
+  'Storm Lighthouse'(t,ry,s,k){if(t.turn===undefined||t.blocked>0)return;const a=t.turn,u=Math.cos(a),v=Math.sin(a),y=1.36*s;for(let i=0;i<3;i++)ribbon([t.x+u*.15,y,t.y+v*.15],[t.x+u*16,.35,t.y+v*16],.1-.03*i,.3+.12*i,0,0,i?'#fff4c8':'#ffc850');for(let i=1;i<12;i++)pooled(t.x+u*i*1.1,t.y+v*i*1.1,.55+.03*i,'#ffd870',.42-.02*i);put('glow','orb',t.x+u*.1,y,t.y+v*.1,.26,.26,.26,'#fff8dc',{k:2.6})}
  }
  // Jade that has slept long enough: one ring and drifting light, then a second ring with turning seals.
  function wake(t){

@@ -33,10 +33,15 @@ function worth(g,t,lvl=1){
   if(t.slow)k*=1.3;if(t.mark||t.crack)k*=1.25;if(t.vsSlow)k*=1.3;if(t.vsTox)k*=1.3;if(t.ramp)k*=1.6;if(t.exec)k*=1.15;if(t.feast)k*=1.5;if(w%5===0&&t.bossX)k*=t.bossX;v+=k/(w-g.wave)}
  // Flieger kommen ab Welle 10: ein Drittel des Goldes soll sie treffen können
  if(smart&&g.wave>5&&t.hits!=='g'){const f=g.towers.filter(a=>a.damage),sum=l=>l.reduce((n,a)=>n+a.spent,0);if(sum(f.filter(a=>a.hits!=='g'))<sum(f)*.35)v*=2}
+ for(const k in EXTRA)if(t[k])v*=EXTRA[k]
  if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost*(t.hall?+(process.env.HALLX||2.5):1)}
+// Grob aus node sim/unit65.js mess: was die eigenen Regeln der neuen Zweier zum Schaden beitragen
+const EXTRA={tether:1.3,thaw:1.3,swamp:1.3,mirrorfire:1.5,torch:1.6,pressure:1.8,coat:1.6,swords:1.8,ricochet:2,fence:1.3,cairn:1.3,aurora:1.5,shade:1.1,lotus:1.1,sparks:2.4,fortune:1.2,leech:1.2,light:1.2,gargoyles:1.4,sand:1.6,rainbow:1.4,ravens:1.4}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(g){return g.order}
-function makeOrder(g){const [n,a,b,c,d]=g.gov,first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
+// FREE=1: drei zufällige Schulen aus allen, davon zwei, die mit der eigenen einen 3er ergeben. Sonst die drei bisherigen.
+function free(g){const a=g.gov[1],l=shuffle(g.wishList().filter(w=>w.kind==='school').map(w=>w.el)),t=shuffle(Object.keys(Rune.triples).map(k=>k.split(' ')).filter(k=>k.includes(a)))[0].filter(el=>el!==a);return [...shuffle(t),l.find(el=>!t.includes(el))]}
+function makeOrder(g){const [n,a]=g.gov,[b,c,d]=process.env.FREE?free(g):g.gov.slice(2,5),first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
  const rest=shuffle([...[b,c,d].filter(x=>x!==first).map(s),h(b),h(c),h(d),'ultimate','champion','path'])
  // sensible humans get the main hall early
  const G=k=>k==='Fire'||k==='Stone';if(G(a)&&process.env.RB!=='rb551'){const air=shuffle([b,c,d].filter(x=>!G(x)))[0],x=G(first)?air:first;return g.plan%2?[s(x),h(a),...rest.filter(r=>r!==s(x)&&r!==h(a))]:[h(a),s(x),...rest.filter(r=>r!==s(x)&&r!==h(a))]}
