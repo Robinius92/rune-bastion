@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Auf `main` liegt 6.2 (freie Elementwahl, 23 neue Zweier, noch nicht live). Live ist 6.1 seit 26.12.2026, Commit `3e75b1e`. Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Auf `main` liegt 6.3 (freie Elementwahl, 23 neue Zweier, Karten mit 17×11 Feldern und 50 Wellen, noch nicht live). Live ist 6.1 seit 26.12.2026, Commit `3e75b1e`. Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -36,6 +36,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 28.12.2026: größere Karten und 50 Wellen, weil ihm 40 Wellen zu schnell vergehen. Er spielt immer mit Tempo 5×
 - Überlegtes Bauen muss besser abschneiden als wahlloses Mischen
 - Triple-Türme sollen stark bleiben, aber früher kommen
 - Er spielt immer Veteran. Balance daher dort beurteilen (`vet` statt `n` beim Bot), Normal nur gegenprüfen. Zielwert Veteran rund 60 % Bot-Siege mit dem alten Bot. Mit dem klügeren Bot entspricht dem rund 72 % (so schwer wie 6.0)
@@ -58,16 +59,25 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.3, größere Karten (nicht live): Brett 17×11 statt 13×9 (`COLS`, `ROWS`, `MID` in `game/game.js`, außen `Rune.cols`, `Rune.rows`), 50 statt 40 Wellen (`LAST`, je Partie `lastWave(g)`). Classic behält seine 40 Wellen
+  - Turmschlüssel sind `x+COLS*y`, nie mehr `x+13*y`. Die Mitte der 3D-Szene liegt bei 8/5. `fx.mjs`, `gfx.mjs`, `world.mjs` und `scene.mjs` enthalten die Maße als feste Zahlen
+  - Wer eine Bosswelle führt, steht in `bossPlan` (`bossesAt`, `bossName`, `bossNo`). Welle 40 bringt Frost King und Stormbringer, 45 Broodmother und Worldbreaker, 50 den Nameless. Immer `bossNo` verwenden, nicht aus der Welle rechnen
+  - Alte Spielstände wandern mit (`widen`): jede alte Spalte und Reihe hat einen Platz auf dem neuen Brett. Eine alte Partie geht danach bis Welle 50
+  - Gegnerleben: 7 % weniger ab Welle 12, Wellen 41 bis 50 steigen um rund 11 % je Welle (`finale`). Serpent Pass, Fjordwatch und Labyrinth leichter (`zone` in `basePressure`)
+  - Klassen angeglichen: Storm macht 10 % weniger Schaden, Frost 5 statt 10 % weniger, Shadow hat keinen Schadensabzug mehr
+  - Balance auf Veteran mit frei gewählten Schulen (`FREE=1`), simuliert: gezielt 69 % (768 Partien), gemischt 43 % (192), Normal gezielt 97 % (96). Je Klasse gezielt (je 64, rund ±12 Punkte): Morvane 48, Neressa 59, Vaelkor 61, Aldren 67, Maris 67, Jinhai 70, Bramm 72, Aurelia 73, Ilyne 75, Zephyra 77, Selyra 78, Torvak 84 %. Morvane danach ohne Schadensabzug 58 % (64)
+  - Karten (je 96, rund ±9): Labyrinth 64, Twin Coil 66, Twin Gates 67, Fjordwatch 69, Westwatch, Serpent Pass und Thorn Spiral 72, Ember Gorge 75 %. Sie liegen so nah beisammen, dass die Einstufung Easier oder Harder kaum gesichert ist. Grenzen in `mapLevels` jetzt 74 und 67
+  - Reine Kampfzeit rund 59 min bei 1×, 12 min bei 5× (vorher 41 und 8). Rechenzeit der Spiellogik bei 5× mit 50 Türmen wie vorher
 - 6.2, freie Elementwahl: jede Klasse lernt drei beliebige Schulen, für die es einen Zweier mit der eigenen gibt (`schoolsOf`, `mostSchools`). Die drei alten Partner stehen zuerst, alte Spielstände laufen weiter. Die Holz-Auswahl nennt je Schule die 3er, die damit noch erreichbar sind
 - 6.2, 23 neue Zweier (`hybrids` ab Position 27), jeder mit eigener Mechanik, eigenem Modell (`sculpt/pairs.py`), Geschoss und Effekt. Damit gibt es 49 von 66 Paaren, und jede Klasse kann jeden 3er bauen, in dem ihr Element steckt
 - 6.2: 23 Türme aus Fire, Frost und Water samt Mischungen (Brazier bis Leviathan) zeigen wieder ihre eigenen Geschosse. Die Einträge standen in `game/fx.mjs` in `RAY` statt in `SHOT`, live (6.1) ist das noch so
-- 6.2, Balance nur grob geprüft, auf Veteran mit frei gewählten Schulen (`FREE=1`, 288 Partien, davon 192 vor den letzten kleinen Anpassungen): gezielt 74 %, so wie 6.1. Der Bot baute 13 der 23 neuen Türme in diesen Partien nicht oder nicht bis zum Ende, sie sind nur einzeln über `mess` verglichen. `mapWins` ist nicht nachgezogen, das folgt mit den größeren Karten
+- 6.2, Balance nur grob geprüft, auf Veteran mit frei gewählten Schulen (`FREE=1`, 288 Partien, davon 192 vor den letzten kleinen Anpassungen): gezielt 74 %, so wie 6.1. Der Bot baute 13 der 23 neuen Türme in diesen Partien nicht oder nicht bis zum Ende, sie sind nur einzeln über `mess` verglichen. `mapWins` ist seit 6.3 nachgezogen
 - 6.1, Zielwahl: auf der Grundeinstellung (First, bei Türmen über die ganze Karte Strongest) gelten die eigenen Vorlieben eines Turms wieder, auch nach dem Zurückstellen und in alten Spielständen. Andere Einstellungen setzen sie weiter außer Kraft
 - 6.1, Tooltip-Texte (live seit 26.12.2026): alle Texte mit dem Code verglichen, falsche berichtigt, lange gekürzt, fehlende ergänzt. Am Spielablauf ändert sich nichts (12 Governors mit je 3 Wellen, alt und neu gleich)
   - `describe` in `game/game.js` erzeugt die Turmtexte aus den Werten der aktuellen Stufe, `riteText` die der Triples. `usualOf` nennt, was für die ganze Schule gilt und nicht bei jedem Turm steht, `schoolRules` die Klassenregel. `learned` nennt bei Stufe II und III nur, was sich ändert. Feste Texte in `adepts`, `masteries`, `ways`, `strikes` bei Wertänderungen von Hand nachziehen
   - Tooltips der Oberfläche: `data-tip="…"` am Element, in JS über `tip62(Titel, Text)`. Kein `title` verwenden. Am Handy gibt es kein Überfahren, Wichtiges muss dort auch ohne Tooltip stehen
 - 6.1 ist auf Robins Wunsch seit 26.12.2026 live, gleicher Link. Geprüft: alle Mechaniken, 24 alte Spielstände aus 6.0, Start im Browser ohne Fehler
-- 6.1, Kartenwahl: unter der Karte steht Easier, Average oder Harder im Vergleich zu den anderen Karten. Die Stufen folgen aus `mapWins` in `game/game.js` (simulierte Siege auf Veteran, Reihenfolge wie `regions`), Grenzen in `mapLevels` (ab 80 leichter, ab 70 mittel, darunter schwerer). Nach neuen Messungen nur `mapWins` anpassen. Je Karte 96 Partien, rund ±9 Punkte, daher sind Karten nahe an einer Grenze unsicher eingestuft
+- 6.1, Kartenwahl: unter der Karte steht Easier, Average oder Harder im Vergleich zu den anderen Karten. Die Stufen folgen aus `mapWins` in `game/game.js` (simulierte Siege auf Veteran, Reihenfolge wie `regions`), Grenzen in `mapLevels`. Nach neuen Messungen nur `mapWins` anpassen. Je Karte 96 Partien, rund ±9 Punkte, daher sind Karten nahe an einer Grenze unsicher eingestuft
 - 6.1, große Türme: Hybride, Triples und Ultimates zahlen keinen Aufschlag ab 12 Türmen (`surcharge`). Ein Triple braucht drei Schulen und zwei beliebige Hallen, also 4 statt 5 Wood. Zielverlauf: Hybrid um Welle 11 bis 13, Triple um 16 bis 20, Ultimate ab etwa 26
 - 6.1, Thorn Spiral: Gegner sind dort 12 statt 22 % schneller
 - 6.1, Schwierigkeit: Gegner auf Veteran haben mehr Leben, ansteigend bis +35 % ab Welle 20 (`mettle`). Normal ist davon nicht betroffen, von den angeglichenen Klassenwerten schon
@@ -112,7 +122,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.2: Robins Eindruck, danach erst live. Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
+- 6.2 und 6.3: Robins Eindruck, danach erst live. Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
 - Tooltip-Texte: Robins Eindruck beim Spielen steht aus
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
 - Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
@@ -122,4 +132,4 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 16,6 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
 - Echtes Handy und echte Grafikkarte sind ungetestet
-- Ideen: größeres Spielfeld (überall 13×9), Gegner, die Türme angreifen
+- Ideen: Gegner, die Türme angreifen

@@ -2,7 +2,7 @@ import asyncio,sys
 from playwright.async_api import async_playwright
 SET="""([map,gov])=>{back?.();document.getElementById('mapPick').selectedIndex=map;document.querySelector('.gov[data-i="'+gov+'"]').click();newGame();keepSharp=1}"""
 FILL="""()=>{g.training=true;g.gold=1e6;g.wood=30;g.seed=77;for(let k=0;k<3;k++)for(const w of g.wishList())if(w.id!=='path')g.wish(w.id);
- const ids=g.types.filter(t=>!t.triple||t.id==='triple-'+g.gov[2]+'-'+g.gov[3]).filter(t=>!g.lockReason(t)).map(t=>t.id);const c=[];for(let y=0;y<9;y++)for(let x=0;x<13;x++)if(!g.pathSet.has(x+','+y)){let n=0;for(const k of g.pathSet){const [a,b]=k.split(',');n+=Math.hypot(a-x,b-y)<1.6}c.push([n,x,y])}
+ const ids=g.types.filter(t=>!t.triple||t.id==='triple-'+g.gov[2]+'-'+g.gov[3]).filter(t=>!g.lockReason(t)).map(t=>t.id);const c=[];for(let y=0;y<11;y++)for(let x=0;x<17;x++)if(!g.pathSet.has(x+','+y)){let n=0;for(const k of g.pathSet){const [a,b]=k.split(',');n+=Math.hypot(a-x,b-y)<1.6}c.push([n,x,y])}
  c.sort((a,b)=>b[0]-a[0]);let i=0;for(const [,x,y] of c){if(i>=26)break;if(g.build(ids[i%ids.length],x,y)){const t=g.towers.at(-1);for(let k=0;k<i%3;k++)g.upgrade(t);i++}}
  g.wave=19;for(const t of g.towers)t.base*=.12,t.damage*=.12;g.start();for(let i=0;i<330;i++)g.tick(.03);update()}"""
 import os

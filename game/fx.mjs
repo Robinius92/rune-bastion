@@ -292,7 +292,7 @@ export function createFx(G,towers){
  }
  // Rays between Light towers, the bright knot where two of them cross, and circles of daylight.
  function rays(g,dt){
-  const k=G.clock,at=q=>g.towers.find(t=>1+t.x+13*t.y===q)
+  const k=G.clock,at=q=>g.towers.find(t=>1+t.x+17*t.y===q)
   for(const q of g.beams||[]){
    const t=at(q.ka),o=at(q.kb);if(!t||!o||t.blocked>0||o.blocked>0)continue
    const {a,b}=q,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uz=(b.y-a.y)/L,ry=Math.atan2(ux,uz),lv=(t.level+o.level)/2,w=q.w/.45,f=1+.08*Math.sin(k*5+a.x+a.y),y=.62
@@ -599,8 +599,8 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
  function pairs62(g,dt){
   const k=G.clock
   for(const b of g.towers){
-   if(b.rainbow)for(const t of g.towers)if(t.boost?.prism===1+b.x+13*b.y){const A=[b.x,muzzle(b),b.y],B=[t.x,muzzle(t),t.y],N=G.quiet?6:12;BOW.forEach((c,j)=>{for(let i=0;i<N;i++){const at=f=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f+Math.sin(f*PI)*(.55+.045*(5-j)),A[2]+(B[2]-A[2])*f],p=at(i/N),q=at((i+1.05)/N),d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d);put('glow','box',(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,.05,.035,L,c,{ord:'YXZ',ry:Math.atan2(d[0],d[2]),rx:-Math.asin(d[1]/L),k:.5})}});pooled(t.x,t.y,.8,'#e8f0ff',.3)}
-   if(b.coat)for(const t of g.towers)if(t.boost?.coatBy===1+b.x+13*b.y){pooled(t.x,t.y,.75,'#8fe020',.32);if(!G.quiet&&Math.random()<dt*2.5)DRIP(t)}
+   if(b.rainbow)for(const t of g.towers)if(t.boost?.prism===1+b.x+17*b.y){const A=[b.x,muzzle(b),b.y],B=[t.x,muzzle(t),t.y],N=G.quiet?6:12;BOW.forEach((c,j)=>{for(let i=0;i<N;i++){const at=f=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f+Math.sin(f*PI)*(.55+.045*(5-j)),A[2]+(B[2]-A[2])*f],p=at(i/N),q=at((i+1.05)/N),d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d);put('glow','box',(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,.05,.035,L,c,{ord:'YXZ',ry:Math.atan2(d[0],d[2]),rx:-Math.asin(d[1]/L),k:.5})}});pooled(t.x,t.y,.8,'#e8f0ff',.3)}
+   if(b.coat)for(const t of g.towers)if(t.boost?.coatBy===1+b.x+17*b.y){pooled(t.x,t.y,.75,'#8fe020',.32);if(!G.quiet&&Math.random()<dt*2.5)DRIP(t)}
   }
   for(const e of g.enemies){if(!(e.hp>0))continue
    if(e.shade>0){const b=1+.1*Math.sin(k*5);G.shade(e.sx,e.sy,.55,.8);put('glow','orb',e.sx,.5,e.sy,.2*b,.55*b,.2*b,'#7a50e0',{k:.9});put('glow','orb',e.sx,.9,e.sy,.17,.19,.17,'#c0a0ff',{k:1.4});put('glow','hair',e.sx,.06,e.sy,.9,.9,3,'#a880ff',{rx:PI/2,rz:k*2,k:1.4});ribbon([e.sx,.5,e.sy],[e.x,.5,e.y],.035,.5,.06,Math.floor(k*8),'#8a60ff');pooled(e.sx,e.sy,.8,'#6a30d0',.6)}
@@ -630,15 +630,15 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
    if(c.rain){const el2=c.also||c.el;for(let i=0;i<n(4,2);i++){const a=R(PI),q=c.r*Math.sqrt(Math.random())*.9,x=c.x+Math.cos(a)*q,z=c.y+Math.sin(a)*q,el=c.el==='Arcane'||el2==='Frost'?'Frost':'Fire';beams.push({a:[x-.8,4.6,z-.3],b:[x,.1,z],w:.07,c:INK[el][2],life:R(.3,.16),born:G.clock,p:1.2});HIT[el](x,z,.42,INK[el][2])}continue}
    if(c.burst){HIT[c.el](c.x,c.y,c.r*1.25,ink);if(c.el==='Frost'){burst(c.x,.5,c.y,n(16,6),3.4,3,.7,.3,.12,'#c8f0ff',1.8,3,1.4,-6)}continue}
    if(c.bolt){beams.push({a:[c.x+R(.2),2.05,c.y+R(.2)],b:[c.x,.2,c.y],w:.1,c:'#a77cff',life:.22,born:G.clock,p:1.7,jag:1,seed:Math.random()*99});HIT.Storm(c.x,c.y,.6);continue}
-   if(c.halt){for(let i=0;i<4;i++)wave(c.x,c.y,3+3*i,.6+.25*i,c.gold?'#ffd870':i%2?'#c8a0ff':'#9fe4ff',1.5);flash(6,3,4,c.gold?'#ffd870':'#a9c8ff',44,.6);continue}
+   if(c.halt){for(let i=0;i<4;i++)wave(c.x,c.y,3+3*i,.6+.25*i,c.gold?'#ffd870':i%2?'#c8a0ff':'#9fe4ff',1.5);flash(8,3,5,c.gold?'#ffd870':'#a9c8ff',44,.6);continue}
    if(c.toll){for(let i=0;i<3;i++)wave(c.x,c.y,3+3*i,.7+.25*i,i%2?'#ffe07a':'#a040ff',1.6);flash(c.x,1.4,c.y,'#c080ff',30,.6);for(const e of g.enemies.slice(0,30))burst(e.x,.8,e.y,n(4,1),.6,1.2,.6,.14,.02,'#c878ff',3.2);continue}
    if(c.sunrise){for(let i=0;i<5;i++)wave(c.x,c.y,4+3.4*i,.7+.22*i,i%2?'#ffd890':'#ffb040',.8);flash(c.x,2.4,c.y,'#ffd890',30,1.1);for(let i=0;i<9;i++){const a=i*.7;beams.push({a:[c.x+Math.cos(a)*.4,.3,c.y+Math.sin(a)*.4],b:[c.x+Math.cos(a)*11,3.2,c.y+Math.sin(a)*11],w:.22,c:'#ffc860',life:1,born:G.clock,p:.8})}for(const e of g.enemies.slice(0,30))HIT.Light(e.x,e.y,.8);continue}
-   if(c.judge){for(const e of g.enemies.slice(0,40)){beams.push({a:[e.x+R(.6),6,e.y+R(.6)],b:[e.x,.1,e.y],w:.13,c:'#b48cff',life:R(.5,.3),born:G.clock,p:1.7,jag:1,seed:Math.random()*99});HIT.Storm(e.x,e.y,1)}flash(6,4,4,'#c8b0ff',90,.6);wave(6,4,9,.7,'#a077ff',1.8);continue}
+   if(c.judge){for(const e of g.enemies.slice(0,40)){beams.push({a:[e.x+R(.6),6,e.y+R(.6)],b:[e.x,.1,e.y],w:.13,c:'#b48cff',life:R(.5,.3),born:G.clock,p:1.7,jag:1,seed:Math.random()*99});HIT.Storm(e.x,e.y,1)}flash(8,4,5,'#c8b0ff',90,.6);wave(8,5,12,.7,'#a077ff',1.8);continue}
    if(c.maw2){HIT.Water(c.x,c.y,2);continue}
    if(c.breath){const n2=n(26,9),dx=c.x-c.tx,dz=c.y-c.ty;for(let i=0;i<n2;i++){const f=Math.random()*.5;spark(c.tx+dx*f+R(.2),2.9-2.6*f+R(.2),c.ty+dz*f+R(.2),dx*1.9,-4,dz*1.9,R(.55,.35),.3,.8,i%3?'#7dffb0':'#e8ffc0',1.5,0,1.4)}beams.push({a:[c.tx,2.9,c.ty],b:[c.x,.2,c.y],w:.3,c:'#4fe08a',life:.35,born:G.clock,p:.9});HIT.Fire(c.x,c.y,1.1);HIT.Jade(c.x,c.y,1.5);continue}
    if(c.jet){HIT.Water(c.x,c.y,1.5*Math.max(1,c.r));for(let i=0;i<3;i++)beams.push({a:[c.x+R(.1),2.4-.4*i,c.y+R(.1)],b:[c.x,.05,c.y],w:.34-.08*i,c:i?'#e8fcff':'#5fc8f0',life:.55-.08*i,born:G.clock,p:.9});burst(c.x,.4,c.y,n(26,9),1.1,6.4,1,.2,.1,'#d0f6ff',1.6,0,.5,-9);burst(c.x,1.6,c.y,n(9,3),1.2,1.4,1,.5,1.1,'#c8e8f2',.5,2,1.2,-2);continue}
-   if(c.flood&&c.mild){wave(6,4,9,1.1,'#4fa8d0',.5);continue}
-  if(c.flood){wave(6,4,9,1.1,'#7fe0ff',2);flash(6,2,4,'#5fc8ff',40,.7);continue}
+   if(c.flood&&c.mild){wave(8,5,12,1.1,'#4fa8d0',.5);continue}
+  if(c.flood){wave(8,5,12,1.1,'#7fe0ff',2);flash(8,2,5,'#5fc8ff',40,.7);continue}
    if(c.weigh){wave(c.x,c.y,.9,.5,'#ffe08a',1.8);HIT.Jade(c.x,c.y,1);beams.push({a:[c.x,3.4,c.y],b:[c.x,.1,c.y],w:.16,c:'#6dffa8',life:.4,born:G.clock,p:1.2});continue}
    if(c.fist){HIT.Jade(c.x,c.y,2);HIT.Stone(c.x,c.y,.9);for(let i=0;i<3;i++)beams.push({a:[c.tx,1,c.ty],b:[c.x,.5,c.y],w:.2-.05*i,c:i?'#f4ffe0':'#4fe08a',life:.42-.08*i,born:G.clock,p:1.6});continue}
    if(c.gild){HIT.Light(c.x,c.y,1.2);burst(c.x,.6,c.y,n(26,9),1.6,3.4,1,.14,.08,'#ffd25a',3,3,.8,-7);beams.push({a:[c.tx,1.2,c.ty],b:[c.x,.5,c.y],w:.12,c:'#ffd25a',life:.4,born:G.clock,p:1.3});continue}
@@ -664,7 +664,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
   }
   flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
   if(g.casted&&!cast){ // Governor spell: the element strikes everywhere
-   const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(6,4,9,1,INK[el][2],1.6);flash(6,3,4,INK[el][2],60,.7)
+   const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(8,5,12,1,INK[el][2],1.6);flash(8,3,5,INK[el][2],60,.7)
   }
   cast=!!g.casted
   beams=beams.filter(b=>{const p=(G.clock-b.born)/b.life;if(p>=1)return false

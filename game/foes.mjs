@@ -30,7 +30,7 @@ export function createFoes(G){
   if(e.fear>0)yaw+=PI
   const tint=e.stone?'#b9b2a4':e.jade?'#4fd08a':e.fear>0?'#c68cff':e.ice?'#7fd0ff':e.stun>0?'#ffe070':e.slow>0?'#7fdcff':e.poisonTime>0?'#8fe030':null,B=rig(x,z,yaw,l,h,tint)
   if(e.veiled&&!(e.revealed||e.seen>0)){pooled(x,z,.5,'#a88cff',.5);put('glow','hair',x,h+.4,z,.7,.7,4,'#a88cff',{rx:PI/2+.3*Math.sin(k*2),ry:k,k:.8});return}
-  const [name,big]=(boss?BOSS[((g.wave/5-1)%8)+1]:KIND[sort])||KIND.normal,s=big*l,soar=name==='storm'
+  const [name,big]=(boss?BOSS[Rune.bossNo(g,e)]:KIND[sort])||KIND.normal,s=big*l,soar=name==='storm'
   const ink=name==='twinlord'?e.id%2?'#ff6a48':'#58b8ff':name==='nameless'?['#c46bff','#c46bff','#7ae4ff','#ff5a44'][e.phase||1]:'#ffffff'
   G.model(name,x,h+(soar?.42:0),z,s,{ry:yaw,phase:k*9*Math.min(2,e.speed||1)+e.id,swing:e.stun>0?0:1,idle:e.stun>0?.15:1,ink,tint,by:.3,rx:fly||soar?.08*Math.sin(k*3+e.id):0,rz:fly||ghost||soar?0:st*.035})
   G.shade(x,z,(boss?.85:fly?.42:.4)*Math.sqrt(l),fly||soar?.3:.55)

@@ -13,7 +13,7 @@ for(const gov of R.govs){
 function field(name,gov,wave,seed,map,mates=true,lv=3){
  const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=20
  const t=g.types.find(t=>t.name===name),el=t.hybrid;g.wish('school:'+el);for(const e of [gov[1],el])g.wish('hall:'+e)
- const c=[];for(let y=0;y<9;y++)for(let x=2;x<11;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');if(Math.hypot(a-x,b-y)<2.8)k++}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0]);const [,X,Y]=c[0]
+ const c=[];for(let y=0;y<11;y++)for(let x=2;x<15;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');if(Math.hypot(a-x,b-y)<2.8)k++}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0]);const [,X,Y]=c[0]
  g.build(t.id,X,Y);if(t.gargoyles)Object.assign(g.towers[0],{gargs:mess?3:0,gargn:6});const near=c.slice(1).sort((a,b)=>Math.hypot(a[1]-X,a[2]-Y)-Math.hypot(b[1]-X,b[2]-Y));let i=0
  if(mates)for(const id of [gov[1]+'0',el+'0',gov[1]+'1',el+'1',gov[1]+'0',el+'0',gov[1]+'2',el+'2'])for(;i<near.length;)if(g.build(id,near[i][1],near[i++][2]))break
  for(let k=1;k<lv;k++)for(const b of g.towers)g.upgrade(b)

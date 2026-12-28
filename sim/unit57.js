@@ -2,7 +2,7 @@ require('../game/game.js');const R=Rune,bad=[]
 function field(gov,ids,wave,seed,way,deeds,map=2,lv=3){const g=new R.Game(gov);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}g.wish('ultimate')
  if(way!=null){g.cross=[0,1];g.walk(way);for(const d of deeds){g.cross=[d];g.walk(d)}}
- const c=[];for(let y=0;y<9;y++)for(let x=2;x<12;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');k+=Math.hypot(a-x,b-y)<2}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0])
+ const c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');k+=Math.hypot(a-x,b-y)<2}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0])
  let n=0;for(const id of ids){for(;n<c.length;n++)if(g.build(id,c[n][1],c[n][2])){for(let l=1;l<lv;l++)g.upgrade(g.towers.at(-1));n++;break}}for(const t of g.towers)t.since=Math.max(0,wave-8);return g}
 function run(g,label){const L=g.lives,G=g.gold;g.start();let k=0;while(g.active&&k++<12000){if(k===150)g=R.revive(JSON.parse(JSON.stringify(R.plain(g))));if(k%160===0){for(const el of g.unlocked)if(!g.strikeError(el)&&g.enemies[0]){g.castAt(el,g.enemies[0].x,g.enemies[0].y);break}}if(k===200&&process.argv[4])g.cast()
   g.tick(.05);for(const e of g.enemies)if(!(e.p>=0)||!isFinite(e.hp)||!isFinite(e.x)){bad.push('NaN '+label);return [0,0]}if(!isFinite(g.gold)||!isFinite(g.mana)){bad.push('gold '+label);return[0,0]}}

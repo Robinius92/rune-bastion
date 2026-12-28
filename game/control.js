@@ -5,6 +5,7 @@ const skills=['Heals nearby units','Protects enemies behind it','Invisible for i
 const key='bastion-v50',medalKey='bastion-v09-medals'
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+const bossSkill=(g,w)=>{const l=[...new Set(Rune.bossesAt(g,w))];return l.map(n=>bossSkills[n]).join(' · ')+(l.length>1?' · '+bossSkills[7]:'')}
 function checkpoint(){
  if(!g||g.done||g.training)return false
  const ok=write(key,Rune.plain(g))
@@ -68,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=656')
+ const lib=await import('./world.mjs?v=671')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -83,8 +84,8 @@ function refreshBattle(){
  const boss=$('leader')
  boss.classList.toggle('hidden',!leaders.length||!!buy)
  if(leaders.length){
-  const n=((g.wave/5-1)%8)+1
-  const label=Rune.bosses[n]+(n===8?' · Phase '+(leaders[0].phase||1):'')
+  const n=Rune.bossNo(g,leaders[0]),final=leaders.length===1&&n===8
+  const label=[...new Set(leaders.map(e=>Rune.bosses[Rune.bossNo(g,e)]))].join(' & ')+(final?' · Phase '+(leaders[0].phase||1):'')
   const hp=leaders.map(e=>Math.ceil(e.hp/e.max*100))
   const key=label+hp.join(',')
   if(boss.dataset.key!==key){
@@ -112,11 +113,11 @@ function report(){
  const detail=helper?'Strikes, spell and champion · '+Math.round(helper).toLocaleString('en-US'):''
  const body='<p>Wave '+g.wave+' · '+Math.round(total).toLocaleString('en-US')+' damage.</p>'+(detail?'<p>'+detail+'</p>':'')+towers.map(t=>{
   const share=Math.round((t.waveDamage||0)*100/(total||1))
-  return '<button data-cell="'+(t.x+t.y*13)+'"><span>'+t.name+' · '+(t.x+1)+'/'+(t.y+1)+'</span><b>'+share+'%</b><i style="width:'+share+'%"></i><small>Total '+Math.round(t.dealt||0).toLocaleString('en-US')+'</small></button>'
+  return '<button data-cell="'+(t.x+t.y*Rune.cols)+'"><span>'+t.name+' · '+(t.x+1)+'/'+(t.y+1)+'</span><b>'+share+'%</b><i style="width:'+share+'%"></i><small>Total '+Math.round(t.dealt||0).toLocaleString('en-US')+'</small></button>'
  }).join('')
  if($('stats').dataset.key!==body){$('stats').dataset.key=body;$('stats').innerHTML=body}
 }
-$('stats').onclick=e=>{const b=e.target.closest('[data-cell]');if(!g||!b)return;const n=Number(b.dataset.cell);onTile(n%13,Math.floor(n/13))}
+$('stats').onclick=e=>{const b=e.target.closest('[data-cell]');if(!g||!b)return;const n=Number(b.dataset.cell);onTile(n%Rune.cols,Math.floor(n/Rune.cols))}
 $('stats').parentElement.ontoggle=()=>{if(g)report()}
 
 let lastReport=0,lastRatio=-1
@@ -139,15 +140,15 @@ function syncControls(){
  const wave=g.wave+(g.active?0:1)
  for(const [idx,r] of g.routes.entries()){
  const [x,y]=r[0]
- tiles[y*13+x]?.classList.toggle('openGate',Rune.routeFor(wave,0)===idx||Rune.routeFor(wave,1)===idx)
+ tiles[y*Rune.cols+x]?.classList.toggle('openGate',Rune.routeFor(wave,0)===idx||Rune.routeFor(wave,1)===idx)
  }
 
  syncLab()
  council()
  cameraDirty=true;sound.sync(g)
- const w=g.wave+(g.active?0:1),r=g.classic?'':Rune.roleFor(w),boss=Rune.bossWave(g,w)?((w/5-1)%8)+1:0
+ const w=g.wave+(g.active?0:1),r=g.classic?'':Rune.roleFor(w),boss=Rune.bossWave(g,w)
  scout(w)
- $('threat').textContent=(boss?Rune.bosses[boss]+' · '+bossSkills[boss]+'   ':'')+(r?r+' · '+skills[Rune.roles.indexOf(r)]+(r==='Elemental'?': '+Object.keys(elements)[w%12]:''):'')
+ $('threat').textContent=(boss?Rune.bossName(g,w)+' · '+bossSkill(g,w)+'   ':'')+(r?r+' · '+skills[Rune.roles.indexOf(r)]+(r==='Elemental'?': '+Object.keys(elements)[w%12]:''):'')
 
  refreshBattle();if($('stats').parentElement.open)report()
 }
@@ -163,22 +164,22 @@ function atlas(){
  const lanes=Rune.maps[i],points=lanes.flat()
  const tiles=new Set(points.map(p=>p.join()))
  const both=new Set(lanes[0].map(p=>p.join()).filter(k=>lanes[1].some(p=>p.join()===k)))
- const convert=([x,y])=>[30+x*29,25+y*25]
+ const convert=([x,y])=>[30+x*21.75,25+y*20]
  const paths=lanes.map(r=>r.map(p=>convert(p).join(',')).join(' '))
  const slopes=['#224738','#67472f','#23554f','#453142','#356181','#173e3c','#2c2148','#4a3a20'][i]
  let seed=21+i,rand=()=>((seed=seed*16807%2147483647)/2147483647)
- let fig='<svg viewBox="0 0 408 250" aria-label="Map preview '+name+'" role="img"><defs><linearGradient id="earth" x2="0" y2="1"><stop stop-color="'+grass+'"/><stop offset="1" stop-color="'+slopes+'"/></linearGradient><pattern id="grid" width="29" height="25" x="15.5" y="12.5" patternUnits="userSpaceOnUse"><path d="M29 0H0V25" fill="none" stroke="#fff" opacity=".09"/></pattern></defs><rect width="408" height="250" fill="url(#earth)"/><rect width="408" height="250" fill="url(#grid)"/>'
+ let fig='<svg viewBox="0 0 408 250" aria-label="Map preview '+name+'" role="img"><defs><linearGradient id="earth" x2="0" y2="1"><stop stop-color="'+grass+'"/><stop offset="1" stop-color="'+slopes+'"/></linearGradient><pattern id="grid" width="21.75" height="20" x="19.125" y="15" patternUnits="userSpaceOnUse"><path d="M21.75 0H0V20" fill="none" stroke="#fff" opacity=".09"/></pattern></defs><rect width="408" height="250" fill="url(#earth)"/><rect width="408" height="250" fill="url(#grid)"/>'
  for(let k=0;k<200;k++)fig+='<circle cx="'+rand()*408+'" cy="'+rand()*250+'" r="'+rand()*14+'" fill="'+(k%2?tree:slopes)+'" opacity=".14"/>'
  const sites=[]
- for(let a=0;a<13;a++)for(let b=0;b<9;b++){
+ for(let a=0;a<Rune.cols;a++)for(let b=0;b<Rune.rows;b++){
   if(tiles.has([a,b].join()))continue
   const [x,y]=convert([a,b])
   sites.push({x,y,a,b,score:points.filter(([u,v])=>Math.hypot(a-u,b-v)<=2.7).length})
   if(rand()<.35)continue
   const mountain=i===3||i===4||rand()<.25
-  fig+='<g transform="translate('+x+' '+y+') scale('+(.52+rand()*.45)+')"><ellipse cy="7" rx="13" ry="5" fill="#162233" opacity=".32"/>'+(mountain?'<path d="M-15 7L-3 -13 3 -6 7 -10 15 7Z" fill="'+slopes+'"/><path d="M-15 7L-3 -13 -1 0ZM2 0L7 -10 10 -2Z" fill="'+(i===3?'#ee7545':'#e0e9ce')+'" opacity=".8"/>':'<path d="M-11 7L-5 -2H-9L0 -16 9 -2H5L11 7Z" fill="'+slopes+'"/><path d="M-10 5L-4 -3H-7L0 -16 0 5Z" fill="'+tree+'"/>')+'</g>'
+  fig+='<g transform="translate('+x+' '+y+') scale('+(.42+rand()*.36)+')"><ellipse cy="7" rx="13" ry="5" fill="#162233" opacity=".32"/>'+(mountain?'<path d="M-15 7L-3 -13 3 -6 7 -10 15 7Z" fill="'+slopes+'"/><path d="M-15 7L-3 -13 -1 0ZM2 0L7 -10 10 -2Z" fill="'+(i===3?'#ee7545':'#e0e9ce')+'" opacity=".8"/>':'<path d="M-11 7L-5 -2H-9L0 -16 9 -2H5L11 7Z" fill="'+slopes+'"/><path d="M-10 5L-4 -3H-7L0 -16 0 5Z" fill="'+tree+'"/>')+'</g>'
  }
- for(const [color,width] of [['#28223288',17],['#e3ac63',12],['#fff1c6',7]])for(const p of paths)fig+='<polyline points="'+p+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+ for(const [color,width] of [['#28223288',14],['#e3ac63',10],['#fff1c6',6]])for(const p of paths)fig+='<polyline points="'+p+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
  for(const r of lanes)for(let k=2;k<r.length-1;k+=4){
  const [x,y]=convert(r[k]),[u,v]=convert(r[k+1]);fig+='<path d="M-3 -4L2 0 -3 4" transform="translate('+x+' '+y+') rotate('+Math.atan2(v-y,u-x)*180/Math.PI+')" fill="none" stroke="#975d37" stroke-width="2"/>'
  }
@@ -193,14 +194,14 @@ for(const [id,d] of [['prevMap',-1],['nextMap',1]])$(id).onclick=()=>{$('mapPick
 atlas()
 function scout(w){
  const list=[]
- for(let i=w;i<w+3&&(i<=40||g.endless);i++){
- const boss=Rune.bossWave(g,i),role=Rune.roleFor(i),th=Rune.themeFor(g,i),title=boss?Rune.bosses[((i/5-1)%8)+1]:th.name
- list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkills[((i/5-1)%8)+1]+'</span>':'<span>'+th.tip+'</span>')+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
+ for(let i=w;i<w+3&&(i<=Rune.lastWave(g)||g.endless);i++){
+ const boss=Rune.bossWave(g,i),role=Rune.roleFor(i),th=Rune.themeFor(g,i),title=boss?Rune.bossName(g,i):th.name
+ list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>':'<span>'+th.tip+'</span>')+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
  }
  const html=list.join('')
  const waveNote=$('formation20')
  if(waveNote){
-  const group=g.classic&&!Rune.bossWave(g,w)?'Both gates at once.':w%40===0?'Two shield captains escort the Nameless. Phase two disables two towers for 1.1s. Stop the boss before it reaches the castle.':Rune.bossWave(g,w)?'The boss enters last. Save your spell for the final push.':(w<6?'One captain':w<16?'Two captains':'Three captains')+' · Gold rings mark tougher units. '+(w<3?'Cover the north gate.':'')
+  const group=g.classic&&!Rune.bossWave(g,w)?'Both gates at once.':!g.endless&&w===Rune.lastWave(g)||g.endless&&w%Rune.lastWave(g)===0?'Two shield captains escort the Nameless. Phase two disables two towers for 1.1s. Stop the boss before it reaches the castle.':Rune.bossWave(g,w)?'The boss enters last. Save your spell for the final push.':(w<6?'One captain':w<16?'Two captains':'Three captains')+' · Gold rings mark tougher units. '+(w<3?'Cover the north gate.':'')
   waveNote.textContent=group
  }
  if($('scouts').dataset.key!==html){$('scouts').dataset.key=html;$('scouts').innerHTML=html}
@@ -229,13 +230,13 @@ function paintRoutes(){
  const [, ,grass,road]=Rune.regions[g.map],dir={}
  for(const r of g.routes)r.slice(1).forEach(([a,b],i)=>{const [x,y]=r[i];dir[x+','+y]=a>x?'→':a<x?'←':b>y?'↓':'↑'})
  tiles.forEach((c,i)=>{
- const x=i%13,y=Math.floor(i/13),key=x+','+y,on=g.pathSet.has(key)
+ const x=i%Rune.cols,y=Math.floor(i/Rune.cols),key=x+','+y,on=g.pathSet.has(key)
  c.className='tile '+(on?'path':'buildable');c.style.backgroundColor=on?road:grass
- if(on&&x===(g.map===1?12:0)&&[1,7].includes(y))c.classList.add('portal')
- if(on&&x===(g.map===1?12:0)&&y===4)c.classList.add('keep')
+ if(on&&x===(g.map===1?Rune.cols-1:0)&&[1,9].includes(y))c.classList.add('portal')
+ if(on&&x===(g.map===1?Rune.cols-1:0)&&y===5)c.classList.add('keep')
  c.setAttribute('aria-label',(on?'Path':'Build tile')+' '+(x+1)+', '+(y+1))
  delete c.dataset.stamp
- c.innerHTML=on?(x===(g.map===1?12:0)&&[1,4,7].includes(y)?(y===4?keepInsignia:gateInsignia):dir[key]||''):''
+ c.innerHTML=on?(x===(g.map===1?Rune.cols-1:0)&&[1,5,9].includes(y)?(y===5?keepInsignia:gateInsignia):dir[key]||''):''
  })
 }
 let attempts=[],livePlan=null,attemptIndex=0
@@ -246,7 +247,7 @@ function launchTraining(wave=10){
  plan.classic=classic;newGame(plan);note('Training · 20 wood and plenty of gold. Your save is safe.')
 }
 $('train').onclick=()=>launchTraining()
-$('trialWave').innerHTML=Array.from({length:40},(_,i)=>'<option>Wave '+(i+1)+' · '+Rune.waveInfo(i+1)+'</option>').join('')
+$('trialWave').innerHTML=Array.from({length:Rune.last},(_,i)=>'<option>Wave '+(i+1)+' · '+Rune.waveInfo(i+1)+'</option>').join('')
 $('trialWave').onchange=()=>{
  if(!g?.training||g.active)return
  g.wave=$('trialWave').selectedIndex;resetAttempts();update()
@@ -262,7 +263,7 @@ function syncLab(){
  $('lab').classList.toggle('hidden',!lab)
  $('save').classList.toggle('hidden',lab)
  $('trialWave').disabled=$('clearLab').disabled=g.active
- if(lab&&$('trialWave').dataset.seed!==g.seed+'/'+!!g.classic){$('trialWave').dataset.seed=g.seed+'/'+!!g.classic;$('trialWave').innerHTML=Array.from({length:40},(_,i)=>'<option>Wave '+(i+1)+' · '+Rune.waveInfo(i+1,g)+'</option>').join('')}
+ if(lab&&$('trialWave').dataset.seed!==g.seed+'/'+!!g.classic){$('trialWave').dataset.seed=g.seed+'/'+!!g.classic;$('trialWave').innerHTML=Array.from({length:Rune.last},(_,i)=>'<option>Wave '+(i+1)+' · '+Rune.waveInfo(i+1,g)+'</option>').join('')}
  if(lab)$('trialWave').selectedIndex=g.wave-(g.active?1:0)
  $('rehearse').disabled=g.done||g.active||g.waiting
  $('rehearse').textContent=lab?'Quick test':'Test run'
