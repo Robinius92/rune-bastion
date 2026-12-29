@@ -19,6 +19,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
+- Touch-Bedienung (Server muss laufen, rund 15 s): `node sim/touch.mjs`, am Ende muss `bad []` stehen
 - Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane), `sim/s62.py <Governor-Nummer>` (2 Vaelkor, 3 Ilyne, 10 Maris: Türme und Kampf), `sim/s65.py <Ausgabe> "<Turm>" …` (neue Zweier im Kampf). `sim/zoo.py` braucht `sim/zoo.html` als Kopie in `game/`, danach wieder löschen. Ausgabe in `out/`
 - `sim/unit.js`, `s54.py`, `s55.py` sind ältere Prüfungen und können nicht mehr passen
 
@@ -60,6 +61,10 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- Handy-Bedienung (29.12.2026, in `main`, nicht live): Karte ließ sich manchmal nicht zoomen, verschieben oder antippen. Drei Ursachen in `game/world.mjs` und `game/hud.css` behoben, alle im simulierten Handy (Chromium) nachgestellt, auf einem echten Gerät nicht geprüft
+  - Meldet das Handy das Loslassen eines Fingers nicht, blieb er in `fingers` stehen. `release` räumt jetzt auf, sobald kein Finger mehr aufliegt oder ein erster neu dazukommt
+  - Nach dem Zoomen verschiebt der verbleibende Finger die Karte weiter
+  - Zoomen auf den Leisten vergrößerte die ganze Seite, und über der Karte ging das nicht zurück. Im Spiel ist der Seitenzoom daher aus (`touch-action` an `body.playing`)
 - 6.3.2, Holz-Auswahl kompakt (29.12.2026, noch nicht live): Schulen, Hallen, Ultimate, Champion und Terrain stehen als Kacheln mit Symbol, die Einzelheiten öffnen sich per Klick, immer nur eine. Triples sind eingeklappt, die am nächsten erreichbaren stehen zuerst. Kacheln baut `tile64` in `game/ui.js`, die Symbole stehen in `schoolIcon` (vorher `strikeIcon` in `depth.js`) und `wishIcon`. Am Spielablauf ändert sich nichts
 - 6.3.1, Strahlen und Blitze (29.12.2026, in `main`, noch nicht live): seit den größeren Karten lagen alle Strahlen, Blitze, Lichtstrahlen und Leuchtspuren 2 Felder zu weit rechts und 1 Feld zu weit unten. `ribbon` in `game/gfx.mjs` und die Verästelungen in `game/fx.mjs` rechneten noch mit der alten Kartenmitte 6/4 statt 8/5. Nur Anzeige, Schaden und Zielwahl waren immer richtig. Prüfbild: `node sim/s66.cjs <Ausgabe> <Governor-Nummer> "<Turm>" …`
 - 6.3 ist auf Robins Wunsch („stells gleich live“) seit 28.12.2026 live, gleicher Link. Geprüft: 24 alte Spielstände aus 6.1, alle Mechaniken, Prüfsummen der Live-Dateien

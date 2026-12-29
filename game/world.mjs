@@ -82,7 +82,10 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
  const striking=()=>typeof depth44!=='undefined'&&depth44.aiming
  function aim(e){const p=point(e);hover=p?{x:Math.round(p.x+8),y:Math.round(p.z+5),u:p.x+8,v:p.z+5}:null;dirty=true}
  canvas.onpointerleave=()=>{hover=null;dirty=true}
- canvas.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);aim(e);canvas.setPointerCapture(e.pointerId)
+ // Phones sometimes never report that a finger was lifted. Left in the list, it turns every later touch into half a pinch.
+ const release=()=>{fingers.clear();pinch=0;drag=hover=null;dirty=true}
+ canvas.onpointerdown=e=>{if(e.isPrimary)release() // a primary finger is the only one on the screen
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);aim(e);try{canvas.setPointerCapture(e.pointerId)}catch{}
   if(fingers.size===2){const [a,b]=[...fingers.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])/zoom;if(drag)drag.moved=true;return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,p:point(e)}}
  canvas.onpointermove=e=>{
@@ -91,14 +94,20 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   aim(e);if(!drag||drag.id!==e.pointerId)return
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true
   if(drag.moved&&zoom>1&&!striking()){const p=point(e);tx+=drag.p.x-p.x;tz+=drag.p.z-p.z;bound();frame()}}
- const drop=e=>{fingers.delete(e.pointerId);if(fingers.size<2)pinch=0}
- canvas.onpointercancel=e=>{drop(e);drag=hover=null;dirty=true}
+ const drop=e=>{
+  const pinched=pinch;fingers.delete(e.pointerId);if(fingers.size<2)pinch=0
+  // The finger that stays after a pinch goes on moving the map from where it is.
+  if(pinched&&fingers.size===1){const [[id,[x,y]]]=fingers;drag={id,x,y,p:point({clientX:x,clientY:y}),moved:true,pinched:true}}
+ }
+ canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null;drop(e);hover=null;dirty=true}
+ for(const n of ['touchend','touchcancel'])globalThis.addEventListener?.(n,e=>{if(!e.touches.length)release()},{passive:true})
+ globalThis.addEventListener?.('blur',release);globalThis.document?.addEventListener?.('visibilitychange',release)
  canvas.addEventListener?.('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.12:1/1.12))},{passive:false})
  let picks=[]
  canvas.onpointerup=e=>{
   drop(e);if(e.pointerType!=='mouse')hover=null;dirty=true
   if(!drag||drag.id!==e.pointerId)return
-  if(striking()&&fingers.size===0){drag=null;const p=point(e);if(p)depth44.fire(p.x+8,p.z+5);return}
+  if(striking()&&fingers.size===0){const spread=drag.pinched,p=point(e);drag=null;if(p&&!spread)depth44.fire(p.x+8,p.z+5);return}
   const tap=!drag.moved;drag=null;if(!tap)return
   const p=point(e),x=Math.round(p.x+8),z=Math.round(p.z+5),r=canvas.getBoundingClientRect(),u=e.clientX-r.left,v=e.clientY-r.top
   const near=picks.map(q=>({q,d:Math.hypot(u-q.u,v-q.v)})).filter(a=>a.d<a.q.r).sort((a,b)=>a.d-b.d)[0]

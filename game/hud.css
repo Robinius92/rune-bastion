@@ -62,7 +62,7 @@ main.wrap{max-width:1360px;padding:6px 20px 24px}
 #play{font:800 20px var(--text)!important}
 
 /* ---------- battlefield ---------- */
-body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0a0609}
+body.playing{touch-action:pan-x pan-y;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0a0609}
 .playing>header{display:none}
 .playing main.wrap{max-width:none;height:100%;padding:0;margin:0}
 #game{position:fixed;inset:0;display:block;--safeT:env(safe-area-inset-top);--safeB:env(safe-area-inset-bottom)}
