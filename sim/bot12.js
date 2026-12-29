@@ -34,13 +34,16 @@ function worth(g,t,lvl=1){
  // Flieger kommen ab Welle 10: ein Drittel des Goldes soll sie treffen können
  if(smart&&g.wave>5&&t.hits!=='g'){const f=g.towers.filter(a=>a.damage),sum=l=>l.reduce((n,a)=>n+a.spent,0);if(sum(f.filter(a=>a.hits!=='g'))<sum(f)*.35)v*=2}
  for(const k in EXTRA)if(t[k])v*=EXTRA[k]
+ if(PAIR&&t.name===PAIR)v*=2.5
  if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost*(t.hall?+(process.env.HALLX||2.5):1)}
 // Grob aus node sim/unit65.js mess: was die eigenen Regeln der neuen Zweier zum Schaden beitragen
 const EXTRA={tether:1.3,thaw:1.3,swamp:1.3,mirrorfire:1.5,torch:1.6,pressure:1.8,coat:1.6,swords:1.8,ricochet:2,fence:1.3,cairn:1.3,aurora:1.5,shade:1.1,lotus:1.1,sparks:2.4,fortune:1.2,leech:1.2,light:1.2,gargoyles:1.4,sand:1.6,rainbow:1.4,ravens:1.4,phantom:1.7,mill:1.7,armorer:1.5,lode:1.7,zaps:1.9,brook:1.8,gourd:1.7,slab:1.5,trade:1.2,tides:1.6,seal:2,dam:2,storeys:1.5,ship:1.4,elders:1.9,bubble:1.8,kites:1.6}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(g){return g.order}
 // FREE=1: drei zufällige Schulen aus allen, davon zwei, die mit der eigenen einen 3er ergeben. Sonst die drei bisherigen.
-function free(g){const a=g.gov[1],l=shuffle(g.wishList().filter(w=>w.kind==='school').map(w=>w.el)),t=shuffle(Object.keys(Rune.triples).map(k=>k.split(' ')).filter(k=>k.includes(a)))[0].filter(el=>el!==a);return [...shuffle(t),l.find(el=>!t.includes(el))]}
+// PAIR="Old Dam": nur die beiden Klassen dieses Zweiers, der Bot lernt die zweite Schule und baut den Turm gern
+const PAIR=process.env.PAIR,pairKey=PAIR&&Object.keys(Rune.hybrids).find(k=>Rune.hybrids[k].name===PAIR).split(' ')
+function free(g){const a=g.gov[1],l=shuffle(g.wishList().filter(w=>w.kind==='school').map(w=>w.el)),t=shuffle(Object.keys(Rune.triples).map(k=>k.split(' ')).filter(k=>k.includes(a)))[0].filter(el=>el!==a);if(PAIR){const b=pairKey.find(x=>x!==a);return [b,...shuffle([...new Set([...t,...l])].filter(x=>x!==b)).slice(0,2)]}return [...shuffle(t),l.find(el=>!t.includes(el))]}
 function makeOrder(g){const [n,a]=g.gov,[b,c,d]=process.env.FREE?free(g):g.gov.slice(2,5),first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
  const rest=shuffle([...[b,c,d].filter(x=>x!==first).map(s),h(b),h(c),h(d),'ultimate','champion','path'])
  // sensible humans get the main hall early
@@ -59,7 +62,7 @@ function spend(g,used){
  }}
 const best=(g,r)=>{let b=null,n=0;for(const e of g.enemies){if(e.hp<=0)continue;let k=0;for(const a of g.enemies)if(a.hp>0&&Math.hypot(a.x-e.x,a.y-e.y)<=r)k+=a.hp;if(k>n){n=k;b=e}}return b}
 const runs=[],waves=[],used={},dmg={}
-for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.env.M0||0);m<(+process.argv[8]||6);m++){if(process.argv[7]&&!process.argv[7].split(',').includes(String(gi)))continue;
+for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.env.M0||0);m<(+process.argv[8]||6);m++){if(process.argv[7]&&!process.argv[7].split(',').includes(String(gi)))continue;if(PAIR&&!pairKey.includes(Rune.govs[gi][1]))continue;
  const g=new Rune.Game(Rune.govs[gi],vet);if(process.env.ASC)g.climb(+process.env.ASC);Rune.setupMap(g,m);g.adventure=true;g.classic=mode.includes('classic');g.plan=(+(process.argv[5]||0)+gi+m+i)%4;g.order=makeOrder(g);let re=0
  while(!g.done){spend(g,used);if(mode.includes('pact')){const o=g.pactOffer();if(o.length)g.takePact(o[g.wave%o.length].id)}
   (g.log??=[]).push([g.wave+1,Math.round(g.gold),g.towers.length,g.towers.reduce((n,t)=>n+t.spent,0),g.towers.filter(t=>t.level===3).length,new Set(g.towers.map(t=>t.id)).size]);const b=g.lives,t0=g.elapsed;if(!g.start())throw Error('stuck '+g.wave);const w=g.wave,pact=g.pact
