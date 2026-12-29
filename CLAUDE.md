@@ -123,7 +123,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.2 und 6.3: Robins Eindruck beim Spielen steht aus (Länge, Ruckeln bei 5×, Balance). Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
+- 6.2 und 6.3: Robins Eindruck zur Balance steht aus. Länge und Tempo passen („länge ist ok, kein ruckeln“, 29.12.2026, am Computer). Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
 - Tooltip-Texte: Robins Eindruck beim Spielen steht aus
 - Gemischtes Bauen schien besser, weil der alte Bot rund ein Viertel des Goldes in doppelte Auren steckte und Hallentürme unterschätzte. Mit dem klügeren Bot liegt gezieltes Bauen vorne
 - Normal ist mit den neuen Klassen sehr leicht (95 %), Robin hat dazu noch nichts entschieden
@@ -132,5 +132,5 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 16,6 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
-- Echtes Handy und echte Grafikkarte sind ungetestet
+- Echtes Handy ist ungetestet
 - Ideen: Gegner, die Türme angreifen
