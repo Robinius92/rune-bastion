@@ -2,7 +2,7 @@
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('en-US');
 const $=id=>document.getElementById(id);const {Game,govs,elements}=Rune;
 let selectedGov=null,g=null,buy=null,selected=null,paused=false,speed=1,last=0,tiles=[],layer,restartWasPaused=false,lastPlacement=null,veteran=false,guildRoot='',panel='shop';
-function mode(hard){veteran=hard;$('normalMode').classList.toggle('active',!hard);$('hardMode').classList.toggle('active',hard);$('modeText').textContent=hard?'Tougher enemies, tighter groups from wave 8 and extra specialists from wave 18.':'Mixed waves and captains from the first gate.';}
+function mode(hard){veteran=hard;$('normalMode').classList.toggle('active',!hard);$('hardMode').classList.toggle('active',hard);$('modeText').textContent=hard?'Much tougher enemies, two bosses at once from wave 15 and two traits per wave from wave 26.':'Mixed waves and captains from the first gate.';}
 $('normalMode').onclick=()=>mode(false);$('hardMode').onclick=()=>mode(true);
 function art(i,atlas='buildings'){return '<span aria-hidden="true" class="art '+atlas+'" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>';}
 // The first ten Governors share one sheet with the monsters, the later ones have their own.

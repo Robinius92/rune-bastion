@@ -48,7 +48,11 @@ function swell(g,w){
 // 6.0: less gold late in a run, so the late waves are softer as well.
 const relief=w=>1-.5*Math.min(1,Math.max(0,(w-8)/18))
 // 6.1: all twelve schools have a rule of their own now. Veteran grows tougher with them, in full from wave 20 on.
-const mettle=(g,w)=>g.veteran?1+.35*Math.min(1,w/20):1
+// 6.5: runs begun on Veteran since then (stern) meet tougher troops, a harder last stretch, double waves and drawn boss pairs.
+const isStern=g=>!!(g?.stern&&g.veteran&&!g.classic)
+const STERN=[.25,.35] // more health, growing until wave 26, and again on the way from wave 34 to 50
+const sternness=w=>(1+STERN[0]*Math.min(1,w/26))*(1+STERN[1]*Math.min(1,Math.max(0,(w-34)/16)))
+const mettle=(g,w)=>(g.veteran?1+.35*Math.min(1,w/20):1)*(isStern(g)?sternness(w):1)
 function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)*mettle(g,w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
@@ -127,12 +131,30 @@ classicWaves.splice(9,0,...classicWaves.splice(5,1))
 classicWaves.splice(0,40,...classicWaves.map((t,i)=>({...t,hp:+(t.hp*(t.kind==='air'?.9:i<4?1:1.18)).toFixed(2),id:'classic'+(i+1),both:i>1,pure:true})))
 // Boss waves: every fifth, in classic only the last one.
 const bossWave=(g,w)=>g?.classic?finalWave(g,w):w%5===0
+// 6.5: from this wave on a Veteran wave carries a second trait. not = waves it would cancel out or make hopeless with.
+const doubleFrom=26
+const seconds={
+ pincer:{name:'both gates',tip:'They also come through both gates at once.',set:{both:true},good:['Long range'],not:['pincer','waves']},
+ blitz:{name:'in a hurry',tip:'They also walk 20% faster.',speed:1.2,good:['Slow','Stop'],not:['blitz','iron','riders']},
+ drums:{name:'with drummers',tip:'Drummers also make everyone near them 45% faster.',set:{role:'Drummer',every:6},good:['Single target'],not:['drums','caravan','blitz']},
+ trolls:{name:'with troll blood',tip:'Their wounds also close by themselves. Poison, burning ground and marks stop it.',set:{regen:.02},good:['Poison'],not:['trolls']},
+ riders:{name:'unstoppable',tip:'Nothing slows, stuns or pushes them either.',set:{steady:true},good:['Single target'],not:['riders','blitz']},
+ hunters:{name:'magic-proof',tip:'Magic also does only a third.',set:{warded:true},good:['Pierce','Siege','Poison','Chaos'],not:['hunters','night']},
+ waves:{name:'in three packs',tip:'They also come in three tight packs.',set:{packs:3},gap:.6,good:['Area'],not:['waves','pincer']}
+}
+// Traits that switch off what a Governor's own school is about are not drawn for that Governor.
+const spared={hunters:['Arcane'],riders:['Arcane','Frost','Wind']}
+function doubled(seed,w,id,own){
+ const a=themes[id],pool=Object.keys(seconds).filter(k=>!seconds[k].not.includes(id)&&!spared[k]?.includes(own)),k=pool[Math.floor(roll(seed,9100+w)*pool.length)],b=seconds[k]
+ return {id,...a,...b.set,second:k,name:a.name+', '+b.name,tip:a.tip+' '+b.tip,speed:(a.speed||1)*(b.speed||1),gap:(a.gap||1)*(b.gap||1),
+  good:[...new Set([...a.good,...b.good])].filter(x=>!(k==='hunters'&&x==='Magic')&&!(k==='riders'&&(x==='Slow'||x==='Stop')))}
+}
 const draws={}
 function roll(seed,n){let x=(seed^Math.imul(n+1,0x9E3779B1))>>>0;x=Math.imul(x^x>>>15,0x85EBCA6B)>>>0;x=Math.imul(x^x>>>13,0xC2B2AE35)>>>0;return ((x^x>>>16)>>>0)/4294967296}
 // The plan of a run is fixed by its seed, so scouting, saving and test runs all agree.
 function themeFor(g,w){
  if(g.classic){const i=(w-1)%40;return i===39?{id:'boss',...themes.boss}:classicWaves[i]}
- const seed=g.seed>>>0,key=seed+':'+w
+ const seed=g.seed>>>0,key=seed+':'+w+(isStern(g)?'s'+g.gov?.[1]:'')
  if(draws[key])return draws[key]
  let id='raid'
  if(w%5===0)id='boss'
@@ -143,7 +165,7 @@ function themeFor(g,w){
   if(block){const last=themeFor(g,w-(slot?1:2)).id;if(!slot&&pool[0]===last)pool.push(pool.shift())}
   id=pool[slot%pool.length]
  }
- return draws[key]={id,...themes[id]}
+ return draws[key]=isStern(g)&&w>=doubleFrom&&w%5?doubled(seed,w,id,g.gov?.[1]):{id,...themes[id]}
 }
 const strikes={
  Steel:{name:'Arrow volley',cost:25,wait:6,radius:1.6,desc:'Hits the area and cracks armor: all towers deal 25% more for 3 s.'},
@@ -184,7 +206,16 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const bosses=['','Stone Colossus','Broodmother','Frost King','Soul Eater','Stormbringer','Worldbreaker','Twin Lords','The Nameless']
 // Who leads each boss wave. Two numbers come together, one through each gate, and share a shield.
 const bossPlan=[[1],[2],[3],[4],[5],[6],[7,7],[3,5],[2,6],[8]]
-const bossesAt=(g,w)=>g?.classic?[8]:bossPlan[(w/5-1)%bossPlan.length]
+const bossesAt=(g,w)=>g?.classic?[8]:(isStern(g)?pairsOf(g.seed>>>0):bossPlan)[(w/5-1)%bossPlan.length]
+// 6.5: waves 15 to 45 bring two bosses each, drawn per run. Never the same pair twice, never the same boss twice in a row.
+const pairDraws={}
+function pairsOf(seed){
+ if(pairDraws[seed])return pairDraws[seed]
+ const all=[[7,7]];for(let a=1;a<7;a++)for(let b=a+1;b<7;b++)all.push([a,b])
+ const left=all.map((p,i)=>[roll(seed,9300+i),p]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),out=[[1],[2]]
+ while(out.length<9){const i=left.findIndex(p=>!p.some(n=>out.at(-1).includes(n)));out.push(left.splice(Math.max(0,i),1)[0])}
+ return pairDraws[seed]=[...out,[8]]
+}
 const bossName=(g,w)=>[...new Set(bossesAt(g,w))].map(n=>bosses[n]).join(' & ')
 const bossNo=(g,e)=>e.no||bossesAt(g,e.w||g.wave)?.[0]||0
 const roles=['Healer','Shield','Cloak','Splitter','Ward','Summoner','Berserker','Elemental','Drummer','Carrier']
@@ -201,8 +232,8 @@ const regions=[
  ['The Labyrinth','The longest march. Both lanes weave across the whole board and meet again and again. Small islands, many sides.','#7a6a48','#f0d39a','#d8963c']
 ]
 // Difficulty shown when picking a map: simulated Veteran win rate in %, in the order of regions. After new measurements only change these numbers.
-const mapWins=[67,72,72,75,69,72,66,64]
-const mapLevels=[[74,'Easier'],[67,'Average'],[0,'Harder']] // from this win rate on
+const mapWins=[36,48,43,45,35,34,48,38]
+const mapLevels=[[45,'Easier'],[37,'Average'],[0,'Harder']] // from this win rate on
 const mapLevel=i=>{const n=mapLevels.findIndex(([from])=>mapWins[i]>=from);return {rank:n+1,name:mapLevels[n][1]}}
 function trace(points){
  let [x,y]=points[0],r=[[x,y]]
@@ -1134,7 +1165,7 @@ function special(g,e,dt){
 
 class Game{
 constructor(gov,veteran=false){
- Object.assign(this,{gov,veteran,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],elapsed:0,endless:false,
+ Object.assign(this,{gov,veteran,stern:!!veteran,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],elapsed:0,endless:false,
   gold:260,wood:1,unlocked:[gov[1]],halls:[],picks:{},mines:[],wishes:[],lives:25,cols:COLS,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
  this.types=catalogFor(gov);setupMap(this)
 }
@@ -2154,7 +2185,7 @@ spawn(){
  if(extra==='Carrier')hp=Math.round(hp*2.6)
  this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,no:boss?bossesAt(this,w)[0]:0,armor:boss?(bossesAt(this,w)[0]===1?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.2)*(th.gold||1)*(extra==='Carrier'?4:1)))})
  this.spawnCount++
- if(boss&&bossesAt(this,w).length>1){const twin=this.enemies.at(-1);twin.hp=twin.max=Math.round(hp*.62);const r=this.routes.find(r=>r!==route);this.enemies.push({...twin,no:bossesAt(this,w)[1],id:++this.id,route:r,x:r[0][0],y:r[0][1]})}
+ if(boss&&bossesAt(this,w).length>1){const twin=this.enemies.at(-1);twin.hp=twin.max=Math.round(hp*.62);const r=this.routes.find(r=>r!==route);this.enemies.push({...twin,no:bossesAt(this,w)[1],armor:bossesAt(this,w)[1]===1?1:3,id:++this.id,route:r,x:r[0][0],y:r[0][1]})}
 }
 child(e){
  if(this.enemies.length>=70)return
@@ -2807,6 +2838,7 @@ function widen(g){
 }
 function revive(data){
  const g=Object.assign(new Game(data.gov,data.veteran),data)
+ g.stern=!!data.stern // runs from before 6.5 keep their waves
  g.types=catalogFor(data.gov);setupMap(g,data.map);g.shots=[];g.casts=[];if(data.cols!==COLS)widen(g)
  for(const el of g.halls)g.picks[el]??=[el+3,el+4]
  g.rules=null;g.towers=g.towers.filter(t=>g.blueprint(t.id));for(const t of g.towers)g.shape(t)
@@ -2832,5 +2864,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)
