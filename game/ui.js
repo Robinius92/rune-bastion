@@ -24,7 +24,7 @@ function newGame(saved){
  if(!selectedGov)return
  $('restartDialog').classList.add('hidden');guildRoot=selectedGov[1];lastPlacement=null
  g=saved?.gov?Rune.revive(saved):new Game(selectedGov,veteran);prepare(saved)
- draft={};g.preview=null;buy=selected=null;paused=false;speed=1;showPanel('shop');deck.start()
+ draft={};open64='';triples64=false;g.preview=null;buy=selected=null;paused=false;speed=1;showPanel('shop');deck.start()
  $('speed').textContent='1×';$('choose').classList.add('hidden');$('game').classList.remove('hidden');$('restart').classList.remove('hidden');$('finish').classList.add('hidden')
  $('shop').innerHTML='';$('board').innerHTML='';tiles=[]
  for(let y=0;y<Rune.rows;y++)for(let x=0;x<Rune.cols;x++){const c=document.createElement('button');c.addEventListener('click',()=>onTile(x,y));$('board').append(c);tiles.push(c)}
@@ -107,7 +107,7 @@ function syncShop(){
    row.firstChild.onclick=()=>{if(g.purchaseError(t)){if(g.lockReason(t).startsWith('Needs'))navigate('research');return}g.preview=null;buy=t;selected=null;if(deck.pick())return;note(t.name+' selected.');update()}
    list.append(row)
   }
-  if(gate&&t.slot===2&&!list.querySelector('.gate52')){const n=document.createElement('div');n.className='shopRow gate52';n.style.setProperty('--ink',t.color);n.innerHTML='<button class="buy"><span class="four52">'+g.hallOffer(gate).map(towerArt).join('')+'</span><b>'+Rune.halls[gate]+'</b><span class="cost">Choose 2 of 4</span></button>';n.firstChild.onclick=()=>$('researchTab').click();list.append(n)}
+  if(gate&&t.slot===2&&!list.querySelector('.gate52')){const n=document.createElement('div');n.className='shopRow gate52';n.style.setProperty('--ink',t.color);n.innerHTML='<button class="buy"><span class="four52">'+g.hallOffer(gate).map(towerArt).join('')+'</span><b>'+Rune.halls[gate]+'</b><span class="cost">Choose 2 of 4</span></button>';n.firstChild.onclick=()=>{open64='hall:'+gate;$('researchTab').click();update()};list.append(n)}
   const b=row.firstChild,reason=g.purchaseError(t),lock=g.lockReason(t),why=b.querySelector('.why')
   b.classList.toggle('off50',!!reason);b.setAttribute('aria-disabled',String(!!reason));b.classList.toggle('lock50',!!lock);b.classList.toggle('active',buy===t);b.classList.toggle('poor43',/^Need /.test(reason))
   if(why.textContent!==lock)why.textContent=lock
@@ -161,8 +161,27 @@ function detail(){
  on('sell',()=>{if(g.sell(t)){selected=null;showPanel('shop');deck.close();note('Tower sold.');update()}})
 }
 
+// One line symbol per school, for the strikes and the wood menu.
+const schoolIcon={
+ Steel:'M5 3v13m-2-3 2 3 2-3M12 5v14m-2-3 2 3 2-3M19 3v13m-2-3 2 3 2-3',
+ Fire:'M21 3l-8 8M15 3l-5 5M21 9l-5 5M8.5 10.5a5 5 0 1 0 5 5 5 5 0 0 0-5-5Z',
+ Frost:'M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 3 3-3M9 20l3-3 3 3',
+ Storm:'M13 2 5 13h6l-2 9 9-12h-6Z',
+ Venom:'M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a3.8 3.8 0 0 1-1 7.5ZM9 21v0M13 21v0M16 20v0',
+ Arcane:'M12 12a2 2 0 1 1 2 2 4.5 4.5 0 1 1-4-6.5 7 7 0 1 1-2 12M4 4l3 1-1 3',
+ Stone:'M3 20l3-7 5-1 2 8ZM12 12l4-3 5 5-1 6h-6M8 9l1-5 5 1v3',
+ Light:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19',
+ Shadow:'M6 22 16 4M16 4C10 1 5 4 3 9c4-3 8-3 11-1',
+ Wind:'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3',
+ Water:'M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2M4 13C5 6 11 3 17 5c3 1 4 4 2 6-2 1-4 0-4-2 0 3-3 5-6 4',
+ Jade:'M8 4h8M12 4v3M5 20h14M7 7h10l3 4H4ZM7 11v6m10-6v6M12 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z'
+}
+const sign64=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 /* ---------- wood: one per boss, more wishes than wood ---------- */
-let draft={}
+let draft={},open64='',triples64=false
+const wishIcon={ultimate:'M3 7l5 4 4-8 4 8 5-4-2 11H5Z',champion:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z',path:'M5 21c0-6 14-4 14-10S9 8 9 3M6 6l3-3 3 3'}
+// A symbol in the wood menu. Its details open below on a click, one at a time.
+const tile64=(id,ink,signs,name,state,cls='')=>'<button class="tile64 '+cls+'" data-open="'+id+'" aria-expanded="'+(open64===id)+'" style="--ink:'+ink+'">'+signs+'<b>'+name+'</b><small>'+state+'</small></button>'
 const hybridOf=el=>g.types.find(t=>t.hybrid===el&&!t.triple)
 function hallCard(w,why,main){
  const mine=draft[w.el]||[],n=mine.length,h=w.el===main?'First step to every hybrid and to the ultimate.':'With '+Rune.halls[main]+' it opens the hybrid <b>'+hybridOf(w.el).name+'</b>: '+hybridOf(w.el).text.join(' ')
@@ -180,23 +199,34 @@ function council50(){
   return [[],'Both lanes get two tiles longer for the rest of the run.']
  }
  const schools=list.filter(w=>w.kind==='school'),room=4-g.unlocked.length
- const title={school:'New school',hall:'Hall',ultimate:'Ultimate',champion:'Champion',path:'Terrain'}
+ const title={school:'School',hall:'Hall',ultimate:'Ultimate',champion:'Champion',path:'Terrain'}
+ const wishCard=w=>{const why=g.wishError(w.id);if(w.kind==='hall'&&!w.got)return hallCard(w,why,a)
+  const [l,text]=body(w)
+  return '<article class="wish50'+(w.got?' got50':'')+'" style="--ink:'+elements[w.el].color+'"><div>'+l.map(pic).join('')+'</div><h3><small>'+title[w.kind]+'</small>'+w.name+'</h3><p>'+text+'</p>'+(w.got?'<em>✓ Yours</em>':'<button data-wish="'+w.id+'" '+(why?'disabled':'')+'>'+(why||'Take it · '+g.woodCost(w.id)+' wood')+'</button>')+'</article>'}
+ const wishTile=w=>tile64(w.id,elements[w.el].color,sign64(wishIcon[w.kind]||schoolIcon[w.el]),w.name,w.got?'✓ Yours':w.kind==='school'?g.woodCost(w.id)+' wood':title[w.kind]+' · '+g.woodCost(w.id)+' wood',w.got?'got64':'')
+ const row=l=>'<div class="tiles64">'+l.map(wishTile).join('')+'</div>'+l.filter(w=>w.id===open64).map(wishCard).join('')
+ const triCard=t=>'<article class="wish50 tri53card" style="--ink:#ffd86a"><div>'+pic(t)+'</div><h3><small>'+t.chain.join(' + ')+'</small>'+t.name+'</h3><p>'+t.text.join(' ')+'</p><ul>'+t.chain.map(el=>'<li class="'+(g.unlocked.includes(el)?'yes':'')+'">'+(g.unlocked.includes(el)?'✓ ':'')+el+'</li>'+(g.halls.includes(el)?'<li class="yes">✓ '+Rune.halls[el]+'</li>':'')).join('')+'</ul></article>'
+ const lacks=t=>t.chain.filter(el=>!g.unlocked.includes(el)).length,tris=g.types.filter(t=>t.triple&&near62(t)).sort((x,y)=>lacks(x)-lacks(y))
  const html='<div class="purse50"><b>'+g.wood+'</b><div><strong>'+(g.wood===1?'1 wood to spend':g.wood+' wood to spend')+'</strong><span>'+(g.endless?'1 more after every fifth wave.':'Up to '+left+' more to come, one per fifth wave. That will not cover all '+g.wishTotal()+' wishes, so choose.')+'</span></div></div>'
-  +['school','hall','ultimate','champion','path'].map(k=>(k==='school'&&room>0?'<div class="tri53head"><h3>Learn '+(room===1?'one more school':room+' more schools')+'</h3><p>You know '+g.unlocked.join(', ')+'. Any of these '+schools.filter(w=>!w.got).length+' will do. Each opens a hybrid with '+a+', and three schools can open a triple.</p></div>':'')+list.filter(w=>w.kind===k).map(w=>{const why=g.wishError(w.id),[l,text]=body(w)
-   if(k==='hall'&&!w.got)return hallCard(w,why,a)
-   return '<article class="wish50'+(w.got?' got50':'')+'" style="--ink:'+elements[w.el].color+'"><div>'+l.map(pic).join('')+'</div><h3><small>'+title[k]+'</small>'+w.name+'</h3><p>'+text+'</p>'+(w.got?'<em>✓ Yours</em>':'<button data-wish="'+w.id+'" '+(why?'disabled':'')+'>'+(why||'Take it · '+g.woodCost(w.id)+' wood')+'</button>')+'</article>'}).join('')).join('')
-  +'<div class="tri53head"><h3>Three schools, one masterpiece</h3><p>Know all three schools and raise the halls of any two: the tower that unites them opens in the shop under Triples. No extra wood, one of each per run.</p></div>'
-  +g.types.filter(t=>t.triple&&near62(t)).map(t=>'<article class="wish50 tri53card" style="--ink:#ffd86a"><div>'+pic(t)+'</div><h3><small>'+t.chain.join(' + ')+'</small>'+t.name+'</h3><p>'+t.text.join(' ')+'</p><ul>'+t.chain.map(el=>'<li class="'+(g.unlocked.includes(el)?'yes':'')+'">'+(g.unlocked.includes(el)?'✓ ':'')+el+'</li>'+(g.halls.includes(el)?'<li class="yes">✓ '+Rune.halls[el]+'</li>':'')).join('')+'</ul></article>').join('')
+  +'<div class="tri53head"><h3>'+(room>0?'Learn '+(room===1?'one more school':room+' more schools'):'Your schools')+'</h3><p>'+(room>0?'Each opens a hybrid with '+a+'. Click one to see what it brings.':'You know all four: '+g.unlocked.join(', ')+'.')+'</p></div>'+row(schools)
+  +'<div class="tri53head"><h3>Halls and more</h3></div>'+row(list.filter(w=>w.kind!=='school'))
+  +(tris.length?'<button class="fold64" data-triples aria-expanded="'+triples64+'"><b>Triples</b><span>'+tris.length+' within reach</span></button>':'')
+  +(triples64&&tris.length?'<div class="tri53head"><p>Know all three schools and raise the halls of any two: the tower that unites them opens in the shop under Triples. No extra wood, one of each per run.</p></div><div class="tiles64">'+tris.map(t=>tile64(t.id,'#ffd86a','<span class="chain64">'+t.chain.map(el=>'<i class="'+(g.unlocked.includes(el)?'':'off64')+'" style="color:'+elements[el].color+'">'+sign64(schoolIcon[el])+'</i>').join('')+'</span>',t.name,t.chain.join(' · '))).join('')+'</div>'+tris.filter(t=>t.id===open64).map(triCard).join(''):'')
  if($('wishes').dataset.key===html)return
+ const had=document.activeElement?.closest?.('#wishes [data-open]')?.dataset.open
  $('wishes').dataset.key=html;$('wishes').innerHTML=html
+ if(had)$('wishes').querySelector('[data-open="'+had+'"]')?.focus({preventScroll:true})
 }
-$('wishes').onclick=e=>{const p=e.target.closest('[data-pick]')
+$('wishes').onclick=e=>{const o=e.target.closest('[data-open]')
+ if(e.target.closest('[data-triples]')){triples64=!triples64;update();return}
+ if(o){open64=open64===o.dataset.open?'':o.dataset.open;update();$('wishes').querySelector('article')?.scrollIntoView({block:'nearest'});return}
+ const p=e.target.closest('[data-pick]')
  if(p){const el=g.blueprint(p.dataset.pick).element,id=p.dataset.pick,d=draft[el]||[];draft[el]=d.includes(id)?d.filter(x=>x!==id):[...d,id].slice(-2);update();return}
  const b=e.target.closest('[data-wish]');if(!b||b.disabled)return
  const id=b.dataset.wish,w=g.wishList().find(w=>w.id===id)
  if(!g.wish(id,w.kind==='hall'?draft[w.el]:undefined))return
  if(w.kind==='path')paintRoutes();else if(w.kind!=='champion')guildRoot=w.kind==='ultimate'?g.gov[1]:w.el
- note(w.name+' is yours.');checkpoint();update()}
+ open64='';note(w.name+' is yours.');checkpoint();update()}
 
 function update(){
  if(!g)return
