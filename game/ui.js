@@ -6,7 +6,7 @@ function mode(hard){veteran=hard;$('normalMode').classList.toggle('active',!hard
 $('normalMode').onclick=()=>mode(false);$('hardMode').onclick=()=>mode(true);
 function art(i,atlas='buildings'){return '<span aria-hidden="true" class="art '+atlas+'" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>';}
 // The first ten Governors share one sheet with the monsters, the later ones have their own.
-const face=i=>i<10?art(i,'portraits'):'<span aria-hidden="true" class="art portraits2" style="background-position:'+(i-10)*100+'% 0"></span>'
+const face=i=>i<10?'<span aria-hidden="true" class="art portraits3" style="background-position:'+i%5*25+'% '+(i>4?100:0)+'%"></span>':'<span aria-hidden="true" class="art portraits2" style="background-position:'+(i-10)*100+'% 0"></span>'
 // Text for a tooltip. Everything with data-tip shows one, see hud.js.
 const tip62=(head,text)=>' data-tip="'+(head+'\n'+text).replace(/<[^>]*>/g,'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"'
 function towerArt(t){
