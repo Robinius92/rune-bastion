@@ -121,7 +121,25 @@ export const OWN={
  'Gargoyle Crypt':{m:'GargoyleCrypt',y:1.1,out:.15,kick:.3,glow:'#a060ff',at:[['fog',0,.12,.3,.3,3],['wisp',0,.3,.3,.15,3]]},
  'Dune Caller':{m:'DuneCaller',y:.95,kick:.5,glow:'#ffd080',at:[['dust',0,.9,-.1,.3,10],['dust',0,.2,0,.45,4]]},
  'Prism Fountain':{m:'PrismFountain',y:.85,kick:.2,glow:'#c8e8ff',at:[['drop',0,.7,0,.2,9]]},
- 'Raven Roost':{m:'RavenRoost',y:1.3,kick:.4,glow:'#a060e0',at:[['fog',0,.1,0,.4,2]]}}
+ 'Raven Roost':{m:'RavenRoost',y:1.3,kick:.4,glow:'#a060e0',at:[['fog',0,.1,0,.4,2]]},
+ // The last 17 pairs (6.4)
+ 'Phantom Garrison':{m:'PhantomGarrison',y:.95,kick:.4,glow:'#7ff0d8',at:[['fog',0,.12,.3,.35,3]]},
+ 'Hammer Mill':{m:'HammerMill',y:.7,kick:1.2,glow:'#5fd8ff',at:[['drop',-.45,.4,0,.2,6],['zap',.36,.3,0,.1,2]]},
+ 'Master Armorer':{m:'MasterArmorer',y:.75,out:.3,kick:.5,glow:'#8fe0b8',at:[['ember',-.12,.35,.05,.08,4]]},
+ 'Lodestone':{m:'Lodestone',y:.95,kick:.7,glow:'#b9a0ff',at:[['zap',0,.9,0,.3,5]]},
+ 'Lightning Kite':{m:'LightningKite',y:1.2,kick:.4,glow:'#b9a0ff',at:[['zap',0,.75,-.15,.4,5]]},
+ 'Tainted Spring':{m:'TaintedSpring',y:.75,out:.15,kick:.3,glow:'#9dff2c',at:[['bubble',0,.2,.2,.2,5],['spore',0,.6,0,.4,3]]},
+ 'Elixir Gourd':{m:'ElixirGourd',y:1,out:.35,kick:.5,glow:'#a8ff50',at:[['bubble',0,.35,.3,.12,3]]},
+ 'Memory Slab':{m:'MemorySlab',y:1.05,out:.1,kick:.5,glow:'#c060ff',at:[['rune',0,.7,.1,.25,5]]},
+ 'Soul Exchange':{m:'SoulExchange',y:1.25,kick:.3,glow:'#c060ff',at:[['wisp',-.44,.75,0,.08,2],['wisp',.44,.9,0,.08,3]]},
+ 'Tidal Clock':{m:'TidalClock',y:.95,out:.1,kick:.4,glow:'#5fd8ff',at:[['drop',0,.3,0,.4,4],['rune',0,1.3,0,.15,2]]},
+ 'Seal Shrine':{m:'SealShrine',y:.65,out:.15,kick:.3,glow:'#d890ff',at:[['rune',0,.6,.12,.2,4]]},
+ 'Old Dam':{m:'OldDam',y:.45,out:.3,kick:.9,glow:'#5fd8ff',at:[['drop',0,.15,.4,.12,9]]},
+ 'Rising Pagoda':{m:'RisingPagoda',y:.55,out:.3,kick:.5,glow:'#8fffc0',at:[['dust',0,.15,0,.4,2]]},
+ 'Ghost Ship':{m:'GhostShip',y:.6,kick:.5,glow:'#7ff0d8',at:[['fog',0,.12,0,.45,5]]},
+ 'Ancestor Shrine':{m:'AncestorShrine',y:1.15,out:.1,kick:.3,glow:'#7ff0d8',at:[['smoke',0,.42,.36,.03,2],['wisp',0,1,0,.2,3]]},
+ 'Bubble Fountain':{m:'BubbleFountain',y:1,kick:.4,glow:'#a8ecff',at:[['bubble',0,.75,0,.4,8]]},
+ 'Kite Terrace':{m:'KiteTerrace',y:1.05,kick:.3,glow:'#8fffc8',at:[['gust',0,.8,0,.4,2]]}}
 // Shots of these schools, and of these two sites, move the body.
 const LIVELY=new Set(['Stone','Venom','Jade'])
 const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)
@@ -245,6 +263,16 @@ export function createTowers(G){
  function raven(x,y,z,ry,s,k){const f=Math.sin(k)*.7,u=Math.cos(ry),v=-Math.sin(ry);put('hide','orb',x,y,z,.09*s,.09*s,.24*s,'#23202e',{ry});for(const d of [-1,1])put('hide','box',x+u*d*.12*s,y+Math.abs(f)*.02+f*.05*s,z+v*d*.12*s,.22*s,.015,.12*s,'#34304a',{ord:'YXZ',ry,rz:d*f})}
  // Moving parts that show what a fusion has stored.
  const EXTRA={
+  // The last 17 pairs
+  'Rising Pagoda'(t,ry,s,k){const n=t.floors||1;let y=.5*s+.1,w=s;for(let i=0;i<n;i++){G.model('ownPagodaStorey',t.x,y,t.y,w,{ry});y+=.37*w;w*=.9}},
+  'Hammer Mill'(t,ry,s,k){const n=Math.min(12,t.loaded||0);for(let i=0;i<n;i++){const a=k*(1.2+.12*n)+i/n*TAU;put('glow','orb',t.x+Math.cos(a)*.66,.16,t.y+Math.sin(a)*.66,.07,.05,.07,'#8fe4ff',{k:2.2})}if(n)put('glow','hair',t.x,.08,t.y,1.4,1.4,1.5+.2*n,'#5fd8ff',{rx:PI/2,k:.6+.06*n})},
+  'Lodestone'(t,ry,s,k){for(let i=0;i<6;i++){const a=k*1.6+i*1.047,y=(.8+.3*Math.sin(k*1.3+i*2))*s;put('metal',i%2?'box':'cone',t.x+Math.cos(a)*.46,y,t.y+Math.sin(a)*.46,.13,.12,.03,i%3?'#aab4c0':'#b08a48',{ry:-a+k,rx:k*2+i})}},
+  'Lightning Kite'(t,ry,s,k){const x=t.x+.35*Math.sin(k*.9),y=2.35+.12*Math.sin(k*1.7),z=t.y-.35+.2*Math.cos(k*.7),o={ord:'YXZ',ry:.3*Math.sin(k),rz:PI/4};put('hide','box',x,y,z,.44,.44,.02,'#4a3f8a',o);put('glow','box',x,y,z+.012,.03,.6,.012,'#d8c8ff',{k:2.2});put('glow','box',x,y,z+.012,.6,.03,.012,'#d8c8ff',{k:2.2});for(let i=1;i<5;i++)put('hide','box',x+.06*Math.sin(k*5+i),y-.3-.11*i,z-.03*i,.09,.05,.01,i%2?'#e0c060':'#8a70d0',{rz:.5*Math.sin(k*4+i)});ribbon([t.x,1.18*s,t.y-.3*s],[x,y,z],.022,.6,.02,Math.floor(k*10),'#e8dcff');if(!G.quiet&&h2(Math.floor(k*9),t.x+t.y*3)>.72)ribbon([x+.2,3.4,z-.2],[x,y,z],.06,1.2,.2,Math.floor(k*9),'#b9a0ff')},
+  'Elixir Gourd'(t,ry,s,k){const f=Math.min(1,(t.potion||0)/Math.max(1,t.brim||1e9));for(let i=0;i<8;i++){const a=i/8*TAU;put(i/8<f?'glow':'stone','orb',t.x+Math.cos(a)*.64,.18,t.y+Math.sin(a)*.64,.07,.09,.07,i/8<f?'#b8ff50':'#4a5a3a',{k:2.2})}},
+  'Memory Slab'(t,ry,s,k){const p=t.gate;if(!p)return;const f=t.loaded>0?1:.35;put('stone','box',p.x,.05,p.y,.82,.07,.82,'#5c5664',{ry:.08});put('glow','hair',p.x,.1,p.y,.66,.66,3,'#c060ff',{rx:PI/2,rz:k*.5,k:1.9*f});put('glow','hair',p.x,.1,p.y,.36,.36,3,'#ecb0ff',{rx:PI/2,k:1.6*f});for(let i=0;i<4;i++){const a=i*PI/2+k*.5;put('glow','box',p.x+Math.cos(a)*.26,.1,p.y+Math.sin(a)*.26,.04,.012,.13,'#d890ff',{ry:-a,k:2*f})}pooled(p.x,p.y,.75,'#a040ff',.5*f)},
+  'Tidal Clock'(t,ry,s,k){const flood=t.oath,c=flood?'#5fd8ff':'#ffe08a';put('glow','hair',t.x,.08,t.y,4.4,4.4,.8,c,{rx:PI/2,k:.7+.15*Math.sin(k*2)});for(let i=0;i<8;i++){const a=i/8*TAU+(flood?-1:1)*k*.5,v=flood?.7+.12*Math.sin(k*2+i):.58;put('glow','orb',t.x+Math.cos(a)*v,.12+(flood?.1:0),t.y+Math.sin(a)*v,.12,.05,.12,c,{k:1.5})}},
+  'Seal Shrine'(t,ry,s,k){for(let i=0;i<4;i++){const a=k*.6+i*PI/2,x=t.x+Math.cos(a)*.62,z=t.y+Math.sin(a)*.62,y=.75+.07*Math.sin(k*2+i);put('hide','box',x,y,z,.1,.2,.01,'#f4e4b0',{ry:-a+PI/2});put('glow','box',x,y,z,.05,.1,.016,'#ff5a6a',{ry:-a+PI/2,k:1.8})}},
+  'Bubble Fountain'(t,ry,s,k){for(let i=0;i<(G.quiet?3:7);i++){const f=(k*.22+i/7)%1,a=i*2.4+k*.4,v=.2+.45*f,w=.1+.09*(i%3)*.6;put('glow','orb',t.x+Math.cos(a)*v,(.6+1.2*f)*s,t.y+Math.sin(a)*v,w,w,w,'#8fdcff',{k:.45*Math.min(1,(1-f)*4)});put('glow','orb',t.x+Math.cos(a)*v+w*.2,(.6+1.2*f)*s+w*.25,t.y+Math.sin(a)*v+w*.3,w*.22,w*.22,w*.22,'#ffffff',{k:2*(1-f)})}},
   'Winter Cairn'(t,ry,s,k){const f=Math.min(1,(t.loaded||0)/Math.max(1,(t.cairn?.[0]||7)-(t.level-1)));if(f>.05)G.model('rock1',t.x,(1.5+.05*Math.sin(k*2))*s,t.y,.34*f*s,{ry:k,rx:k*.6,ink:'#a8c8d8'})},
   'Snow Lotus'(t,ry,s,k){const n=t.buds||0;for(let i=0;i<n;i++){const a=i/n*TAU+k*.3,x=t.x+Math.cos(a)*.62,z=t.y+Math.sin(a)*.62,y=.35+.06*Math.sin(k*2+i);put('ice','crystal',x,y,z,.13,.24,.13,'#d8f4ff',{k:.8});put('glow','orb',x,y+.08,z,.06,.06,.06,'#8fffe0',{k:2.4})}},
   'Gargoyle Crypt'(t,ry,s,k){const n=t.gargs||0;for(let i=0;i<n;i++){const a=i/n*TAU+k*.5,x=t.x+Math.cos(a)*.75,z=t.y+Math.sin(a)*.75,y=1.25+.1*Math.sin(k*2.4+i*2);raven(x,y,z,-a,1.35,k*7+i);for(const d of [-1,1])put('glow','orb',x+Math.sin(-a)*.12+d*.03*Math.cos(a),y+.04,z+Math.cos(-a)*.12+d*.03*Math.sin(a),.035,.035,.035,'#d080ff',{k:3})}},

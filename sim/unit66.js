@@ -1,4 +1,4 @@
-// 6.4: Doppelwellen, Boss-Paare und zähere Gegner auf Veteran. Normal, Classic und alte Partien bleiben unverändert.
+// 6.5: Doppelwellen, Boss-Paare und zähere Gegner auf Veteran. Normal, Classic und alte Partien bleiben unverändert.
 require('../game/game.js');const R=Rune,bad=[],check=(ok,t)=>{if(!ok)bad.push(t)},gov=R.govs[0]
 const game=(vet,seed,o={})=>{const g=new R.Game(gov,vet);R.setupMap(g,0);g.seed=seed;return Object.assign(g,o)}
 const seen=new Set(),sets=new Set()
