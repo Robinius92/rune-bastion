@@ -71,7 +71,7 @@ body.playing{touch-action:pan-x pan-y;height:100dvh;overflow:hidden;overscroll-b
 #arena{position:fixed;inset:0;display:block;background:#0a0609}
 #game #arena #world{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;margin:0;box-shadow:none}
 #game #arena #world.hidden{display:none}
-#arena #board{position:absolute;left:50%;top:calc((var(--top,60px) + 100dvh - var(--low,150px))/2);transform:translate(-50%,-50%);width:min(98vw,calc((100dvh - var(--top,60px) - var(--low,150px) - 16px)*1.444));max-width:none;margin:0}
+#arena #board{position:absolute;left:calc(50% - var(--side,0px)/2);top:calc((var(--msg,60px) + 100dvh - var(--low,150px))/2);transform:translate(-50%,-50%);width:min(98vw - var(--side,0px),calc((100dvh - var(--msg,60px) - var(--low,150px) - 16px)*1.444));max-width:none;margin:0}
 #board.hidden{display:none}#arena .chosen18{outline:3px solid var(--gold);outline-offset:-3px}
 #game :is(.command,#quick,#shortcuts18,#expand18,#pairHint){display:none!important}
 
@@ -263,7 +263,7 @@ body.playing{touch-action:pan-x pan-y;height:100dvh;overflow:hidden;overscroll-b
  #game .sidebar,#game[data-panel=detail] .sidebar{top:6px;right:8px;bottom:6px;left:auto!important;max-height:none;width:min(340px,48vw)}
 }
 @media(max-width:760px) and (orientation:portrait){#sheet #lootChoices{grid-template-columns:1fr}#loot button{min-height:84px!important}}
-@media(max-width:760px) and (orientation:portrait) and (min-height:740px){
+@media(max-width:760px) and (orientation:portrait) and (min-height:640px){
  #game #nav43{left:8px;right:8px;flex-direction:row;display:grid;grid-template-columns:1fr 1fr 1fr 48px}
  #game #nav43 button:not(#prefs){display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}
  #game .fieldMessages{width:calc(100vw - 16px)}

@@ -41,8 +41,10 @@ const hud43=(()=>{
   if(!g||typeof engine==='undefined'||!engine?.setInset)return
   const top=bar.getBoundingClientRect(),low=dock.getBoundingClientRect(),H=innerHeight
   if(!low.height)return
-  const b=Math.round(H-low.top),row=phone()&&innerHeight>=740,v={l:0,r:0,t:Math.round(top.bottom)+(row?56:0),b}
+  // Low portrait screens keep the three buttons in a column on the right: the map stays left of it.
+  const b=Math.round(H-low.top),row=phone()&&innerHeight>=640,v={l:0,r:phone()&&!row?60:0,t:Math.round(top.bottom)+(row?56:0),b}
   document.documentElement.style.setProperty('--top',Math.round(top.bottom)+'px');document.documentElement.style.setProperty('--msg',v.t+'px');document.documentElement.style.setProperty('--low',b+'px')
+  document.documentElement.style.setProperty('--side',v.r+'px')
   engine.setInset(v);cameraDirty=true
  }
  new ResizeObserver(measure).observe(dock);addEventListener('resize',()=>{place();measure()})

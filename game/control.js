@@ -69,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=676')
+ const lib=await import('./world.mjs?v=678')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -236,6 +236,7 @@ function paintRoutes(){
  if(on&&x===(g.map===1?Rune.cols-1:0)&&y===5)c.classList.add('keep')
  c.setAttribute('aria-label',(on?'Path':'Build tile')+' '+(x+1)+', '+(y+1))
  delete c.dataset.stamp
+ const f=g.fieldAt(x,y);if(f){const k=Rune.fieldKinds[f.kind];c.dataset.field=k.mark;c.style.setProperty('--mark',f.el?Rune.elements[f.el].color:k.color);c.setAttribute('aria-label',k.name+' '+(x+1)+', '+(y+1))}else delete c.dataset.field
  c.innerHTML=on?(x===(g.map===1?Rune.cols-1:0)&&[1,5,9].includes(y)?(y===5?keepInsignia:gateInsignia):dir[key]||''):''
  })
 }
