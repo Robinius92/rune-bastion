@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Live ist 6.3 seit 28.12.2026 (freie Elementwahl, 23 neue Zweier, Karten mit 17×11 Feldern und 50 Wellen), Commit `3e0027e`, im Live-Artifact die Version `1798465219-3f77`. Zurück zu 6.1: Commit `3e75b1e`, im Live-Artifact die Version `1798303202-06fb` (Partien, die in 6.3 begonnen oder weitergespielt wurden, laufen dort nicht richtig). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Live ist 6.3.3 seit 29.12.2026 (6.3 samt Holz-Auswahl als Kacheln, richtig gezeichneten Strahlen und Handy-Bedienung), Commit `dadb6cc`, im Live-Artifact die Version `1798542048-96d0`. Zurück zu 6.3: Commit `3e0027e`, im Live-Artifact die Version `1798465219-3f77` (Spielregeln und Spielstände sind gleich). Zurück zu 6.1: Commit `3e75b1e`, im Live-Artifact die Version `1798303202-06fb` (Partien, die in 6.3 begonnen oder weitergespielt wurden, laufen dort nicht richtig). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -61,12 +61,13 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
-- Handy-Bedienung (29.12.2026, in `main`, nicht live): Karte ließ sich manchmal nicht zoomen, verschieben oder antippen. Drei Ursachen in `game/world.mjs` und `game/hud.css` behoben, alle im simulierten Handy (Chromium) nachgestellt, auf einem echten Gerät nicht geprüft
+- 6.3.3 (6.3.1 bis 6.3.3 zusammen) ist auf Robins Wunsch („ok live“) seit 29.12.2026 live, gleicher Link. Geprüft: alle Mechaniken, 24 alte Spielstände aus 6.3, Touch-Bedienung, Prüfsummen der Live-Dateien
+- 6.3.3, Handy-Bedienung (29.12.2026): Karte ließ sich manchmal nicht zoomen, verschieben oder antippen. Drei Ursachen in `game/world.mjs` und `game/hud.css` behoben, alle im simulierten Handy (Chromium) nachgestellt, auf einem echten Gerät nicht geprüft
   - Meldet das Handy das Loslassen eines Fingers nicht, blieb er in `fingers` stehen. `release` räumt jetzt auf, sobald kein Finger mehr aufliegt oder ein erster neu dazukommt
   - Nach dem Zoomen verschiebt der verbleibende Finger die Karte weiter
   - Zoomen auf den Leisten vergrößerte die ganze Seite, und über der Karte ging das nicht zurück. Im Spiel ist der Seitenzoom daher aus (`touch-action` an `body.playing`)
-- 6.3.2, Holz-Auswahl kompakt (29.12.2026, noch nicht live): Schulen, Hallen, Ultimate, Champion und Terrain stehen als Kacheln mit Symbol, die Einzelheiten öffnen sich per Klick, immer nur eine. Triples sind eingeklappt, die am nächsten erreichbaren stehen zuerst. Kacheln baut `tile64` in `game/ui.js`, die Symbole stehen in `schoolIcon` (vorher `strikeIcon` in `depth.js`) und `wishIcon`. Am Spielablauf ändert sich nichts
-- 6.3.1, Strahlen und Blitze (29.12.2026, in `main`, noch nicht live): seit den größeren Karten lagen alle Strahlen, Blitze, Lichtstrahlen und Leuchtspuren 2 Felder zu weit rechts und 1 Feld zu weit unten. `ribbon` in `game/gfx.mjs` und die Verästelungen in `game/fx.mjs` rechneten noch mit der alten Kartenmitte 6/4 statt 8/5. Nur Anzeige, Schaden und Zielwahl waren immer richtig. Prüfbild: `node sim/s66.cjs <Ausgabe> <Governor-Nummer> "<Turm>" …`
+- 6.3.2, Holz-Auswahl kompakt (29.12.2026): Schulen, Hallen, Ultimate, Champion und Terrain stehen als Kacheln mit Symbol, die Einzelheiten öffnen sich per Klick, immer nur eine. Triples sind eingeklappt, die am nächsten erreichbaren stehen zuerst. Kacheln baut `tile64` in `game/ui.js`, die Symbole stehen in `schoolIcon` (vorher `strikeIcon` in `depth.js`) und `wishIcon`. Am Spielablauf ändert sich nichts
+- 6.3.1, Strahlen und Blitze (29.12.2026): seit den größeren Karten lagen alle Strahlen, Blitze, Lichtstrahlen und Leuchtspuren 2 Felder zu weit rechts und 1 Feld zu weit unten. `ribbon` in `game/gfx.mjs` und die Verästelungen in `game/fx.mjs` rechneten noch mit der alten Kartenmitte 6/4 statt 8/5. Nur Anzeige, Schaden und Zielwahl waren immer richtig. Prüfbild: `node sim/s66.cjs <Ausgabe> <Governor-Nummer> "<Turm>" …`
 - 6.3 ist auf Robins Wunsch („stells gleich live“) seit 28.12.2026 live, gleicher Link. Geprüft: 24 alte Spielstände aus 6.1, alle Mechaniken, Prüfsummen der Live-Dateien
 - 6.3, größere Karten: Brett 17×11 statt 13×9 (`COLS`, `ROWS`, `MID` in `game/game.js`, außen `Rune.cols`, `Rune.rows`), 50 statt 40 Wellen (`LAST`, je Partie `lastWave(g)`). Classic behält seine 40 Wellen
   - Turmschlüssel sind `x+COLS*y`, nie mehr `x+13*y`. Die Mitte der 3D-Szene liegt bei 8/5. `fx.mjs`, `gfx.mjs`, `world.mjs` und `scene.mjs` enthalten die Maße als feste Zahlen
@@ -141,5 +142,5 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 16,6 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
-- Echtes Handy ist ungetestet
+- Echtes Handy ist ungetestet. Hängt die Karte dort wieder, nach Handy, Browser und 2D- oder 3D-Ansicht fragen
 - Ideen: Gegner, die Türme angreifen
