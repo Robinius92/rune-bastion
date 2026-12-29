@@ -488,7 +488,7 @@ const hybrids={
  'Shadow Wind':{name:'Raven Roost',damage:120,rate:1,range:3.5,type:'Chaos',airX:1.4,ravens:[2,12,.24]},
  // 6.4: the last 17 pairs. phantom share  mill [per enemy, most]  armorer  lode [share, reach]  zaps [lift s, share]  brook [tiles, share]  gourd [soldiers, share]
  // slab [share, most]  trade pairs  tides [faster, further, s]  seal [s, power, radius]  dam power  storeys [waves, most]  ship [deaths, most, share]  elders  bubble [every, s, power]  kites [towers, share]
- 'Shadow Steel':{name:'Phantom Garrison',damage:195,rate:.95,range:3.4,type:'Chaos',phantom:.35},
+ 'Shadow Steel':{name:'Phantom Garrison',damage:195,rate:.95,range:3.4,type:'Chaos',phantom:.45},
  'Steel Water':{name:'Hammer Mill',damage:140,rate:1.1,range:3,type:'Siege',splash:[1.2,.6],wet:4,mill:[.05,.6]},
  'Jade Steel':{name:'Master Armorer',damage:145,rate:.9,range:3.5,type:'Pierce',multi:2,armorer:1},
  'Stone Storm':{name:'Lodestone',damage:120,rate:1,range:3.4,type:'Siege',lode:[.6,2.5]},
@@ -499,9 +499,9 @@ const hybrids={
  'Arcane Shadow':{name:'Soul Exchange',damage:200,rate:1,range:3.5,type:'Chaos',rite:['trade',6],trade:1},
  'Arcane Water':{name:'Tidal Clock',damage:140,rate:.95,range:3.4,type:'Magic',multi:2,wet:4,tides:[.25,.2,8]},
  'Arcane Jade':{name:'Seal Shrine',damage:110,rate:.9,range:3.5,type:'Holy',multi:2,seal:[5,5,1.3]},
- 'Stone Water':{name:'Old Dam',damage:150,rate:1.1,range:3.2,type:'Siege',splash:[1.3,.6],wet:4,dam:2.5},
+ 'Stone Water':{name:'Old Dam',damage:135,rate:1.1,range:3.2,type:'Siege',splash:[1.3,.6],wet:4,dam:2.5},
  'Jade Stone':{name:'Rising Pagoda',damage:105,rate:.95,range:3.5,type:'Siege',storeys:[4,4]},
- 'Shadow Water':{name:'Ghost Ship',damage:115,rate:1,range:3.4,type:'Chaos',wet:4,ship:[4,6,.7]},
+ 'Shadow Water':{name:'Ghost Ship',damage:135,rate:1,range:3.4,type:'Chaos',wet:4,ship:[4,6,.7]},
  'Jade Shadow':{name:'Ancestor Shrine',damage:90,rate:1,range:3.4,type:'Chaos',elders:2},
  'Water Wind':{name:'Bubble Fountain',damage:110,rate:.95,range:3.5,type:'Magic',multi:2,wet:4,bubble:[3,3.5,2.5]},
  'Jade Wind':{name:'Kite Terrace',damage:125,rate:.95,range:3.7,type:'Pierce',airX:1.4,multi:2,kites:[3,.8]}
@@ -1326,7 +1326,7 @@ layout(){
  this.deja=this.towers.some(t=>t.element==='Arcane'&&t.damage);this.reliving=this.towers.some(t=>t.relive)
  const ever=this.towers.find(t=>t.evergreen);this.evergreen=ever?1+ever.x+COLS*ever.y:0
  for(const m of this.towers)if(m.mode==='mirror'){const l=this.towers.filter(t=>t!==m&&t.damage&&['shot','pulse','cast'].includes(t.mode)&&!t.global&&distance(t,m)<=m.range).sort((a,b)=>b.damage*(b.force||1)/b.rate-a.damage*(a.force||1)/a.rate).slice(0,m.twice?2:1);m.image=l.map(t=>1+t.x+COLS*t.y)}
- for(const t of this.towers){if(t.swords||t.slab||t.brook)t.gate=this.gateOf(t);t.milled=t.reached=0}
+ for(const t of this.towers){if(t.swords||t.slab||t.brook)t.gate=this.gateOf(t);t.milled=t.reached=0;if(t.storeys)t.floors=this.floorsOf(t)}
  this.slabs=this.towers.filter(t=>t.slab&&t.gate)
  this.feather=this.towers.some(t=>t.light);this.duo=this.towers.some(t=>pairKeys.some(k=>t[k]))
  const bows=new Map();for(const b of this.towers)if(b.rainbow)for(const t of this.towers.filter(t=>t!==b&&t.damage&&t.type&&distance(b,t)<=2.4).sort((a,b)=>b.damage-a.damage||a.x-b.x||a.y-b.y).slice(0,b.rainbow+b.level-1))bows.set(t,keyOf(b))
@@ -1823,7 +1823,7 @@ pairs64(t,l,range){
   for(const b of near())if(flood)b.reached=Math.max(b.reached,t.tides[1]+.05*l);else b.milled=Math.max(b.milled,t.tides[0]+.05*l)}
  if(t.slab&&t.gate&&t.loaded>0)for(const e of this.enemies)if(alive(e)&&distance(e,t.gate)<.5&&!(e.cuts?.[key]>this.elapsed)){(e.cuts??={})[key]=this.elapsed+4;this.source=t;this.strike(t,e,t.loaded*(t.slab[0]+.1*l),false);this.source=null;this.casts.push({fx6:'memory',el:'Arcane',x:t.gate.x,y:t.gate.y,r:.6,age:0})}
  if(t.dam&&!t.risen&&this.enemies.some(a=>alive(a)&&a.kind!=='air'&&a.route.length-1-a.p<5)){t.risen=true;const hit=[],d=this.power(t)*(t.dam+l);for(const route of this.routes){const p=route.length-1.05;this.effects.push({kind:'deluge',route,p,left:30,age:0,hit,d,from:key-1,...spotOn(route,p)})}}
- if(t.gourd&&(t.potion||0)>=soldier(this,this.wave)*t.gourd[0]*(1-.15*l)){const e=this.enemies.filter(a=>alive(a)&&distance(t,a)<=range).sort((a,b)=>b.hp-a.hp)[0];if(e){this.source=t;this.hurt(e,t.potion*t.gourd[1]);this.source=null;t.potion=0;this.casts.push({fx6:'elixir',el:'Venom',x:e.x,y:e.y,tx:t.x,ty:t.y,r:.8,age:0})}}
+ if(t.gourd)t.brim=soldier(this,this.wave)*t.gourd[0]*(1-.15*l);if(t.gourd&&(t.potion||0)>=t.brim){const e=this.enemies.filter(a=>alive(a)&&distance(t,a)<=range).sort((a,b)=>b.hp-a.hp)[0];if(e){this.source=t;this.hurt(e,t.potion*t.gourd[1]);this.source=null;t.potion=0;this.casts.push({fx6:'elixir',el:'Venom',x:e.x,y:e.y,tx:t.x,ty:t.y,r:.8,age:0})}}
  if((t.zaps||t.brook)&&this.elapsed>=(t.beat2||0)){
   t.beat2=this.elapsed+.5;this.source=t;const list=this.enemies.filter(alive)
   if(t.zaps){const d=this.power(t)*t.zaps[1];for(const e of list)if(e.kind==='air'&&distance(t,e)<=range+.5)for(const a of list.filter(a=>a.kind!=='air'&&a.hp>0&&distance(a,e)<=1.4).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,2)){this.strike(t,a,d,false);if(this.casts.length<50)this.casts.push({fx6:'zap',el:'Storm',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.4,age:0})}}

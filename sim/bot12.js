@@ -36,7 +36,7 @@ function worth(g,t,lvl=1){
  for(const k in EXTRA)if(t[k])v*=EXTRA[k]
  if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost*(t.hall?+(process.env.HALLX||2.5):1)}
 // Grob aus node sim/unit65.js mess: was die eigenen Regeln der neuen Zweier zum Schaden beitragen
-const EXTRA={tether:1.3,thaw:1.3,swamp:1.3,mirrorfire:1.5,torch:1.6,pressure:1.8,coat:1.6,swords:1.8,ricochet:2,fence:1.3,cairn:1.3,aurora:1.5,shade:1.1,lotus:1.1,sparks:2.4,fortune:1.2,leech:1.2,light:1.2,gargoyles:1.4,sand:1.6,rainbow:1.4,ravens:1.4}
+const EXTRA={tether:1.3,thaw:1.3,swamp:1.3,mirrorfire:1.5,torch:1.6,pressure:1.8,coat:1.6,swords:1.8,ricochet:2,fence:1.3,cairn:1.3,aurora:1.5,shade:1.1,lotus:1.1,sparks:2.4,fortune:1.2,leech:1.2,light:1.2,gargoyles:1.4,sand:1.6,rainbow:1.4,ravens:1.4,phantom:1.7,mill:1.7,armorer:1.5,lode:1.7,zaps:1.9,brook:1.8,gourd:1.7,slab:1.5,trade:1.2,tides:1.6,seal:2,dam:2,storeys:1.5,ship:1.4,elders:1.9,bubble:1.8,kites:1.6}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(g){return g.order}
 // FREE=1: drei zufällige Schulen aus allen, davon zwei, die mit der eigenen einen 3er ergeben. Sonst die drei bisherigen.
