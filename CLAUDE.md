@@ -64,7 +64,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Stand
 - 6.3.4, Ascension (auf Robins Wunsch seit 29.12.2026 live): nach einem Sieg blieb die Auswahl auf der alten Stufe stehen, nach „Continue“ sprang sie auf 0. Ohne Klick auf „+“ spielte man wieder die alte Stufe, und der Sieg öffnete nichts. Jetzt springt die Auswahl nach einem Sieg auf die neue Stufe (`unlockAscent`), „Continue“ übernimmt die Stufe der Partie (beides `game/control.js`). Die Stufen gelten weiter je Governor, Endless öffnet keine. Für Siege unterhalb der höchsten offenen Stufe gibt es nichts nachzutragen, sie sind nirgends gespeichert
 - 6.3.3 (6.3.1 bis 6.3.3 zusammen) ist auf Robins Wunsch („ok live“) seit 29.12.2026 live, gleicher Link. Geprüft: alle Mechaniken, 24 alte Spielstände aus 6.3, Touch-Bedienung, Prüfsummen der Live-Dateien
-- 6.3.3, Handy-Bedienung (29.12.2026): Karte ließ sich manchmal nicht zoomen, verschieben oder antippen. Drei Ursachen in `game/world.mjs` und `game/hud.css` behoben, alle im simulierten Handy (Chromium) nachgestellt, auf einem echten Gerät nicht geprüft
+- 6.3.3, Handy-Bedienung (29.12.2026): Karte ließ sich manchmal nicht zoomen, verschieben oder antippen. Drei Ursachen in `game/world.mjs` und `game/hud.css` behoben, alle im simulierten Handy (Chromium) nachgestellt. Robin hat am 29.12.2026 bestätigt, dass es funktioniert
   - Meldet das Handy das Loslassen eines Fingers nicht, blieb er in `fingers` stehen. `release` räumt jetzt auf, sobald kein Finger mehr aufliegt oder ein erster neu dazukommt
   - Nach dem Zoomen verschiebt der verbleibende Finger die Karte weiter
   - Zoomen auf den Leisten vergrößerte die ganze Seite, und über der Karte ging das nicht zurück. Im Spiel ist der Seitenzoom daher aus (`touch-action` an `body.playing`)
@@ -144,5 +144,5 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
 - `game/models.mjs` wächst mit jeder Klasse (jetzt 16,6 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
-- Echtes Handy ist ungetestet. Hängt die Karte dort wieder, nach Handy, Browser und 2D- oder 3D-Ansicht fragen
+- Hängt die Karte am Handy wieder, nach Handy, Browser und 2D- oder 3D-Ansicht fragen
 - Ideen: Gegner, die Türme angreifen
