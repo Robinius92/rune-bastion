@@ -38,6 +38,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 29.12.2026: alle Karten außer den ganz einfachen interessanter machen. Er hat „Alle sechs“ gewählt. Lava-Ausbrüche an der Kreuzung und Glatteis gefielen ihm nicht. Im Labyrinth sollen Gepanzerte und Bosse den langen Weg nehmen
 - 29.12.2026: Spiel ist ihm zu leicht (Veteran, Ascension 1, gewinnt meist mit 20 bis 25 Leben). Gewählt: „Zähere Gegner und neue Regeln“, nur auf Veteran
 - 29.12.2026: alle 17 übrigen Zweier wie vorgeschlagen gebaut („Alle 17 so bauen“). Live erst, wenn er sie in der Vorschau gesehen hat
 - 29.12.2026: das lange Menü der Elemente soll eine Auswahl mit Symbolen sein, erst ein Klick öffnet die Einzelheiten
@@ -64,6 +65,13 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.6, sechs neue Karten (29.12.2026, noch nicht live, Robin sieht zuerst die Vorschau). Twin Gates und Westwatch sind unverändert
+  - Serpent Pass: Serpentinen, Bodentruppen gehen in Kehren 30 % langsamer (`bends`, `pace`). Ember Gorge: Lavasee mit Straße hindurch, Bauen nur auf vier Inseln (`islands`). Thorn Spiral: Hecken, alle fünf besonderen Felder sind Runen. Twin Coil: Portale, eine Strecke darf springen (`jumps`), jede Stelle, die zwischen zwei Straßenfeldern rechnet, muss das beachten. Labyrinth: Gepanzerte und Bosse gehen `routes`, alle anderen `shortcut` (`shortWay`, eine Schleife weniger)
+  - Fjordwatch: Langschiffe (`launch`, `shipsIn`) ab Welle 13 in jeder dritten Welle ohne Boss, jeder achte Gegner ist ein Schiff. Eigene Strecke `fjord`, nicht in `routes`. Drei Leben Verlust, wenn es ankommt, unempfindlich gegen Bremsen und Stoßen, Modell `ship` in `game/foes.mjs`
+  - Gesperrte Felder stehen in `g.barred` (hedge, lava, water), Texte in `barriers`
+  - Partien von vor 6.6 behalten ihre alte Karte (`g.land` 1, `oldMaps`). `setupMap(g,Karte,1)` baut die alte Fassung, das nutzen auch die älteren Mechanik-Prüfungen. Prüfung der neuen Karten: `node sim/unit67.js`, am Ende `bad []`
+  - Gegnerdruck je Karte in `zone` (`basePressure`), neue und alte Karten getrennt. Fjordwatch hat dort den kleinsten Wert, weil der Fjord die besten Bauplätze zwischen den Straßen wegnimmt
+  - Balance auf Veteran, gezielt, `FREE=1`, je 96 Partien, rund ±10 Punkte: Serpent Pass 50, Labyrinth 49, Twin Coil 46, Thorn Spiral 43, Ember Gorge 40, Fjordwatch 38 %. Normal ist nicht gemessen. Der Bot achtet nicht auf besondere Felder, Thorn Spiral ist für Menschen daher vermutlich leichter. `MAPS=46` vor dem Bot misst nur einzelne Karten
 - 6.5, Veteran schwerer (auf Robins Wunsch „geh schon live damit“ seit 29.12.2026 live). Gilt nur für Partien, die ab 6.5 auf Veteran beginnen (`stern` am Spiel, `isStern`). Normal, Classic und laufende Partien sind unverändert
   - Gegnerleben (`STERN`, `sternness`): 25 % mehr, ansteigend bis Welle 26, dazu ein Anstieg um weitere 35 % von Welle 34 bis 50
   - Doppelwellen ab Welle 26 (`seconds`, `doubled`): jede Welle ohne Boss trägt eine zweite Eigenschaft. `not` schließt unpassende Paare aus, `spared` Eigenschaften, die die eigene Schule des Governors aushebeln (Arcane, Frost, Wind)

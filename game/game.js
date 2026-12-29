@@ -61,7 +61,7 @@ function basePressure(g,w){
  const [a,x]=curve20[i-1],[b,y]=curve20[i]
  const curve=x+(y-x)*(w-a)/(b-a)
  const ramp=Math.min(1,Math.max(0,(w-3)/10))
- const zone=(g.land>1?JSON.parse(globalThis.ZONE||'null')||[.75,.78,.9,1.3,.8,.85,.75,1]:[.75,.78,.72,1.5,.83,1.09,1.09,1.02])[g.map||0]
+ const zone=(g.land>1?[.75,.78,1.05,1.3,.47,1,.66,.9]:[.75,.78,.72,1.5,.83,1.09,1.09,1.02])[g.map||0]
  const normal=1+(curve-1)*(g.adventure?1:.86)*zone*(1+ramp*Math.max(0,w-16)*.013)
  const late=Math.max(0,w-16)/23
  return normal*(1+ramp*(.19+late*.26)+.10*Math.max(0,1-Math.abs(w-9)/6))*(g.veteran?1.09-.045*ramp+.015*late:1)
@@ -232,7 +232,7 @@ const regions=[
  ['The Labyrinth','The longest march. Armored troops and bosses take every loop. All others take a shorter way and skip the last one.','#7a6a48','#f0d39a','#d8963c']
 ]
 // Difficulty shown when picking a map: simulated Veteran win rate in %, in the order of regions. After new measurements only change these numbers.
-const mapWins=[36,48,43,45,35,34,48,38]
+const mapWins=[36,48,50,40,38,43,46,49]
 const mapLevels=[[45,'Easier'],[37,'Average'],[0,'Harder']] // from this win rate on
 const mapLevel=i=>{const n=mapLevels.findIndex(([from])=>mapWins[i]>=from);return {rank:n+1,name:mapLevels[n][1]}}
 function trace(points){

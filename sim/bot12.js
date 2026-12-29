@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm')
 const mode=process.argv[2]||'aim',N=+(process.argv[3]||1),vet=process.argv[4]==='vet'
-const ctx={console,ZONE:process.env.ZONE};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync((process.env.RB||'game')+'/game.js','utf8'),ctx);const Rune=ctx.Rune
+const ctx={console};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync((process.env.RB||'game')+'/game.js','utf8'),ctx);const Rune=ctx.Rune
 const smart=!/naive|spam/.test(mode)
 const cov={}
 function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].join();if(k in cov)return cov[k];let s=0;for(const p of g.pathSet){const [a,b]=p.split(',').map(Number),d=Math.hypot(a-x,b-y);if(d<=r&&d>=near)s++}return cov[k]=s}
