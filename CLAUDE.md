@@ -36,6 +36,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 29.12.2026: das lange Menü der Elemente soll eine Auswahl mit Symbolen sein, erst ein Klick öffnet die Einzelheiten
 - 28.12.2026: größere Karten und 50 Wellen, weil ihm 40 Wellen zu schnell vergehen. Er spielt immer mit Tempo 5×
 - Überlegtes Bauen muss besser abschneiden als wahlloses Mischen
 - Triple-Türme sollen stark bleiben, aber früher kommen
@@ -59,6 +60,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.3.2, Holz-Auswahl kompakt (29.12.2026, noch nicht live): Schulen, Hallen, Ultimate, Champion und Terrain stehen als Kacheln mit Symbol, die Einzelheiten öffnen sich per Klick, immer nur eine. Triples sind eingeklappt, die am nächsten erreichbaren stehen zuerst. Kacheln baut `tile64` in `game/ui.js`, die Symbole stehen in `schoolIcon` (vorher `strikeIcon` in `depth.js`) und `wishIcon`. Am Spielablauf ändert sich nichts
 - 6.3.1, Strahlen und Blitze (29.12.2026, in `main`, noch nicht live): seit den größeren Karten lagen alle Strahlen, Blitze, Lichtstrahlen und Leuchtspuren 2 Felder zu weit rechts und 1 Feld zu weit unten. `ribbon` in `game/gfx.mjs` und die Verästelungen in `game/fx.mjs` rechneten noch mit der alten Kartenmitte 6/4 statt 8/5. Nur Anzeige, Schaden und Zielwahl waren immer richtig. Prüfbild: `node sim/s66.cjs <Ausgabe> <Governor-Nummer> "<Turm>" …`
 - 6.3 ist auf Robins Wunsch („stells gleich live“) seit 28.12.2026 live, gleicher Link. Geprüft: 24 alte Spielstände aus 6.1, alle Mechaniken, Prüfsummen der Live-Dateien
 - 6.3, größere Karten: Brett 17×11 statt 13×9 (`COLS`, `ROWS`, `MID` in `game/game.js`, außen `Rune.cols`, `Rune.rows`), 50 statt 40 Wellen (`LAST`, je Partie `lastWave(g)`). Classic behält seine 40 Wellen

@@ -3,20 +3,6 @@ const depth44=(()=>{
  const q=(s,r=document)=>r.querySelector(s),dock=$('dock43'),keys=['Q','W','E','T']
  const make=(tag,id,parent,html='')=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;parent.append(e);return e}
  const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
- const strikeIcon={
-  Steel:'M5 3v13m-2-3 2 3 2-3M12 5v14m-2-3 2 3 2-3M19 3v13m-2-3 2 3 2-3',
-  Fire:'M21 3l-8 8M15 3l-5 5M21 9l-5 5M8.5 10.5a5 5 0 1 0 5 5 5 5 0 0 0-5-5Z',
-  Frost:'M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 3 3-3M9 20l3-3 3 3',
-  Storm:'M13 2 5 13h6l-2 9 9-12h-6Z',
-  Venom:'M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a3.8 3.8 0 0 1-1 7.5ZM9 21v0M13 21v0M16 20v0',
-  Arcane:'M12 12a2 2 0 1 1 2 2 4.5 4.5 0 1 1-4-6.5 7 7 0 1 1-2 12M4 4l3 1-1 3',
-  Stone:'M3 20l3-7 5-1 2 8ZM12 12l4-3 5 5-1 6h-6M8 9l1-5 5 1v3',
-  Light:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19',
-  Shadow:'M6 22 16 4M16 4C10 1 5 4 3 9c4-3 8-3 11-1',
-  Wind:'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3',
-  Water:'M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2M4 13C5 6 11 3 17 5c3 1 4 4 2 6-2 1-4 0-4-2 0 3-3 5-6 4',
-  Jade:'M8 4h8M12 4v3M5 20h14M7 7h10l3 4H4ZM7 11v6m10-6v6M12 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z'
- }
  const themeIcon={
   riders:'M4 18c2-8 6-11 12-10l4 3-3 2 1 6M8 18l1-5M4 6h5M3 10h4',hunters:'M12 3v18M5 8l14 8M19 8 5 16M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0',
   raid:'M4 4l12 12M20 4 8 16M4 20l4-4M20 20l-4-4',swarm:'M6 8v0M12 6v0M18 8v0M8 13v0M15 13v0M5 18v0M11 19v0M18 18v0',iron:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z',
@@ -50,7 +36,7 @@ const depth44=(()=>{
   if(shown===key)return
   shown=key
   bar.innerHTML=list.map((el,i)=>{const s=Rune.strikes[el],twice=g.halls.includes(el),cost=g.strikeCost(el),wait=g.perks.some(p=>p.rules?.free===el)?'no waiting time':'ready again after '+s.wait+' s'
-   return '<button data-strike="'+el+'" style="--ink:'+elements[el].color+'" aria-label="'+s.name+', '+cost+' mana, '+wait+'. '+s.desc+'">'+svg(strikeIcon[el])+'<b>'+cost+'</b><kbd>'+keys[i]+'</kbd><i></i><span><strong>'+s.name+(twice?' +40%':'')+'</strong>'+s.desc+'<em>'+cost+' mana, '+wait+'</em></span></button>'}).join('')
+   return '<button data-strike="'+el+'" style="--ink:'+elements[el].color+'" aria-label="'+s.name+', '+cost+' mana, '+wait+'. '+s.desc+'">'+svg(schoolIcon[el])+'<b>'+cost+'</b><kbd>'+keys[i]+'</kbd><i></i><span><strong>'+s.name+(twice?' +40%':'')+'</strong>'+s.desc+'<em>'+cost+' mana, '+wait+'</em></span></button>'}).join('')
   hud43.measure()
  }
  /* ---------- wagers ---------- */
