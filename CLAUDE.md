@@ -1,6 +1,6 @@
 # Rune Bastion
 
-Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Live ist 6.4 seit 29.12.2026 (die letzten 17 Zweier, dazu 6.3.6), Commit `f15afd5`, im Live-Artifact die Version `1798580176-fb4a`. Zurück zu 6.3.5: Commit `4402a52`, im Live-Artifact die Version `1798578930-d70e` (Partien mit einem der 17 neuen Türme laufen dort nicht richtig). Zurück zu 6.3.4: Commit `d7e4e6d`, im Live-Artifact die Version `1798578182-279e` (Spielregeln und Spielstände sind gleich). Zurück zu 6.3.3: Commit `dadb6cc`, im Live-Artifact die Version `1798542048-96d0` (Spielregeln und Spielstände sind gleich). Zurück zu 6.3: Commit `3e0027e`, im Live-Artifact die Version `1798465219-3f77` (Spielregeln und Spielstände sind gleich). Zurück zu 6.1: Commit `3e75b1e`, im Live-Artifact die Version `1798303202-06fb` (Partien, die in 6.3 begonnen oder weitergespielt wurden, laufen dort nicht richtig). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
+Browser-Game (Tower Defense) nach dem Vorbild von Burbenog TD (Warcraft 3). Live ist 6.5 seit 29.12.2026 (Veteran schwerer), Commit `21a990f`, im Live-Artifact die Version `1798580494-6ee3`. Zurück zu 6.4: Commit `f15afd5`, im Live-Artifact die Version `1798580176-fb4a` (Partien aus 6.5 laufen dort mit der alten Schwierigkeit weiter). Zurück zu 6.3.5: Commit `4402a52`, im Live-Artifact die Version `1798578930-d70e` (Partien mit einem der 17 neuen Türme laufen dort nicht richtig). Zurück zu 6.3.4: Commit `d7e4e6d`, im Live-Artifact die Version `1798578182-279e` (Spielregeln und Spielstände sind gleich). Zurück zu 6.3.3: Commit `dadb6cc`, im Live-Artifact die Version `1798542048-96d0` (Spielregeln und Spielstände sind gleich). Zurück zu 6.3: Commit `3e0027e`, im Live-Artifact die Version `1798465219-3f77` (Spielregeln und Spielstände sind gleich). Zurück zu 6.1: Commit `3e75b1e`, im Live-Artifact die Version `1798303202-06fb` (Partien, die in 6.3 begonnen oder weitergespielt wurden, laufen dort nicht richtig). Zurück zur Fassung vor den neuen Tooltips: Commit `bccdedc`, im Live-Artifact die Version `1798301842-216c`. Zurück zu 6.0: Commit `1d845d6` (Branch `claude/wonderful-shannon-07d1u5`), im Live-Artifact die Version `1798292576-5c45`.
 Live als privates Artifact: https://claude.ai/artifact/H1PTWkqzL2B9p8UAk94KmY
 Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
@@ -14,7 +14,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen, `FREE=1 PAIR="Old Dam"` lässt ihn einen bestimmten Zweier bauen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
@@ -38,6 +38,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 29.12.2026: Spiel ist ihm zu leicht (Veteran, Ascension 1, gewinnt meist mit 20 bis 25 Leben). Gewählt: „Zähere Gegner und neue Regeln“, nur auf Veteran
 - 29.12.2026: alle 17 übrigen Zweier wie vorgeschlagen gebaut („Alle 17 so bauen“). Live erst, wenn er sie in der Vorschau gesehen hat
 - 29.12.2026: das lange Menü der Elemente soll eine Auswahl mit Symbolen sein, erst ein Klick öffnet die Einzelheiten
 - 28.12.2026: größere Karten und 50 Wellen, weil ihm 40 Wellen zu schnell vergehen. Er spielt immer mit Tempo 5×
@@ -63,6 +64,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.5, Veteran schwerer (auf Robins Wunsch „geh schon live damit“ seit 29.12.2026 live). Gilt nur für Partien, die ab 6.5 auf Veteran beginnen (`stern` am Spiel, `isStern`). Normal, Classic und laufende Partien sind unverändert
+  - Gegnerleben (`STERN`, `sternness`): 25 % mehr, ansteigend bis Welle 26, dazu ein Anstieg um weitere 35 % von Welle 34 bis 50
+  - Doppelwellen ab Welle 26 (`seconds`, `doubled`): jede Welle ohne Boss trägt eine zweite Eigenschaft. `not` schließt unpassende Paare aus, `spared` Eigenschaften, die die eigene Schule des Governors aushebeln (Arcane, Frost, Wind)
+  - Boss-Paare in Welle 15 bis 45 (`pairsOf`), je Partie aus dem Seed ausgelost. Welle 5, 10 und 50 bleiben fest
+  - Balance auf Veteran ohne Ascension, frei gewählte Schulen, simuliert: gezielt 41 % (768 Partien, vorher 69), gemischt 15 % (96, vor der Schonung einzelner Schulen, vorher 43). Mit den 17 neuen Zweiern aus 6.4: 39 % (192). Je Klasse (je 64, rund ±12 Punkte): Selyra 16, Aldren 30, Morvane 34, Zephyra und Maris 39, Torvak 39, Vaelkor 42, Ilyne 45, Neressa und Aurelia 47, Bramm 53, Jinhai 59 %. Karten stehen in `mapWins` (je 96, rund ±10), Grenzen in `mapLevels` jetzt 45 und 37
+  - Die neuen Regeln allein änderten nichts messbar (68 %, 96 Partien), schwerer macht das höhere Leben
 - 6.4, die letzten 17 Zweier (auf Robins Wunsch seit 29.12.2026 live): damit sind alle 66 Paare da. `hybrids` ab Position 49, Regeln in `pairs64`, `echo64`, `tear`, `unseal`, `pop`, Modelle in `sculpt/pairs2.py` (`ownPagodaStorey` ist das Stockwerk der Rising Pagoda), Effekte in `game/fx.mjs` (`FX6`, `pairs62`) und `game/towers.mjs` (`EXTRA`)
   - Geprüft: alle Mechaniken, 24 alte Spielstände aus 6.3.5, Speichern mitten in der Welle mit jedem der 17, Kampfbilder. Nicht geprüft: Bildrate auf echter Grafikkarte bei 5×
   - Balance auf Veteran, simuliert, frei gewählte Schulen, gezielt: 73 % (96 Partien, rund ±9), wie vorher. In freien Partien baut der Bot sie selten. Mit `PAIR="<Turm>"` (Bot baut diesen Zweier gern, nur die beiden passenden Klassen) 67 % (272 Partien). Je Turm nur 16 Partien, also kaum aussagekräftig: Phantom Garrison 5 Siege (nur in 8 Partien gebaut), Rising Pagoda 8, Old Dam 14
@@ -140,6 +147,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.5: Robins Eindruck steht aus. Selyra ist in der Simulation mit 16 % klar die schwächste Klasse, sie verliert meist nach Welle 35 ohne einzelne erkennbare Ursache. Ausgleich noch nicht besprochen. Ascension 1 bis 8 kommt auf 6.5 obendrauf und ist damit nicht gemessen
 - Sonne und Mond zweier Ultimates (`t.sun`, `t.moon` in `game/fx.mjs`, x=9.4) stehen noch an der Stelle der alten, kleineren Karte, nur Optik
 - 6.2 und 6.3: Robins Eindruck zur Balance steht aus. Länge und Tempo passen („länge ist ok, kein ruckeln“, 29.12.2026, am Computer).
 - 6.4: Robins Eindruck zu den 17 neuen Zweiern beim Spielen steht aus, vor allem Phantom Garrison und Ghost Ship (eher schwach), Old Dam (eher stark) und die Bildrate bei 5×

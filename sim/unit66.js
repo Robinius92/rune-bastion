@@ -1,19 +1,33 @@
-// Neue Karten (6.5): Straßen, gesperrte Felder, Portale, kurzer Weg, Langschiffe, alte Partien. node sim/unit66.js → bad []
-const fs=require('fs'),vm=require('vm'),c={console};c.globalThis=c;vm.createContext(c);vm.runInContext(fs.readFileSync((process.env.RB||'game')+'/game.js','utf8'),c)
-const R=c.Rune,bad=[],ok=(n,v,i='')=>{console.log(v?'ok ':'BAD',n,i);if(!v)bad.push(n)}
-const game=(m,gov=0,land)=>{const g=new R.Game(R.govs[gov],true);R.setupMap(g,m,land);g.training=true;g.gold=1e6;g.wood=20;g.seed=7;return g}
-for(let m=0;m<8;m++)for(const detour of [false,true]){const g=game(m);if(detour){g.detour=true;R.setupMap(g,m)}
- const lanes=[...g.routes,...(g.shortcut||[])],gx=m===1?16:0
- ok('Straßen '+m+(detour?' lang':''),lanes.every((r,i)=>r[0]+''===[gx,i%2?9:1]+''&&r.at(-1)+''===[gx,5]+''&&r.every(([x,y])=>x>=0&&x<17&&y>=0&&y<11&&g.pathSet.has(x+','+y))&&r.slice(1).filter((p,k)=>R.jumps(r[k],p)).length===(m===6?1:0)))
- ok('Sperren '+m,[...g.barred.keys()].every(k=>!g.pathSet.has(k)))
- ok('Besondere Felder '+m,g.fields.length===5&&g.fields.every(f=>!g.pathSet.has(f.x+','+f.y)&&!g.barred.has(f.x+','+f.y)&&!g.buildError(g.types[0].id,f.x,f.y)))}
-ok('fünf Runen',game(5).fields.every(f=>f.kind==='rune'))
-{const g=game(3);ok('Lava sperrt',/Lava/.test(g.buildError(g.types[0].id,5,4))&&!g.build(g.types[0].id,5,4))}
-{const g=game(6);g.wave=8;g.start();let far=0,n=0;for(let k=0;k<2500&&g.active;k++){const was=new Map(g.enemies.map(e=>[e.id,[e.x,e.y]]));for(const e of g.enemies)e.hp=e.max;g.tick(.05);for(const e of g.enemies){const p=was.get(e.id);if(p){const d=Math.hypot(e.x-p[0],e.y-p[1]);if(d>4)n++;else far=Math.max(far,d)}}}ok('Portal springt, sonst kein Sprung',n>5&&far<1,n+' Sprünge')}
-{const g=game(7);let long=0,short=0,wrong=0;for(const w of [8,14,19]){g.wave=w;g.active=false;g.enemies=[];g.start();for(let k=0;k<900&&g.active;k++){for(const e of g.enemies)if(!e.minion&&!e.seen66){e.seen66=1;const s=g.shortcut.includes(e.route),heavy=e.kind==='armor'||e.kind==='boss';s?short++:long++;if(s===heavy)wrong++}g.tick(.05)}}ok('Labyrinth: schwere Gegner lang, andere kurz',long>0&&short>0&&!wrong,long+' / '+short)}
-{const g=game(4);let waves=[];for(let w=1;w<=50;w++)if(R.shipsIn(g,w))waves.push(w);ok('Langschiffe',waves.length>8&&waves.every(w=>/Longships/.test(R.waveInfo(w,g))),waves.join())
- g.wave=12;g.lives=500;g.start();let ship;for(let k=0;k<3000&&g.active;k++){for(const e of g.enemies){if(e.ship)ship=e;else e.hp=0}const b=g.lives;g.tick(.05);if(ship?.escaped){ok('Schiff kostet die Mannschaft',b-g.lives>=ship.crew);break}}
- ok('Schiff bleibt im Fjord',ship&&ship.y===5)}
-{const a=game(6,0,1),b=R.revive(JSON.parse(JSON.stringify({...R.plain(a),land:undefined})));ok('alte Partie behält ihre Straße',b.land===1&&b.routes[0].length===57&&!b.barred.size)
- const n=R.revive(JSON.parse(JSON.stringify(R.plain(game(5)))));ok('neue Partie überlebt das Speichern',n.land===2&&n.barred.size>10)}
-console.log('bad',bad)
+// 6.5: Doppelwellen, Boss-Paare und zähere Gegner auf Veteran. Normal, Classic und alte Partien bleiben unverändert.
+require('../game/game.js');const R=Rune,bad=[],check=(ok,t)=>{if(!ok)bad.push(t)},gov=R.govs[0]
+const game=(vet,seed,o={})=>{const g=new R.Game(gov,vet);R.setupMap(g,0);g.seed=seed;return Object.assign(g,o)}
+const seen=new Set(),sets=new Set()
+for(let seed=1;seed<=400;seed++){
+ const v=game(true,seed),n=game(false,seed),c=game(true,seed,{classic:true}),old=R.revive(JSON.parse(JSON.stringify({...R.plain(v),stern:undefined})))
+ let last=[],pairs=[]
+ for(let w=1;w<=50;w++){
+  const t=R.themeFor(v,w),base=R.themeFor(n,w)
+  check(!base.second&&!R.themeFor(c,w).second&&!R.themeFor(old,w).second,'Doppelwelle ohne Veteran '+w)
+  check(!!t.second===(w>=26&&w%5>0),'Doppelwelle '+w)
+  if(t.second){seen.add(t.id+'+'+t.second);check(t.id===base.id,'Grundwelle '+w);check(!R.seconds[t.second].not.includes(t.id),'unerlaubt '+t.id+t.second);check(t.good.length>0,'ohne Antwort '+t.name)}
+  if(w%5)continue
+  const b=R.bossesAt(v,w);check(R.bossesAt(n,w).join()===R.bossesAt(old,w).join(),'alte Bosse '+w)
+  if(w===50){check(b.join()==='8','Welle 50');continue}
+  check(b.length===(w>=15?2:1),'Bosszahl '+w);if(w>=15){check(!b.some(x=>last.includes(x)),'Boss doppelt '+seed+' '+w);pairs.push(b.join())}last=b
+ }
+ check(new Set(pairs).size===pairs.length,'Paar doppelt '+seed);sets.add(pairs.join(' '))
+ check(R.soldier(n,30)===R.soldier(game(false,seed,{stern:true}),30)&&R.soldier(old,40)===R.soldier(game(true,seed,{stern:false}),40),'Leben alt')
+ for(const w of [1,12,34,50])check(Math.abs(R.soldier(v,w)/R.soldier(old,w)-R.sternness(w))<1e-9,'Leben neu '+w)
+}
+check(sets.size>390,'zu wenig Auslosungen '+sets.size)
+// Jede Doppelwelle läuft durch und trägt beide Eigenschaften, zwei verschiedene Bosse kommen durch zwei Tore
+for(let seed=1;seed<=12;seed++)for(const w of [15,26,28,33,41,45]){
+ const g=game(true,seed,{wave:w-1,lives:1e6,training:true}),t=R.themeFor(g,w);g.start();const all=new Map();let k=0
+ for(;g.active&&k<20000;k++){g.tick(.05);for(const e of g.enemies)if(!all.has(e.id))all.set(e.id,{...e})}
+ check(!g.active,'Welle endet nicht '+w);const l=[...all.values()]
+ if(t.second==='riders')check(l.every(e=>e.steady),'steady');if(t.second==='hunters')check(l.every(e=>e.warded),'warded');if(t.second==='trolls')check(l.every(e=>e.regen),'regen');if(t.second==='drums')check(l.some(e=>e.role==='Drummer'),'Trommler')
+ if(w%5===0){const b=l.filter(e=>e.kind==='boss');check(b.length===2&&b.map(e=>e.no).join()===R.bossesAt(g,w).join()&&b[0].route!==b[1].route,'Paar '+w);check(b.every(e=>e.no===6||e.armor===(e.no===1?1:3)),'Rüstung '+w)} // der Worldbreaker wechselt seine Rüstung sofort
+}
+// Eigenschaften, die die eigene Schule aushebeln, kommen bei diesen Governors nicht als zweite
+for(const [el,no] of [['Arcane',['hunters','riders']],['Frost',['riders']],['Wind',['riders']]])for(let seed=1;seed<=100;seed++){const g=new R.Game(R.govs.find(v=>v[1]===el),true);g.seed=seed;for(let w=26;w<50;w++)check(!no.includes(R.themeFor(g,w).second),el+' trifft eigene Schwäche')}
+console.log(seen.size,'Kombinationen,',sets.size,'Boss-Abfolgen');console.log('bad',[...new Set(bad)])
