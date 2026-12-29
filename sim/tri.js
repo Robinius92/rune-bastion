@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm');const load=p=>{const c={console};c.globalThis=c;vm.createContext(c);vm.runInContext(fs.readFileSync(p+'/game.js','utf8'),c);return c.Rune}
 const A=load(process.argv[2]||'alt'),B=load('game'),bad=[]
-function field(R,gov,id,wave,seed,lv,map){const g=new R.Game(gov);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
+function field(R,gov,id,wave,seed,lv,map){const g=new R.Game(gov);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);if(id==='ultimate'){g.wish('hall:'+gov[1]);g.wish('ultimate')}for(const el of gov.slice(1,5))g.wish('hall:'+el)
  const c=[];for(let y=0;y<9;y++)for(let x=2;x<11;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');k+=Math.hypot(a-x,b-y)<2.4}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0])
  let n=0;const put=(id,l)=>{for(;n<c.length;n++)if(g.build(id,c[n][1],c[n][2])){for(let i=1;i<l;i++)g.upgrade(g.towers.at(-1));n++;return}}

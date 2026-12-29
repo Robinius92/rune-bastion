@@ -69,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=678')
+ const lib=await import('./world.mjs?v=680')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -162,10 +162,12 @@ $('play').addEventListener('click',()=>write('bastion-classic',classic))
 function atlas(){
  const i=Math.max(0,$('mapPick').selectedIndex??3),[name,desc,grass,road,tree]=Rune.regions[i],level=Rune.mapLevel(i)
  const lanes=Rune.maps[i],points=lanes.flat()
- const tiles=new Set(points.map(p=>p.join()))
+ const tiles=new Set(points.map(p=>p.join())),shut=Rune.barredOn(i)
  const both=new Set(lanes[0].map(p=>p.join()).filter(k=>lanes[1].some(p=>p.join()===k)))
  const convert=([x,y])=>[30+x*21.75,25+y*20]
- const paths=lanes.map(r=>r.map(p=>convert(p).join(',')).join(' '))
+ // A portal ends one stretch of road and starts the next.
+ const stretches=lanes.flatMap(r=>{const out=[[r[0]]];r.slice(1).forEach((p,k)=>Rune.jumps(r[k],p)?out.push([p]):out.at(-1).push(p));return out})
+ const paths=stretches.map(r=>r.map(p=>convert(p).join(',')).join(' '))
  const slopes=['#224738','#67472f','#23554f','#453142','#356181','#173e3c','#2c2148','#4a3a20'][i]
  let seed=21+i,rand=()=>((seed=seed*16807%2147483647)/2147483647)
  let fig='<svg viewBox="0 0 408 250" aria-label="Map preview '+name+'" role="img"><defs><linearGradient id="earth" x2="0" y2="1"><stop stop-color="'+grass+'"/><stop offset="1" stop-color="'+slopes+'"/></linearGradient><pattern id="grid" width="21.75" height="20" x="19.125" y="15" patternUnits="userSpaceOnUse"><path d="M21.75 0H0V20" fill="none" stroke="#fff" opacity=".09"/></pattern></defs><rect width="408" height="250" fill="url(#earth)"/><rect width="408" height="250" fill="url(#grid)"/>'
@@ -175,14 +177,23 @@ function atlas(){
   if(tiles.has([a,b].join()))continue
   const [x,y]=convert([a,b])
   sites.push({x,y,a,b,score:points.filter(([u,v])=>Math.hypot(a-u,b-v)<=2.7).length})
+  const wall=shut.get([a,b].join())
+  if(wall==='lava'||wall==='water'){fig+='<rect x="'+(x-10.9)+'" y="'+(y-10.1)+'" width="21.9" height="20.2" fill="'+(wall==='lava'?'#e2480f':'#0f4d7e')+'"/>';if(rand()<.5)fig+='<path d="M'+(x-6)+' '+y+'q3 -3 6 0t6 0" fill="none" stroke="'+(wall==='lava'?'#ffb04a':'#7fc4ea')+'" stroke-width="1.6"/>';continue}
+  if(wall){fig+='<g transform="translate('+x+' '+y+')"><circle r="8.5" fill="#14331c"/><path d="M-6 -6L6 6M6 -6L-6 6M0 -8V8M-8 0H8" stroke="#9ee04a" stroke-width="1.6"/></g>';continue}
   if(rand()<.35)continue
   const mountain=i===3||i===4||rand()<.25
   fig+='<g transform="translate('+x+' '+y+') scale('+(.42+rand()*.36)+')"><ellipse cy="7" rx="13" ry="5" fill="#162233" opacity=".32"/>'+(mountain?'<path d="M-15 7L-3 -13 3 -6 7 -10 15 7Z" fill="'+slopes+'"/><path d="M-15 7L-3 -13 -1 0ZM2 0L7 -10 10 -2Z" fill="'+(i===3?'#ee7545':'#e0e9ce')+'" opacity=".8"/>':'<path d="M-11 7L-5 -2H-9L0 -16 9 -2H5L11 7Z" fill="'+slopes+'"/><path d="M-10 5L-4 -3H-7L0 -16 0 5Z" fill="'+tree+'"/>')+'</g>'
  }
  for(const [color,width] of [['#28223288',14],['#e3ac63',10],['#fff1c6',6]])for(const p of paths)fig+='<polyline points="'+p+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
  for(const r of lanes)for(let k=2;k<r.length-1;k+=4){
+ if(Rune.jumps(r[k],r[k+1]))continue
  const [x,y]=convert(r[k]),[u,v]=convert(r[k+1]);fig+='<path d="M-3 -4L2 0 -3 4" transform="translate('+x+' '+y+') rotate('+Math.atan2(v-y,u-x)*180/Math.PI+')" fill="none" stroke="#975d37" stroke-width="2"/>'
  }
+ lanes.forEach(r=>r.slice(1).forEach((p,k)=>{if(!Rune.jumps(r[k],p))return
+  const [[x,y],[u,v]]=[convert(r[k]),convert(p)];fig+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#e0b0ff" stroke-width="1.6" stroke-dasharray="4 5"/>'+[[x,y],[u,v]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="8.5" fill="#3b1270" stroke="#c78bff" stroke-width="3"/>').join('')}))
+ // The Labyrinth: the shorter way of everyone but armored troops and bosses.
+ if(i===7)for(const r of Rune.shortWay())fig+='<polyline points="'+r.map(p=>convert(p).join(',')).join(' ')+'" fill="none" stroke="#d8352a" stroke-width="1.8" stroke-dasharray="5 4"/>'
+ if(i===4)for(const a of [15,10]){const [x,y]=convert([a,5]);fig+='<g transform="translate('+x+' '+y+')"><path d="M-10 2Q0 12 10 2Z" fill="#7a4a24" stroke="#fff" stroke-width="1.2"/><path d="M0 2V-9L7 -1Z" fill="#f4e7c8"/></g>'}
  for(const r of lanes){const [x,y]=convert(r[0]);fig+='<g transform="translate('+x+' '+y+')"><circle r="12" fill="#5b2024" stroke="#ffb182" stroke-width="2"/><path d="M-5 5V-4L0 -8 5 -4V5Z" fill="#ff8759"/></g>'}
  const [x,y]=convert(lanes[0].at(-1))
  fig+='<g transform="translate('+x+' '+y+')"><circle r="16" fill="#143350" stroke="#d1eeff" stroke-width="2"/><path d="M-9 8V-7H-5V-3H-2V-10H2V-3H5V-7H9V8H3V3Q0 -2 -3 3V8Z" fill="#fff5c9"/></g>'
@@ -228,13 +239,13 @@ function paintRoutes(){
  $('board').style.setProperty?.('--biome',Rune.regions[g.map][4])
 
  const [, ,grass,road]=Rune.regions[g.map],dir={}
- for(const r of g.routes)r.slice(1).forEach(([a,b],i)=>{const [x,y]=r[i];dir[x+','+y]=a>x?'→':a<x?'←':b>y?'↓':'↑'})
+ for(const r of g.routes)r.slice(1).forEach(([a,b],i)=>{const [x,y]=r[i];if(Rune.jumps(r[i],[a,b])){dir[x+','+y]=dir[a+','+b]='◎';return}if(dir[x+','+y]==='◎')return;dir[x+','+y]=a>x?'→':a<x?'←':b>y?'↓':'↑'})
  tiles.forEach((c,i)=>{
  const x=i%Rune.cols,y=Math.floor(i/Rune.cols),key=x+','+y,on=g.pathSet.has(key)
- c.className='tile '+(on?'path':'buildable');c.style.backgroundColor=on?road:grass
+ const shut=g.barred.get(key);c.className='tile '+(on?'path':shut?'shut '+shut:'buildable');c.style.backgroundColor=on?road:grass
  if(on&&x===(g.map===1?Rune.cols-1:0)&&[1,9].includes(y))c.classList.add('portal')
  if(on&&x===(g.map===1?Rune.cols-1:0)&&y===5)c.classList.add('keep')
- c.setAttribute('aria-label',(on?'Path':'Build tile')+' '+(x+1)+', '+(y+1))
+ c.setAttribute('aria-label',(on?'Path':shut?{hedge:'Thorn hedge',lava:'Lava',water:'Water'}[shut]:'Build tile')+' '+(x+1)+', '+(y+1))
  delete c.dataset.stamp
  const f=g.fieldAt(x,y);if(f){const k=Rune.fieldKinds[f.kind];c.dataset.field=k.mark;c.style.setProperty('--mark',f.el?Rune.elements[f.el].color:k.color);c.setAttribute('aria-label',k.name+' '+(x+1)+', '+(y+1))}else delete c.dataset.field
  c.innerHTML=on?(x===(g.map===1?Rune.cols-1:0)&&[1,5,9].includes(y)?(y===5?keepInsignia:gateInsignia):dir[key]||''):''

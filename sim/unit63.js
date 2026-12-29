@@ -1,6 +1,6 @@
 // Regeln für Steel (Kreuzfeuer), Light (Strahlen) und Shadow (verfluchter Boden). Jede Mechanik muss mindestens einmal auftreten.
 require('../game/game.js');const R=Rune,bad=[],seen={}
-function setup(gov,ids,wave,seed,map=2,lv=3){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
+function setup(gov,ids,wave,seed,map=2,lv=3){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}
  const near=(x,y,r)=>[...g.pathSet].filter(q=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<r}).length,c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y))c.push([near(x,y,2),x,y])
  const cross=k=>g.towers.filter(b=>{const n=Math.hypot(b.x-k[1],b.y-k[2]);if(!((b.x===k[1]||b.y===k[2])&&n<=4&&n>1))return false;const dx=Math.sign(k[1]-b.x),dy=Math.sign(k[2]-b.y);for(let i=1;i<n;i++)if(g.pathSet.has((b.x+dx*i)+','+(b.y+dy*i)))return true;return false}).length

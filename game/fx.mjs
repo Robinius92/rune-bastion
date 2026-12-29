@@ -578,7 +578,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
    for(let i=0;i<(quiet?2:6);i++)if(Math.random()<dt*55){const u=R(.55);spark(x+fz*u+fx*.35,.55*a,z-fx*u+fz*.35,fx*R(2.4,1.2)+R(.4),R(1.6,.4),fz*R(2.4,1.2)+R(.4),R(.6,.3),i?.13:.45,i?.05:.8,i?'#e8fbff':'#bfe4f0',i?1.8:.5,i?0:2,1.2,i?-7:0)}
    if(Math.random()<dt*12)stain(x-fx*.3,z-fz*.3,.7,1.8,'#2f9fd0',.5)
   }else if(q.kind==='dragon'){
-   const long=q.court?16:24,s=q.court?.7:1.05,at=p=>{const m=Math.max(0,Math.min(q.route.length-1.01,p)),i=Math.floor(m),f=m-i,A=q.route[i],B=q.route[i+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]}
+   const long=q.court?16:24,s=q.court?.7:1.05,at=p=>{const m=Math.max(0,Math.min(q.route.length-1.01,p)),i=Math.floor(m),f=m-i,A=q.route[i],B=Rune.jumps(A,q.route[i+1])?A:q.route[i+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]}
    const pt=i=>{const [u,v]=at(q.p+i*.12*s),sw=.16*Math.sin(k*7-i*.33)*Math.min(1,i/5);return [u+Math.cos(w.yaw)*sw,.95+.22*Math.sin(k*5-i*.3),v+Math.sin(w.yaw)*sw]}
    wyrm(pt,w.yaw,s,long,dt,.8)
    G.shade(x,z,.5,.35)

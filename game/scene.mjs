@@ -40,8 +40,8 @@ const WATER=[['#0b3440','#2f7f80','#9cc4dc','#46687a'],['#0f2b36','#3f6f74','#a8
 export function createScene(G,scene,lights){
  const {put,pooled,spark,root,gpu,uTime}=G
  let bio=BIOMES[3],ground,groundKey=''
- function bake(roads,map){
-  const key=map+[...roads].sort().join('|');if(key===groundKey)return;groundKey=key
+ function bake(roads,map,shut=new Map()){
+  const key=map+[...roads].sort().join('|')+'/'+shut.size;if(key===groundKey)return;groundKey=key
   const D=gpu?72:5,W=17*D,H=11*D,rgb=new Uint8Array(W*H*4),nor=new Uint8Array(W*H*4),emi=new Uint8Array(W*H*4),hgt=new Float32Array(W*H)
   const has=(x,z)=>roads.has(x+','+z),[gr,gg,gb]=bio.ground,[rr,rg,rb]=bio.road,S=bio.slab,soft=1-S
   function roadDist(x,z){
@@ -52,6 +52,14 @@ export function createScene(G,scene,lights){
     if(has(i+1,j))d=Math.min(d,Math.hypot(x-Math.min(i+1,Math.max(i,x)),z-j))
     if(has(i,j+1))d=Math.min(d,Math.hypot(x-i,z-Math.min(j+1,Math.max(j,z))))
    }
+   return d
+  }
+  // Lava and water: how far a point lies inside, measured to the nearest dry tile. 0 on dry ground.
+  const wet=(x,z)=>{const k=shut.get(Math.round(x)+','+Math.round(z));return k==='lava'||k==='water'},lakes=[...shut.values()].some(k=>k!=='hedge')
+  function depth(x,z){
+   if(!lakes||!wet(x,z))return 0
+   const cx=Math.round(x),cz=Math.round(z);let d=1
+   for(let v=cz-1;v<=cz+1;v++)for(let u=cx-1;u<=cx+1;u++)if(!wet(u,v)&&u>-1&&u<17&&v>-1&&v<11)d=Math.min(d,Math.hypot(Math.max(0,Math.abs(x-u)-.5),Math.max(0,Math.abs(z-v)-.5)))
    return d
   }
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
@@ -71,6 +79,20 @@ export function createScene(G,scene,lights){
    rgb[k+2]=Math.min(255,road*rb*r+(1-road)*gb*g);rgb[k+3]=255
    if(bio.hot){const e=Math.min(1,hot*1.1);emi[k]=bio.hot[0]*e;emi[k+1]=bio.hot[1]*e*e;emi[k+2]=bio.hot[2]*e*e}
    emi[k+3]=255
+   const deep=depth(x,z);if(deep>0){
+    const m=smooth(.03,.13,deep+(fine-.5)*.09),lava=shut.get(Math.round(x)+','+Math.round(z))==='lava',shore=m*(1-smooth(.1,.3,deep))
+    if(lava){
+     const [crack,id]=cells(x*1.7+n*1.6,z*1.7+fine*.5),glow=Math.min(1,(1-smooth(.02,.2,crack))*.95+smooth(.55,.8,f2(x*.9+9,z*.9))*.45+shore*.5)*m
+     rgb[k]=rgb[k]*(1-m)+m*(38+30*id*fine);rgb[k+1]=rgb[k+1]*(1-m)+m*(20+12*fine);rgb[k+2]=rgb[k+2]*(1-m)+m*(18+10*fine)
+     emi[k]=Math.max(emi[k]*(1-m),255*glow);emi[k+1]=Math.max(emi[k+1]*(1-m),120*glow*glow);emi[k+2]=Math.max(emi[k+2]*(1-m),22*glow*glow*glow)
+     hgt[j*W+i]=hgt[j*W+i]*(1-m)+m*(crack*.5-.3)
+    }else{
+     const wave=f2(x*2.6+n*2,z*5.2),foam=smooth(.66,.74,wave)*.35+shore*.5
+     rgb[k]=rgb[k]*(1-m)+m*(8+18*wave+120*foam);rgb[k+1]=rgb[k+1]*(1-m)+m*(44+42*wave+120*foam);rgb[k+2]=rgb[k+2]*(1-m)+m*(78+60*wave+110*foam)
+     emi[k]*=1-m;emi[k+1]=emi[k+1]*(1-m)+m*10;emi[k+2]=emi[k+2]*(1-m)+m*24
+     hgt[j*W+i]=hgt[j*W+i]*(1-m)+m*(wave*.6-.4)
+    }
+   }
   }
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
    const at=(u,v)=>hgt[Math.min(H-1,Math.max(0,v))*W+Math.min(W-1,Math.max(0,u))]
@@ -159,7 +181,7 @@ export function createScene(G,scene,lights){
   bio.sea.forEach((c,i)=>su['c'+i].value.set(c));su.gain.value=bio.gain
  }
  function build(g,yaw){
-  G.use(0);G.wipe(0);G.turned=false;apply(g.map);bake(g.pathSet||Rune.pathSet,g.map)
+  G.use(0);G.wipe(0);G.turned=false;apply(g.map);bake(g.pathSet||Rune.pathSet,g.map,g.barred)
   G.turned=g.map===1
   put('stone','box',8,-.66,5,17.7,1.24,11.7,bio.cliff,{lay:1})
   let seed=91+g.map*7;const r=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -179,12 +201,21 @@ export function createScene(G,scene,lights){
    const cs=Math.cos(yaw),sn=Math.sin(yaw)
    G.model('gate',gx,.0,z,.86,{ry:yaw})})
   hearth.position.set(gx?7.3:-7.3,1.1,0)
-  G.turned=false;spots(g);G.turned=g.map===1;keep(g);G.turned=false
+  G.turned=false;spots(g);hedges(g);G.turned=g.map===1;keep(g);G.turned=false
   for(const q of g.routes)for(let k=2;k<q.length-1;k+=4){
-   const [x,z]=q[k],[u,v]=q[k+1],a=Math.atan2(u-x,v-z)
+   const [x,z]=q[k],[u,v]=q[k+1],a=Math.atan2(u-x,v-z);if(Rune.jumps(q[k],q[k+1]))continue
    for(const d of [-1,1])put('glow','box',x+d*.09*Math.cos(a),.02,z-d*.09*Math.sin(a),.045,.02,.24,bio.arrow,{ry:a-d*.78,k:.7})
   }
   if(g.map>=3&&!g.detour)for(const z of [0,10])for(let x=1;x<6;x++)put('glow','box',x,.02,z,.4,.02,.045,bio.arrow,{k:.8})
+ }
+ // Thorn hedges fill the tiles where nothing can be built.
+ function hedges(g){
+  for(const [key,kind] of g.barred||[])if(kind==='hedge'){
+   const [x,z]=key.split(',').map(Number),s=x*5.3+z*2.9
+   G.model('dead',x,-.12,z,.6,{ry:s,h:.62,ink:'#5a6a50'})
+   for(let i=0;i<9;i++){const a=s+i*.7,r=.12+.24*h2(x+i,z),u=x+Math.cos(a)*r,v=z+Math.sin(a)*r;put('hide','claw',u,-.03,v,.75+.25*h2(z,i),.55+.4*h2(i,x),.75,['#4a7a34','#5f9440','#3c6430'][i%3],{ord:'YXZ',ry:a*1.7,lay:5})}
+   for(let i=0;i<4;i++){const a=s+i*1.6;put('glow','orb',x+Math.cos(a)*.3,.2+.16*h2(i,z+x),z+Math.sin(a)*.3,.075,.075,.075,'#ff5a8a',{k:1.5})}
+  }
  }
  // Special tiles stay readable with or without a tower on them.
  function spots(g){
@@ -202,6 +233,13 @@ export function createScene(G,scene,lights){
     if(!g.towers.some(t=>t.x===x&&t.y===z))put('glow','shard',x,.42+.04*Math.sin(G.clock*1.7),z,.16,.36,.16,c,{ry:G.clock,k:1.5})}
    else if(f.kind==='spring'){put('ice','tube',x,.03,z,.82,.03,.82,'#4fa8c0');pooled(x,z,.75,'#58d8ff',.5*b);if(!G.quiet&&Math.random()<dt*3)spark(x+R(.3),.08,z+R(.3),0,R(.4,.2),0,1.1,.07,.02,'#a8f0ff',2.4)}
   }
+  // Portals: enemies vanish in one and step out of the other.
+  for(const r of g.routes)for(let i=1;i<r.length;i++)if(Rune.jumps(r[i-1],r[i]))for(const [[x,z],c,way] of [[r[i-1],'#8a4cff',1],[r[i],'#e08aff',-1]]){
+   pooled(x,z,1.15,c,.9);for(let n=0;n<3;n++){const f=(G.clock*.5*way+n/3)%1,q=(f+1)%1;put('glow','ring',x,.05+.02*n,z,1.05-.8*q,1.05-.8*q,.3,c,{rx:Math.PI/2,k:.5+1.6*q})}
+   for(let n=0;n<6;n++){const a=G.clock*1.4*way+n*1.047;put('glow','shard',x+Math.cos(a)*.5,.3+.14*Math.sin(G.clock*2+n),z+Math.sin(a)*.5,.06,.2,.06,c,{ry:a,k:2.2})}
+   if(!G.quiet&&Math.random()<dt*6)spark(x+R(.35),.1,z+R(.35),0,R(1.4,.8),0,R(.8,.4),.1,.02,c,3)
+  }
+  if(!G.quiet)for(const [key,kind] of g.barred||[])if(kind==='lava'&&Math.random()<dt*.35){const [x,z]=key.split(',').map(Number);spark(x+R(.4),.05,z+R(.4),R(.2),R(1.3,.6),R(.2),R(1.4,.6),.09,.02,'#ff8a30',4)}
   hearth.intensity=9+1.2*Math.sin(G.clock*9)+.8*Math.sin(G.clock*23)
   if(ground)ground.material.emissiveIntensity=2.4+.5*Math.sin(G.clock*1.1)
   const w=g.wave+(g.active?0:1),gx=g.map===1?16:0

@@ -1,6 +1,6 @@
 // Regeln von 6.0: Stufe II, Bastionen, Stoffe, Erwachen. Jede Mechanik muss mindestens einmal auftreten.
 require('../game/game.js');const R=Rune,bad=[],seen={}
-function setup(gov,ids,wave,seed,age,map=2,lv=3){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
+function setup(gov,ids,wave,seed,age,map=2,lv=3){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}g.wish('ultimate')
  // dicht nebeneinander, dort wo der Weg am nächsten ist
  const near=(x,y,r)=>[...g.pathSet].filter(q=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<r}).length,c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y))c.push([near(x,y,2),x,y]);c.sort((a,b)=>b[0]-a[0])

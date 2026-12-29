@@ -1,7 +1,7 @@
 require('../game/game.js')
 const names=['Siege Crossbow','Drill Hall','Magma Cannon','Hellmouth','Frost Lance','Deep Cold','Tempest Spire','Plague Cauldron','Void Prism','Avalanche','Great Wall','Sanctum','Crypt','Cyclone']
 for(const n of names){const gov=Rune.govs.find(v=>Rune.roster[v[1]].some(t=>t.name===n))
- for(const [pure,wv,seed] of [[0,7,3],[1,7,3],[0,17,5],[0,19,5]]){let g=new Rune.Game(gov);g.seed=seed;Rune.setupMap(g,2);g.training=true;g.gold=1e6;g.wood=9;g.wave=wv
+ for(const [pure,wv,seed] of [[0,7,3],[1,7,3],[0,17,5],[0,19,5]]){let g=new Rune.Game(gov);g.seed=seed;Rune.setupMap(g,2,1);g.training=true;g.gold=1e6;g.wood=9;g.wave=wv
  const t=g.types.find(t=>t.name===n);g.wish('hall:'+gov[1],[t.id,g.hallOffer(gov[1]).find(a=>a.id!==t.id).id])
  const c=[];for(let y=0;y<9;y++)for(let x=2;x<11;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');k+=Math.hypot(a-x,b-y)<2}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0])
  if(wv===7&&!pure)console.log('##',n)

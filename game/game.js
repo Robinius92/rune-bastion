@@ -57,7 +57,7 @@ function basePressure(g,w){
  const [a,x]=curve20[i-1],[b,y]=curve20[i]
  const curve=x+(y-x)*(w-a)/(b-a)
  const ramp=Math.min(1,Math.max(0,(w-3)/10))
- const zone=[.75,.78,.72,1.5,.83,1.09,1.09,1.02][g.map||0]
+ const zone=(g.land>1?JSON.parse(globalThis.ZONE||'null')||[.75,.78,.9,1.3,.8,.85,.75,1]:[.75,.78,.72,1.5,.83,1.09,1.09,1.02])[g.map||0]
  const normal=1+(curve-1)*(g.adventure?1:.86)*zone*(1+ramp*Math.max(0,w-16)*.013)
  const late=Math.max(0,w-16)/23
  return normal*(1+ramp*(.19+late*.26)+.10*Math.max(0,1-Math.abs(w-9)/6))*(g.veteran?1.09-.045*ramp+.015*late:1)
@@ -176,7 +176,7 @@ function troop(w,i,total,th,extra=0,final=w%LAST===0){
  return {champion,kind}
 }
 function waveInfo(w,g){
- if(g&&!bossWave(g,w)){const t=themeFor(g,w);return (t.both?'Both gates':routeFor(w,0)!==routeFor(w,1)?'Both gates':routeFor(w,0)?'South gate':'North gate')+' · '+t.name}
+ if(g&&!bossWave(g,w)){const t=themeFor(g,w);return (t.both?'Both gates':routeFor(w,0)!==routeFor(w,1)?'Both gates':routeFor(w,0)?'South gate':'North gate')+' · '+t.name+(shipsIn(g,w)?' + Longships':'')}
  const lane=routeFor(w,0)!==routeFor(w,1)?'Both gates':routeFor(w,0)?'South gate':'North gate';
  return lane+' · '+(w%4===0&&w>=10?'Flyers':w%3===0?'Armored':w%7===0?'Shadow':'Raiders')+(w%5===0?' + Boss':'');
 }
@@ -193,12 +193,12 @@ const maps=[routes,routes.map(route=>route.map(([x,y])=>[COLS-1-x,y])),[1,9].map
 const regions=[
  ['Twin Gates','Two long lanes merge into a shared final stretch.','#749d55','#d7b17d','#217254'],
  ['Westwatch','Mirrored lanes in golden autumn. The castle lies to the east.','#8c9452','#e1b172','#d27432'],
- ['Serpent Pass','Tight turns along the edges. Cover flyers on both sides.','#5d9882','#d5c693','#237569'],
- ['Ember Gorge','The lanes cross in a lava basin. Build at the crossing and guard both exits.','#724653','#f19b59','#fe6326'],
- ['Fjordwatch','Two icy lanes with long turns. They meet only at the castle.','#7aaabd','#e7f7ff','#35759c'],
- ['Thorn Spiral','Both gates merge early. Area damage shines on the shared spiral. Enemies move 12% faster here.','#397c67','#e0c782','#84d257'],
- ['Twin Coil','Two long lanes circle the field and coil around the center in opposite directions. Between the lanes, a tower fires at both streams.','#5b4a78','#d9b8ff','#8a5cff'],
- ['The Labyrinth','The longest march. Both lanes weave across the whole board and meet again and again. Small islands, many sides.','#7a6a48','#f0d39a','#d8963c']
+ ['Serpent Pass','Both lanes wind through tight bends. Ground troops slow down in every bend and bunch up there.','#5d9882','#d5c693','#237569'],
+ ['Ember Gorge','The lanes cross, then share a causeway through a lava lake. Out there, only four islands can carry a tower.','#724653','#f19b59','#fe6326'],
+ ['Fjordwatch','Two icy lanes that meet only at the castle. In some waves longships sail up the fjord between them. Sink one and its whole crew drowns.','#7aaabd','#e7f7ff','#35759c'],
+ ['Thorn Spiral','Both gates merge early. Thorn hedges leave little room to build, but there are five runestones. Enemies move 12% faster here.','#397c67','#e0c782','#84d257'],
+ ['Twin Coil','Two streams circle the field in opposite directions. At the end of the ring a portal throws them into the center.','#5b4a78','#d9b8ff','#8a5cff'],
+ ['The Labyrinth','The longest march. Armored troops and bosses take every loop. All others take a shorter way and skip the last one.','#7a6a48','#f0d39a','#d8963c']
 ]
 // Difficulty shown when picking a map: simulated Veteran win rate in %, in the order of regions. After new measurements only change these numbers.
 const mapWins=[67,72,72,75,69,72,66,64]
@@ -209,10 +209,13 @@ function trace(points){
  for(const [a,b] of points.slice(1))while(x!==a||y!==b){if(x!==a)x+=Math.sign(a-x);else y+=Math.sign(b-y);r.push([x,y])}
  return r
 }
-function landscape(i,detour){
+// 6.5: six maps have a new road. Runs saved before that keep the old one (land 1).
+const jumps=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>1
+function landscape(i,detour,land=2){
  const lanes=[0,1].map(side=>{
  const entry=[[0,1],...(detour?[[1,1],[1,0],[5,0],[5,1]]:[])]
- const bends=i===6?[[14,1],[14,9],[6,9],[6,4],[12,4],[12,6],[3,6],[3,5],[0,5]]:
+ if(land>1&&i===6)return [...trace([...entry,[14,1],[14,9],[4,9]]),...trace([[12,3],[6,3],[6,5],[0,5]])].map(([x,y])=>[x,side?ROWS-1-y:y]) // through a portal
+ const bends=land>1&&i===3?[[10,1],[10,9],[15,9],[15,5],[0,5]]:i===6?[[14,1],[14,9],[6,9],[6,4],[12,4],[12,6],[3,6],[3,5],[0,5]]:
  i===7?[[4,1],[4,9],[8,9],[8,1],[12,1],[12,9],[16,9],[16,5],[0,5]]:
  i===3?[[8,1],[8,7],[15,7],[15,5],[0,5]]:
  i===4?[[7,1],[7,3],[11,3],[11,0],[16,0],[16,4],[0,4],[0,5]]:
@@ -222,23 +225,42 @@ function landscape(i,detour){
  if(i===5)for(const r of lanes)r.push(...trace([[12,5],[16,5],[16,10],[8,10],[8,6],[3,6],[3,5],[0,5]]).slice(1))
  return lanes
 }
+const oldMaps=[...maps]
+for(let i=3;i<8;i++)oldMaps.push(landscape(i,false,1))
+maps[2]=[0,1].map(side=>trace([[0,1],[2,1],[2,3],[4,3],[4,0],[6,0],[6,3],[8,3],[8,0],[10,0],[10,3],[12,3],[12,1],[15,1],[15,5],[0,5]]).map(([x,y])=>[x,side?ROWS-1-y:y]))
 for(let i=3;i<8;i++)maps.push(landscape(i,false))
-function setupMap(g,i=0){
+// The Labyrinth has a short way as well: it leaves out the last loop. Armored troops and bosses take the long one.
+const shortWay=detour=>[0,1].map(side=>trace([[0,1],...(detour?[[1,1],[1,0],[5,0],[5,1]]:[]),[4,1],[4,9],[8,9],[8,1],[16,1],[16,5],[0,5]]).map(([x,y])=>[x,side?ROWS-1-y:y]))
+// Fjordwatch: longships sail up the fjord between the lanes.
+const fjord=trace([[16,5],[0,5]])
+const shipsIn=(g,w)=>g?.map===4&&g.land>1&&w>=7&&w%3===1&&!bossWave(g,w)
+// Serpent Pass: ground troops slow down in every bend.
+const bends=new Set(maps[2].flatMap(r=>r.filter((p,i)=>i&&i<r.length-1&&r[i-1][0]!==r[i+1][0]&&r[i-1][1]!==r[i+1][1])).map(p=>p.join()))
+// Tiles beside the road where nothing can be built.
+const barriers={hedge:'Thorn hedge. Nothing can be built here.',lava:'Lava. Only the islands can carry a tower.',water:'The fjord. Longships sail here.'}
+const islands=[[3,4,'rune'],[7,4,'high'],[5,6,'high'],[8,6,'rune']]
+const barred=[,,,new Map(),new Map(),new Map()]
+for(let x=2;x<10;x++)for(const y of [3,4,6,7])if(!islands.some(p=>p[0]===x&&p[1]===y))barred[3].set(x+','+y,'lava')
+for(let x=1;x<COLS;x++)barred[4].set(x+',5','water')
+const noGround=new Map(),barredOn=(map,land=2)=>land>1&&barred[map]||noGround
+function setupMap(g,i=0,land=2){
  if(!maps[i])i=0
- g.map=i;g.routes=i>=3&&g.detour?landscape(i,true):maps[i]
+ g.map=i;g.land=land;g.routes=i>=3&&g.detour?landscape(i,true,land):(land>1?maps:oldMaps)[i]
  g.pathSet=new Set(g.routes.flat().map(p=>p.join(',')))
+ g.shortcut=i===7&&land>1?shortWay(g.detour):null;g.barred=barredOn(i,land)
 }
 // Special tiles: the same five places on every run of a map. Two are high ground, two are runestones, one is a spring.
 const fieldKinds={
  high:{name:'High ground',text:'Combat towers here see 25% further.',mark:'▲',color:'#e8d2a0'},
  rune:{name:'Runestone',text:'towers here deal 30% more damage.',mark:'✦',color:'#ffd86a'},
  spring:{name:'Mana spring',text:'Combat towers here attack 20% faster.',mark:'≈',color:'#7fe0ff'}}
-const fieldPlaces=[]
-function fieldsOf(map){
- if(fieldPlaces[map])return fieldPlaces[map]
- const lanes=maps[map].flat(),all=map>=3?[...lanes,...landscape(map,true).flat()]:lanes,taken=new Set(all.map(p=>p.join())),free=[]
+const fieldPlaces=[[],[],[]]
+function fieldsOf(map,land=2){
+ if(fieldPlaces[land][map])return fieldPlaces[land][map]
+ if(land>1&&map===3)return fieldPlaces[land][map]=[...islands,[12,3,'spring']].map(([x,y,kind])=>({x,y,kind}))
+ const lanes=(land>1?maps:oldMaps)[map].flat(),all=map>=3?[...lanes,...landscape(map,true,land).flat()]:lanes,shut=barredOn(map,land),taken=new Set(all.map(p=>p.join())),free=[]
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-  if(taken.has(x+','+y)||(map===1?x>COLS-3:x<2))continue
+  if(taken.has(x+','+y)||shut.has(x+','+y)||(map===1?x>COLS-3:x<2))continue
   const near=lanes.filter(([a,b])=>Math.hypot(a-x,b-y)<=2.6).length,wide=lanes.filter(([a,b])=>Math.hypot(a-x,b-y)<=3.6).length
   if(near>1)free.push({x,y,near,wide,spin:roll(4242+map,y*COLS+x)})
  }
@@ -252,8 +274,12 @@ function fieldsOf(map){
  // High ground pays off a step back from the road, runes and springs sit at good but not perfect corners.
  const high=f=>(f.wide-f.near)/far+f.spin*.35-Math.abs(f.near/top-.55),good=f=>-Math.abs(f.near/top-.74)*2+f.spin*.5
  take('high',high);take('rune',good);take('spring',good);take('high',high);take('rune',good)
- return fieldPlaces[map]=out
+ // Thorn Spiral: little room to build, but every special tile is a runestone.
+ if(land>1&&map===5)for(const f of out)f.kind='rune'
+ return fieldPlaces[land][map]=out
 }
+{const spots=new Set(fieldsOf(5).map(f=>f.x+','+f.y)),road=new Set([...maps[5],...landscape(5,true)].flat().map(p=>p.join()))
+ for(let x=1;x<COLS;x++)for(let y=0;y<ROWS;y++){const k=x+','+y;if((x*7+y*5+(x*y)%3)%3===0&&!road.has(k)&&!spots.has(k))barred[5].set(k,'hedge')}}
 // Extra rules a Governor earns by winning. Each level keeps all the ones before it.
 const ascents=[
  ['Hardened','Enemies have 10% more health.'],
@@ -1072,7 +1098,7 @@ const poisoned=e=>e.tox>e.max*.003
 function infect(e,d,by){if(e.mech)return;e.tox=(e.tox||0)+d*potency;if(by)e.toxBy=by}
 // Position on a route that lies closest to a spot, searched near p.
 function nearest(route,x,y,p){let b=p,d=99;for(let q=Math.max(0,p-3.2);q<=Math.min(route.length-1.01,p+3.2);q+=.2){const i=Math.floor(q),f=q-i,[a,c]=route[i],[u,v]=route[i+1],n=Math.hypot(a+(u-a)*f-x,c+(v-c)*f-y);if(n<d){d=n;b=q}}return b}
-const spotOn=(route,p)=>{p=Math.max(0,Math.min(route.length-1.001,p));const i=Math.floor(p),f=p-i,[x,y]=route[i],[u,v]=route[i+1];return {x:x+(u-x)*f,y:y+(v-y)*f}}
+const spotOn=(route,p)=>{p=Math.max(0,Math.min(route.length-1.001,p));const i=Math.floor(p),f=p-i,[x,y]=route[i],[u,v]=route[i+1];if(jumps(route[i],route[i+1]))return f<.5?{x,y}:{x:u,y:v};return {x:x+(u-x)*f,y:y+(v-y)*f}}
 const toughness=[1,1.6,2.4]
 function crack(e,[p,s]){e.exposure=Math.max(e.exposure||0,p);e.fracture=Math.max(e.fracture||0,s)}
 
@@ -1142,7 +1168,7 @@ constructor(gov,veteran=false){
 // Which elements the two runestones favour is drawn per run, always from the Governor's own four.
 get fields(){
  const own=this.gov.slice(1,5),a=Math.floor(roll(this.seed,7001)*4),b=(a+1+Math.floor(roll(this.seed,7002)*3))%4;let n=0
- return fieldsOf(this.map).map(f=>f.kind==='rune'?{...f,el:own[n++?b:a]}:f)
+ return fieldsOf(this.map,this.land).map(f=>f.kind==='rune'?{...f,el:own[n++%2?b:a]}:f)
 }
 fieldAt(x,y){return this.fields.find(f=>f.x===x&&f.y===y)}
 fieldText(f){return f.kind==='rune'?f.el+' '+fieldKinds.rune.text:fieldKinds[f.kind].text}
@@ -1237,7 +1263,7 @@ wish(id,choice){
  const [kind,el]=id.split(':')
  if(kind==='school')this.unlocked.push(el)
  else if(kind==='hall')this.halls.push(el)
- else if(kind==='path'){this.detour=true;setupMap(this,this.map);this.blocks=[];for(const t of this.towers)this.deploy(t)}
+ else if(kind==='path'){this.detour=true;setupMap(this,this.map,this.land);this.blocks=[];for(const t of this.towers)this.deploy(t)}
  else this.wishes.push(id)
  if(kind==='champion'&&this.active)this.callChampion()
  return true
@@ -1278,6 +1304,7 @@ buildError(id,x,y){
  if(this.done)return 'Game over'
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=COLS||y<0||y>=ROWS)return 'Outside the map'
  if(this.pathSet.has(x+','+y))return 'Cannot build on the path'
+ if(this.barred.has(x+','+y))return barriers[this.barred.get(x+','+y)].split('.')[0]+': no room to build'
  if(this.towers.some(t=>t.x===x&&t.y===y))return 'Tile already occupied'
  return this.purchaseError(t)
 }
@@ -1850,6 +1877,7 @@ post(t){
 deploy(t){if(!t?.stand)return;const own=t.x+COLS*t.y;this.blocks=this.blocks.filter(b=>b.from!==own);for(let i=this.crewOf(t);i>0;i--)this.post(t)}
 // What stands in the way of an enemy right now.
 barrier(e){
+ if(e.ship)return null
  const i=Math.floor(e.p),f=e.p-i,n=e.route[i+1];if(!n||f<.42)return null
  return this.blocks.find(b=>b.hp>0&&b.x===n[0]&&b.y===n[1]&&(!b.guard||!e.steady&&b.held<(b.crowd||2)))||this.statues?.find(a=>a!==e&&a.p>e.p&&distance(a,e)<.62)||null
 }
@@ -2146,20 +2174,28 @@ spawn(){
  const th=themeFor(this,this.wave),pact=this.pact,w=this.wave,i=this.spawnCount,boss=bossWave(this,w)&&i===this.total-1
  const final=finalWave(this,w),group=squad(w,i,this.total,th.pure||w>3&&!bossWave(this,w)?th:null,pact==='captains',final),kind=boss?'boss':group.kind,champion=!boss&&group.champion
  const route=this.routes[th.both?i%2:routeFor(w,i)]
+ const lane=this.routes.indexOf(route),way=this.shortcut&&kind!=='armor'&&kind!=='boss'?this.shortcut[lane]:route
+ if(shipsIn(this,w)&&i%8===4)return this.launch(w,i,th)
  const guard=champion?Math.min(2.5,1.42+.055*w):1
  let hp=Math.round(soldier(this,w)*guard*(boss?(final?11:10):kind==='armor'?1.4:kind==='air'?.8:1)*(th.hp||1)*(pact==='hide'?1.45:1)*(this.rule(1)?1.1:1)*(this.rule(8)?1.1:1)*(boss&&this.rule(2)?1.25:1)*(final&&boss&&this.rule(8)?1.5:1))
  const extra=champion?'':th.role==='Drummer'&&i%th.every===2?'Drummer':th.role==='Carrier'&&i%Math.floor(this.total/4)===2?'Carrier':''
  const role=extra||(boss?'':champion&&final?'Shield':champion&&w>=6?['Shield','Berserker','Ward','Healer','Elemental'][w%5]:!th.pure&&(i%5===2||this.veteran&&w>=18&&i%5===4)?roleFor(w===28&&this.veteran&&i%5===4?29:w):'')
  const speed=((boss?.68:kind==='air'?1.65:1.23)+w*.011)*(this.map===5?1.12:1)*(this.relics.includes(7)?.92:1)*(extra==='Carrier'?.8:th.speed||1)*(pact==='haste'?1.35:1)*(this.rule(4)?1.06:1)
  if(extra==='Carrier')hp=Math.round(hp*2.6)
- this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,no:boss?bossesAt(this,w)[0]:0,armor:boss?(bossesAt(this,w)[0]===1?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.2)*(th.gold||1)*(extra==='Carrier'?4:1)))})
+ this.enemies.push({w,regen:th.regen||0,steady:!!th.steady&&!this.trait('thaw'),push:this.trait('push'),numb:this.trait('numb'),wet:this.clock<this.trait('rainStart')?6:0,warded:!!th.warded,mech:!!th.mech&&!this.trait('rust'),veiled:!!th.veiled,id:++this.id,kind,champion,hp,max:hp,no:boss?bossesAt(this,w)[0]:0,armor:boss?(bossesAt(this,w)[0]===1?1:3):kind==='armor'?1:kind==='shadow'?2:0,role,route:way,age:0,grit:0,x:route[0][0],y:route[0][1],p:0,speed,slow:0,stun:0,tox:0,poisonTime:0,reward:Math.max(1,Math.round(boss?65+w*.6:(8+w*.2)*(th.gold||1)*(extra==='Carrier'?4:1)))})
  this.spawnCount++
  if(boss&&bossesAt(this,w).length>1){const twin=this.enemies.at(-1);twin.hp=twin.max=Math.round(hp*.62);const r=this.routes.find(r=>r!==route);this.enemies.push({...twin,no:bossesAt(this,w)[1],id:++this.id,route:r,x:r[0][0],y:r[0][1]})}
+}
+// A longship: slow, sturdy, and the whole crew goes down with it.
+launch(w,i,th){
+ const crew=3,hp=Math.round(soldier(this,w)*2.6*(this.rule(1)?1.1:1)*(this.rule(8)?1.1:1))
+ this.enemies.push({w,id:++this.id,kind:'armor',armor:0,champion:false,ship:true,crew,steady:true,push:0,numb:0,wet:0,hp,max:hp,no:0,role:'Longship',route:fjord,age:0,grit:0,x:fjord[0][0],y:fjord[0][1],p:0,speed:.45*(this.rule(4)?1.06:1),slow:0,stun:0,tox:0,poisonTime:0,reward:Math.round((8+w*.2)*3)})
+ this.spawnCount++
 }
 child(e){
  if(this.enemies.length>=70)return
  const hp=Math.max(1,Math.round(e.max*(e.kind==='boss'?.065:.28)))
- this.enemies.push({...e,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,agents:null,cold:0,ice:false,lingered:0,gusts:null,gustRest:0,buoy:false,flung:0,runes:0,runeRest:0,again:0,thrown:0,tossed:0,deja2:0,recent:0,volts:0,voltTime:0,voltPool:0,voltRest:0,brewed:0,melted:0,plate:0,bait:0,panic:0,sides:null,crossed:0,ringed:0,anchor:0,leash:0,judged:0,offered:0,lit:0,focal:0,panicked:false,last:0,fallen:false,torch:0,fuel:0,cuts:null,seal:null,sealRest:0,bubble:0,pops:0,plates:0,shade:0,light:0,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
+ this.enemies.push({...e,ship:false,crew:0,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,verdict:0,stone:false,torn:0,agents:null,cold:0,ice:false,lingered:0,gusts:null,gustRest:0,buoy:false,flung:0,runes:0,runeRest:0,again:0,thrown:0,tossed:0,deja2:0,recent:0,volts:0,voltTime:0,voltPool:0,voltRest:0,brewed:0,melted:0,plate:0,bait:0,panic:0,sides:null,crossed:0,ringed:0,anchor:0,leash:0,judged:0,offered:0,lit:0,focal:0,panicked:false,last:0,fallen:false,torch:0,fuel:0,cuts:null,seal:null,sealRest:0,bubble:0,pops:0,plates:0,shade:0,light:0,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
 }
 hurt(e,d){
  if(e.veiled)e.seen=1.5
@@ -2270,7 +2306,7 @@ strike(t,e,d,main=true){
  else if(t.element==='Storm')this.charge(t,e,main)
 }
 // Slow, wading and wet do not multiply: the strongest counts, being soaked comes on top.
-pace(e){return Math.min(e.slow?.55-this.trait('slowDeep'):1,e.wading>0?1-e.wade:1)*(e.wet>0&&!e.steady?(.85-this.trait('wetSlow'))*(e.kind!=='air'&&this.current?.[Math.round(e.x)+','+Math.round(e.y)]?drift:1):1)}
+pace(e){return (this.map===2&&this.land>1&&e.kind!=='air'&&!e.steady&&bends.has(Math.round(e.x)+','+Math.round(e.y))?.7:1)*Math.min(e.slow?.55-this.trait('slowDeep'):1,e.wading>0?1-e.wade:1)*(e.wet>0&&!e.steady?(.85-this.trait('wetSlow'))*(e.kind!=='air'&&this.current?.[Math.round(e.x)+','+Math.round(e.y)]?drift:1):1)}
 raiseUp(e,time,d,by){e.ground=e.kind;e.kind='air';e.lift=time*(1+this.trait('aloft'))*grit(e);e.high=e.lift;e.grit=(e.grit||0)+1;e.drop=d;e.dropBy=by;e.buoy=false}
 sees(t,e){return e.bare>0||!(e.veiled&&!(e.revealed||e.seen>0)&&!t.reveal&&distance(t,e)>1.7)&&!(e.role==='Cloak'&&!e.revealed&&!e.morph&&e.age<5&&!t.reveal)}
 dragon(route,d,from,bites=1){const p=route.length-1.05;this.effects.push({kind:'dragon',route,p,left:60,age:0,next:.2,bites,hit:[],d,from,...spotOn(route,p)})}
@@ -2656,6 +2692,7 @@ tick(dt){
   this.source=null;this.casts.push({rain:true,el:t.element,also:t.hybrid,x:q.x,y:q.y,r:t.rain[0],age:0})
  }
  if(this.storms?.length)this.storms=this.storms.filter(q=>q.left>0)
+ if(this.barred.size&&this.blocks.length)this.blocks=this.blocks.filter(b=>!this.barred.has(b.x+','+b.y))
  if(this.blocks.length)this.holdLine(dt)
  if(this.effects.length)this.travel(dt)
  this.spawnTimer-=dt
@@ -2731,9 +2768,9 @@ tick(dt){
    e.escaped=true;if(e.role==='Carrier')continue
    const leak=e.role||({normal:'Raiders',armor:'Armored',air:'Flyers',boss:'Boss',shadow:'Shadow'})[e.kind]
    this.leaks[leak]=(this.leaks[leak]||0)+1;if(e.kind!=='boss'&&this.wardLeft>0){this.wardLeft--;const w=this.towers.find(t=>t.wrath);if(w){this.source=w;for(const a of this.enemies)if(alive(a))this.hurt(a,a.max*(a.kind==='boss'?.02:w.wrath));this.source=null}continue}
-   this.lives-=e.kind==='boss'?(finalWave(this,this.wave)&&!this.endless?this.lives:5):this.pact==='glass'?3:1;continue
+   this.lives-=e.kind==='boss'?(finalWave(this,this.wave)&&!this.endless?this.lives:5):(e.crew||1)*(this.pact==='glass'?3:1);continue
   }
-  const i=Math.floor(e.p),f=e.p-i,[x,y]=e.route[i],[nx,ny]=e.route[i+1];e.x=x+(nx-x)*f;e.y=y+(ny-y)*f
+  const i=Math.floor(e.p),f=e.p-i,[x,y]=e.route[i],[nx,ny]=e.route[i+1];if(jumps(e.route[i],e.route[i+1])){e.x=f<.5?x:nx;e.y=f<.5?y:ny}else{e.x=x+(nx-x)*f;e.y=y+(ny-y)*f}
  }
  if(this.blocks.length)this.clearRubble()
  for(const t of this.towers){
@@ -2783,7 +2820,7 @@ settle(){
  if(this.wave===lastWave(this)&&!this.endless){this.done=true;this.result='won'}
 }
 }
-const plain=g=>({...g,types:null,shields:null,zones:null,slabs:null,source:null,rules:null,statues:null,pathSet:null,routes:null,preview:null,shots:[],casts:[]})
+const plain=g=>({...g,types:null,shields:null,zones:null,slabs:null,source:null,rules:null,statues:null,pathSet:null,routes:null,shortcut:null,barred:null,preview:null,shots:[],casts:[]})
 // Rebuilds a run from saved data. Tower numbers always come from the current roster.
 // Only what happened to a tower is kept from a save. Its abilities always come from the current roster.
 const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim spot zeroed rushed rushBy toned due roll surged buds rime gargs gargn turn flock beat2 honed potion ancestors'.split(' '))
@@ -2807,11 +2844,11 @@ function widen(g){
 }
 function revive(data){
  const g=Object.assign(new Game(data.gov,data.veteran),data)
- g.types=catalogFor(data.gov);setupMap(g,data.map);g.shots=[];g.casts=[];if(data.cols!==COLS)widen(g)
+ g.types=catalogFor(data.gov);setupMap(g,data.map,data.land||1);g.shots=[];g.casts=[];if(data.cols!==COLS)widen(g)
  for(const el of g.halls)g.picks[el]??=[el+3,el+4]
  g.rules=null;g.towers=g.towers.filter(t=>g.blueprint(t.id));for(const t of g.towers)g.shape(t)
  // A map may have been redrawn since the save: towers now standing on the road are paid back in full.
- g.towers=g.towers.filter(t=>{const on=g.pathSet.has(t.x+','+t.y);if(on)g.gold+=t.spent;return !on})
+ g.towers=g.towers.filter(t=>{const on=g.pathSet.has(t.x+','+t.y)||g.barred.has(t.x+','+t.y);if(on)g.gold+=t.spent;return !on})
  g.layout();return g
 }
 const copyPlan=game=>revive(JSON.parse(JSON.stringify(plain(game))))
@@ -2832,5 +2869,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)

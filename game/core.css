@@ -118,3 +118,6 @@
 /* Special tiles in the 2D view, same marks as on the map preview. */
 #board .tile[data-field]{position:relative;box-shadow:inset 0 0 0 2px var(--mark)}
 #board .tile[data-field]:not(.occupied):before{content:attr(data-field);position:absolute;inset:0;display:grid;place-items:center;color:var(--mark);font:700 clamp(12px,1.7vw,24px)/1 var(--text);text-shadow:0 1px 3px #000;pointer-events:none}
+/* Tiles where nothing can be built, 2D view. */
+#board .tile.shut{cursor:default}#board .tile.lava{background:radial-gradient(circle at 30% 60%,#ffb04a,#e2480f 45%,#7a1c08)}#board .tile.water{background:linear-gradient(170deg,#1c6aa0,#0c3c66)}#board .tile.hedge{background:repeating-linear-gradient(45deg,#9ee04a55 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,#9ee04a55 0 2px,transparent 2px 7px),#14331c}
+.ship65{display:grid;place-items:center;height:100%;font-size:18px}

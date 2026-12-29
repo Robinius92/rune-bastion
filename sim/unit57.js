@@ -1,5 +1,5 @@
 require('../game/game.js');const R=Rune,bad=[]
-function field(gov,ids,wave,seed,way,deeds,map=2,lv=3){const g=new R.Game(gov);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
+function field(gov,ids,wave,seed,way,deeds,map=2,lv=3){const g=new R.Game(gov);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}g.wish('ultimate')
  if(way!=null){g.cross=[0,1];g.walk(way);for(const d of deeds){g.cross=[d];g.walk(d)}}
  const c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');k+=Math.hypot(a-x,b-y)<2}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0])

@@ -2,7 +2,7 @@
 require('../game/game.js');const R=Rune,bad=[]
 // Zwei Gegner in Reichweite: vorn ein Bodengegner, dahinter ein Flieger. Wen trifft der Turm mit dieser Einstellung zuerst?
 function first(own,priority){
- const g=new R.Game(R.govs.find(g=>g[0]==='Zephyra'),true);R.setupMap(g,2);g.training=true;g.gold=1e6;g.wave=14;g.lives=9999
+ const g=new R.Game(R.govs.find(g=>g[0]==='Zephyra'),true);R.setupMap(g,2,1);g.training=true;g.gold=1e6;g.wave=14;g.lives=9999
  const spot=[];for(let y=0;y<11;y++)for(let x=2;x<15;x++)if(!g.pathSet.has(x+','+y))spot.push([x,y])
  for(const [x,y] of spot)if(g.build('Wind0',x,y))break
  const t=g.towers[0];g.start();for(let i=0;i<400&&g.enemies.length<2;i++)g.tick(.05)

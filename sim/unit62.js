@@ -1,6 +1,6 @@
 // Regeln von 6.1: heiße Straße (Fire), Kälte (Frost), Strömung (Water). Jede Mechanik muss mindestens einmal auftreten.
 require('../game/game.js');const R=Rune,bad=[],seen={},hit=n=>seen[n]=(seen[n]||0)+1
-function setup(name,ids,wave,seed,lv=3,map=2){const gov=R.govs.find(g=>g[0]===name),g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
+function setup(name,ids,wave,seed,lv=3,map=2){const gov=R.govs.find(g=>g[0]===name),g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}g.wish('ultimate')
  const near=(x,y,r)=>[...g.pathSet].filter(q=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<r}).length,c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y))c.push([near(x,y,2),x,y]);c.sort((a,b)=>b[0]-a[0]);const [,cx,cy]=c[0];c.sort((a,b)=>Math.hypot(a[1]-cx,a[2]-cy)-Math.hypot(b[1]-cx,b[2]-cy))
  ids.forEach((id,i)=>{const [,x,y]=c[i];if(g.build(id,x,y))for(let l=1;l<lv;l++)g.upgrade(g.towers.at(-1));else bad.push('build '+id+' '+g.buildError(id,x,y))});return g}
