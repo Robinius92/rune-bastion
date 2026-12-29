@@ -21,7 +21,7 @@ const climbed=name=>Math.min(Rune.ascents.length,(read(climbKey)||{})[name]||0)
 function unlockAscent(){
  const name=g.gov[0],all=read(climbKey)||{},now=climbed(name)
  if(g.endless||(g.ascent||0)<now||now>=Rune.ascents.length)return
- all[name]=now+1;write(climbKey,all);const a=Rune.ascents[now]
+ all[name]=now+1;write(climbKey,all);climbPick=now+1;const a=Rune.ascents[now]
  g.message=name+' reached Ascension '+(now+1)+': '+a[0]+'.';climbView()
 }
 let climbPick=0
@@ -37,7 +37,7 @@ $('medals').textContent=(read(medalKey)||[]).map(t=>'✦ '+t).join('   ')
 if(read(key))$('resume').classList.remove('hidden')
 $('resume').onclick=()=>{const data=read(key);if(!data)return;selectedGov=govs.find(a=>a[0]===data.gov[0]);mode(data.veteran);$('mapPick').selectedIndex=data.map;$('infinite').checked=data.endless;$('trial').value=data.challenge||'';$('adventure').checked=!!data.adventure;atlas();document.querySelectorAll('.gov').forEach(x=>x.classList.toggle('selected',govs[Number(x.dataset.i)]===selectedGov))
  $('train').disabled=$('play').disabled=false
- newGame(data);if(g.active){paused=true;council()}note('Save loaded.')}
+ climbPick=data.ascent||0;climbView();newGame(data);if(g.active){paused=true;council()}note('Save loaded.')}
 $('save').onclick=()=>note(checkpoint()?'Saved on this device.':'This browser blocks local saves.')
 function motionPreference(){
  return read('bastion-quiet')??(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false)
@@ -69,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=674')
+ const lib=await import('./world.mjs?v=675')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
