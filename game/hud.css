@@ -241,7 +241,7 @@ body.playing{touch-action:pan-x pan-y;height:100dvh;overflow:hidden;overscroll-b
  #choose .confirm{position:sticky;bottom:0;background:#171118;padding:10px 0 calc(4px + env(safe-area-inset-bottom));z-index:5}
  #game .hud{padding:calc(6px + var(--safeT)) 8px 0;grid-template-columns:auto minmax(0,1fr);gap:6px}
  #purse43 .stat{padding:9px 7px!important;gap:4px}#purse43 .stat span svg{width:17px;height:17px}#game #purse43 .stat:nth-child(n) b{font-size:17px}
- #game .hud .stat[role]{min-width:0;padding:4px 8px 8px}#game .hud .stat[role] b{font-size:16px}#next43{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ #game .hud .stat[role]{min-width:0;padding:4px 8px 8px}#game .hud .stat[role] b{font-size:16px}#next43{font-size:13px;white-space:normal;text-wrap:balance;max-width:100%}
  #game #nav43{position:fixed;right:8px;top:calc(var(--top,60px) + 8px);flex-direction:column;padding:2px}#game #nav43 button,#game #nav43 #prefs{min-width:44px;min-height:44px;padding:0}
  #game .fieldMessages{left:8px;transform:none;width:calc(100vw - 76px)}
  #dock43{padding:0 8px calc(8px + var(--safeB));grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}

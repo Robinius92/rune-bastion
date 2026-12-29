@@ -14,7 +14,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
@@ -38,6 +38,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 29.12.2026: Spiel ist ihm zu leicht (Veteran, Ascension 1, gewinnt meist mit 20 bis 25 Leben). Gewählt: „Zähere Gegner und neue Regeln“, nur auf Veteran
 - 29.12.2026: das lange Menü der Elemente soll eine Auswahl mit Symbolen sein, erst ein Klick öffnet die Einzelheiten
 - 28.12.2026: größere Karten und 50 Wellen, weil ihm 40 Wellen zu schnell vergehen. Er spielt immer mit Tempo 5×
 - Überlegtes Bauen muss besser abschneiden als wahlloses Mischen
@@ -62,6 +63,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.4, Veteran schwerer (29.12.2026), noch nicht live. Gilt nur für Partien, die ab 6.4 auf Veteran beginnen (`stern` am Spiel, `isStern`). Normal, Classic und laufende Partien sind unverändert
+  - Gegnerleben (`STERN`, `sternness`): 25 % mehr, ansteigend bis Welle 26, dazu ein Anstieg um weitere 35 % von Welle 34 bis 50
+  - Doppelwellen ab Welle 26 (`seconds`, `doubled`): jede Welle ohne Boss trägt eine zweite Eigenschaft. `not` schließt unpassende Paare aus, `spared` Eigenschaften, die die eigene Schule des Governors aushebeln (Arcane, Frost, Wind)
+  - Boss-Paare in Welle 15 bis 45 (`pairsOf`), je Partie aus dem Seed ausgelost. Welle 5, 10 und 50 bleiben fest
+  - Balance auf Veteran ohne Ascension, frei gewählte Schulen, simuliert: gezielt 41 % (768 Partien, vorher 69), gemischt 15 % (96, vor der Schonung einzelner Schulen, vorher 43). Je Klasse (je 64, rund ±12 Punkte): Selyra 16, Aldren 30, Morvane 34, Zephyra und Maris 39, Torvak 39, Vaelkor 42, Ilyne 45, Neressa und Aurelia 47, Bramm 53, Jinhai 59 %. Karten stehen in `mapWins` (je 96, rund ±10), Grenzen in `mapLevels` jetzt 45 und 37
+  - Die neuen Regeln allein änderten nichts messbar (68 %, 96 Partien), schwerer macht das höhere Leben
 - 6.3.4, Ascension (29.12.2026, in `main`, noch nicht live): nach einem Sieg blieb die Auswahl auf der alten Stufe stehen, nach „Continue“ sprang sie auf 0. Ohne Klick auf „+“ spielte man wieder die alte Stufe, und der Sieg öffnete nichts. Jetzt springt die Auswahl nach einem Sieg auf die neue Stufe (`unlockAscent`), „Continue“ übernimmt die Stufe der Partie (beides `game/control.js`). Die Stufen gelten weiter je Governor, Endless öffnet keine. Für Siege unterhalb der höchsten offenen Stufe gibt es nichts nachzutragen, sie sind nirgends gespeichert
 - 6.3.3 (6.3.1 bis 6.3.3 zusammen) ist auf Robins Wunsch („ok live“) seit 29.12.2026 live, gleicher Link. Geprüft: alle Mechaniken, 24 alte Spielstände aus 6.3, Touch-Bedienung, Prüfsummen der Live-Dateien
 - 6.3.3, Handy-Bedienung (29.12.2026): Karte ließ sich manchmal nicht zoomen, verschieben oder antippen. Drei Ursachen in `game/world.mjs` und `game/hud.css` behoben, alle im simulierten Handy (Chromium) nachgestellt, auf einem echten Gerät nicht geprüft
@@ -134,6 +141,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.4: Robins Eindruck steht aus. Selyra ist in der Simulation mit 16 % klar die schwächste Klasse, sie verliert meist nach Welle 35 ohne einzelne erkennbare Ursache. Ausgleich noch nicht besprochen. Ascension 1 bis 8 kommt auf 6.4 obendrauf und ist damit nicht gemessen
 - Sonne und Mond zweier Ultimates (`t.sun`, `t.moon` in `game/fx.mjs`, x=9.4) stehen noch an der Stelle der alten, kleineren Karte, nur Optik
 - 6.2 und 6.3: Robins Eindruck zur Balance steht aus. Länge und Tempo passen („länge ist ok, kein ruckeln“, 29.12.2026, am Computer). Zweites Paket mit den übrigen 17 Paaren, vor allem für Maris und Jinhai
 - Tooltip-Texte: Robins Eindruck beim Spielen steht aus
