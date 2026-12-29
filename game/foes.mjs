@@ -4,7 +4,7 @@ import {INK} from './towers.mjs'
 const PI=Math.PI
 const ROLE={Healer:'#6dff90',Shield:'#8fe4ff',Cloak:'#8a7ab0',Splitter:'#ffb672',Ward:'#c08cff',Summoner:'#d07cff',Berserker:'#ff5038',Elemental:'#ffffff',Drummer:'#ffb03a',Carrier:'#ffd84a'}
 export function createFoes(G){
- const {put,pooled,spark}=G,yaws=new WeakMap()
+ const {put,pooled,spark}=G,yaws=new WeakMap(),spots=new WeakMap()
  function rig(x,z,yaw,l,h,tint){
   const cs=Math.cos(yaw),sn=Math.sin(yaw)
   return (mat,sh,a,y,b,w,hh,d,c,o={})=>put(mat,sh,x+(a*cs+b*sn)*l,h+y*l,z+(b*cs-a*sn)*l,w*l,hh*l,d*l,c,{ord:'YXZ',tint:mat==='glow'?null:tint,...o,ry:yaw+(o.ry||0)})
@@ -19,11 +19,26 @@ export function createFoes(G){
   const c=f>.55?'#8fe05a':f>.25?'#ffc23a':'#ff5a3a',dx=w*(1-f)/2
   put('glow','box',x,y,z,w+.05,.09,.05,'#120808',{ry:ang});put('glow','box',x-dx*Math.cos(ang),y+.012,z+dx*Math.sin(ang),w*f,.055,.07,c,{ry:ang,k:1.15})
  }
+ // A longship: clinker hull, dragon head, striped sail and its crew behind a row of shields.
+ function ship(e,g,dt,ang){
+  const x=e.x,z=e.y,k=G.clock,sway=.05*Math.sin(k*1.6+e.id),tint=e.poisonTime>0?'#8fe030':null,B=rig(x,z,-PI/2,1.25,.02+.03*Math.sin(k*2+e.id),tint),w='#6e4a30',d='#40281c'
+  for(let i=-3;i<4;i++){const u=i/3,b=.4-.15*u*u;B('stone','box',0,.1+.07*u*u,i*.19,b,.2,.21,w);two(q=>B('stone','box',q*b*.52,.22+.1*u*u,i*.19,.05,.12,.21,d,{rz:-q*.25}))}
+  B('stone','claw',0,.2,.66,.6,.75,.45,d,{ry:PI/2});B('stone','claw',0,.2,-.66,.55,.65,.45,d,{ry:-PI/2});eyes(B,.84,.52,'#ffb040',.05,.05)
+  for(let i=-2;i<3;i++)two(q=>B('metal','orb',q*.23,.26,i*.2,.05,.17,.17,i%2?'#a83a2a':'#c8b070'))
+  B('stone','tube',0,.75,.02,.05,1.15,.05,'#5a3c28');B('stone','box',0,1.22,.05,.95,.04,.04,'#5a3c28')
+  for(let i=0;i<5;i++)B('hide','box',(i-2)*.18,.88,.1+.06*Math.cos((i-2)*.8)+.02*Math.sin(k*3+i),.18,.62,.03,i%2?'#e8dcc0':'#a02a24',{lay:5})
+  for(let i=0;i<(e.crew||3);i++)G.model('raider',x-(.36-.32*i),.16,z+(i%2?.09:-.09),.5,{ry:-PI/2,phase:k*3+i,swing:.2,idle:1})
+  for(let i=-1;i<2;i++)two(q=>B('stone','box',q*.42,.14,i*.24+.05*Math.sin(k*3),.5,.025,.04,'#5a3826',{rz:-q*.35,ry:.25*Math.sin(k*3)}))
+  G.shade(x,z,.6,.5);if(!G.quiet&&Math.random()<dt*14)spark(x+R(.2,.5),.06,z+R(.25),R(.4,.2),R(.4,.1),R(.3),R(.7,.3),.14,.4,'#d8f2ff',1,1,1)
+  bar(e,x,1.95+sway,z,.9,ang)
+ }
  function monster(e,g,dt,ang){
+  if(e.ship)return ship(e,g,dt,ang)
   const x=e.x,z=e.y,k=G.clock
+  if(g.map===6&&g.land>1){const was=spots.get(e);if(was&&Math.abs(was[0]-x)+Math.abs(was[1]-z)>4&&!G.quiet)for(const [u,v] of [was,[x,z]])for(let i=0;i<7;i++)spark(u+R(.2),R(.8,.2),v+R(.2),R(1.2),R(1.6,.3),R(1.2),R(.5,.3),.13,.02,'#c890ff',4);spots.set(e,[x,z])}
   if(e.morph>0&&e.kind!=='boss'){put('ice','orb',x,.24,z,.46,.36,.42,'#7fc83a');for(const i of [-1,1]){put('glow','orb',x+.12*i,.42,z+.1,.12,.12,.1,'#fffbe0',{k:1});put('stone','orb',x+.12*i,.42,z+.15,.05,.06,.04,'#101010')}return}
   const sort=e.ground||e.kind,boss=sort==='boss',fly=sort==='air',ghost=sort==='shadow',up=e.lift>0?Math.sin(Math.min(1,Math.min(e.lift,Math.max(0,e.high-e.lift))/.45)*PI/2):0
-  const j=Math.min(e.route.length-2,Math.max(0,Math.floor(e.p))),[x0,z0]=e.route[j],[x1,z1]=e.route[j+1],want=Math.atan2(x1-x0,z1-z0)
+  const j=Math.min(e.route.length-2,Math.max(0,Math.floor(e.p))),[x0,z0]=e.route[j],[x1,z1]=Rune.jumps(e.route[j],e.route[j+1])&&j?[2*x0-e.route[j-1][0],2*z0-e.route[j-1][1]]:e.route[j+1],want=Math.atan2(x1-x0,z1-z0)
   let yaw=yaws.get(e)??want,d=((want-yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;yaw+=d*Math.min(1,dt*9);yaws.set(e,yaw)
   const l=boss?1.3:e.minion?.68:e.champion?1.42:1.14,st=e.stun>0?0:Math.sin(k*9*Math.min(2,e.speed||1)+e.id),h=(e.sunk>0&&e.sinkAt?-.75*Math.min(1,e.sunk/e.sinkAt):0)+(up?.85*up+.08*Math.sin(k*6+e.id):0)+(fly?(e.flew>0?.12:.62)+.07*Math.sin(k*3+e.id):ghost?.1+.05*Math.sin(k*3+e.id):Math.abs(st)*.03)
   if(up)yaw+=k*7+e.id

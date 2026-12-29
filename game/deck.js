@@ -136,6 +136,7 @@ const deck=(()=>{
   pending=null
   if(buy||g.towers.some(t=>t.x===x&&t.y===y))return false
   selected=null
+  const shut=g.barred.get(x+','+y);if(shut){note(Rune.barriers[shut]);update();return true}
   if(g.pathSet.has(x+','+y)){
    const e=g.enemies.filter(a=>a.hp>0&&!a.escaped).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]
    if(e&&Math.hypot(e.x-x,e.y-y)<1.15){enemyId=e.id;open('enemy');enemy()}
@@ -159,7 +160,7 @@ const deck=(()=>{
   const name=({normal:'Raiders',armor:'Armored',air:'Flyers',boss:'Boss',shadow:'Shadow'})[e.kind]
   const counters=Object.entries(Rune.armorTable).filter(([,values])=>values[e.armor]>1).map(([k,values])=>k+' +'+Math.round((values[e.armor]-1)*100)+'%')
   const ability=e.kind==='boss'?bossSkills[Rune.bossNo(g,e)]:e.role==='Elemental'?'Takes 68% less from '+Object.keys(elements)[(e.w||g.wave)%12]:skills[Rune.roles.indexOf(e.role)]
-  const html='<h3>'+(e.champion?'Captain · ':'')+name+(e.role?' · '+e.role:'')+'</h3><progress max="'+e.max+'" value="'+Math.ceil(e.hp)+'"></progress><p>'+Math.ceil(e.hp)+' / '+e.max+' HP</p><p>'+(e.steady?'Cannot be slowed, stunned or pushed<br>':'')+(e.warded?'Magic does a third<br>':'')+(e.mech?'Poison has no effect<br>':'')+(e.wet>0?'Soaked<br>':'')+(e.veiled?'Invisible from afar<br>':'')+(ability||'No special ability')+'</p><b>Effective attacks</b><p>'+(counters.join(' · ')||'No armor advantage')+'</p>'
+  const html='<h3>'+(e.champion?'Captain · ':'')+name+(e.role?' · '+e.role:'')+'</h3><progress max="'+e.max+'" value="'+Math.ceil(e.hp)+'"></progress><p>'+Math.ceil(e.hp)+' / '+e.max+' HP</p><p>'+(e.steady?'Cannot be slowed, stunned or pushed<br>':'')+(e.warded?'Magic does a third<br>':'')+(e.mech?'Poison has no effect<br>':'')+(e.wet>0?'Soaked<br>':'')+(e.veiled?'Invisible from afar<br>':'')+(e.ship?'Carries '+e.crew+' troops. Sink it and they all drown. If it lands, it costs '+e.crew+' lives.':ability||'No special ability')+'</p><b>Effective attacks</b><p>'+(counters.join(' · ')||'No armor advantage')+'</p>'
   if(panes.enemy.dataset.value!==html){panes.enemy.dataset.value=html;panes.enemy.innerHTML=html}
  }
  function sync(){

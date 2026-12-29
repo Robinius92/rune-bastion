@@ -11,7 +11,7 @@ for(const gov of R.govs){
  ok(g.types.filter(t=>t.triple).length===Object.keys(R.triples).filter(k=>k.split(' ').includes(gov[1])).length,gov[0]+' 3er');ok(new Set(g.types.map(t=>t.id)).size===g.types.length,gov[0]+' doppelte Kennung')
 }
 function field(name,gov,wave,seed,map,mates=true,lv=3){
- const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=20
+ const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=20
  const t=g.types.find(t=>t.name===name),el=t.hybrid;g.wish('school:'+el);for(const e of [gov[1],el])g.wish('hall:'+e)
  const c=[];for(let y=0;y<11;y++)for(let x=2;x<15;x++)if(!g.pathSet.has(x+','+y)){let k=0;for(const q of g.pathSet){const [a,b]=q.split(',');if(Math.hypot(a-x,b-y)<2.8)k++}c.push([k,x,y])}c.sort((a,b)=>b[0]-a[0]);const [,X,Y]=c[0]
  g.build(t.id,X,Y);if(t.gargoyles)Object.assign(g.towers[0],{gargs:mess?3:0,gargn:6});if(t.storeys)g.towers[0].since=wave-9;if(t.elders)g.towers[0].ancestors=[{kind:'normal',champ:false,max:1},{kind:'armor',champ:true,max:1}]

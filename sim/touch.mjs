@@ -14,7 +14,7 @@ const touch=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints
 const ok=(name,v,info='')=>{console.log(v?'ok ':'BAD',name,info);if(!v)bad.push(name)}
 // Distance on screen between two far tiles shows the zoom, the place of one tile shows a pan.
 const view=()=>page.evaluate(()=>{const a=engine.project(6,5),c=engine.project(10,5);return {span:Math.hypot(a.x-c.x,a.y-c.y),x:a.x,y:a.y}})
-const free=()=>page.evaluate(()=>{for(let y=3;y<8;y++)for(let x=6;x<11;x++)if(!g.pathSet.has(x+','+y)){const p=engine.project(x,y,0);if(document.elementFromPoint(p.x,p.y)?.id==='world')return [p.x,p.y,x,y]}})
+const free=()=>page.evaluate(()=>{for(let y=3;y<8;y++)for(let x=6;x<11;x++)if(!g.pathSet.has(x+','+y)&&!g.barred.has(x+','+y)){const p=engine.project(x,y,0);if(document.elementFromPoint(p.x,p.y)?.id==='world')return [p.x,p.y,x,y]}})
 const reset=async()=>{await page.evaluate(()=>{deck.close();selected=buy=null;engine.move('home');update()});await page.waitForTimeout(200)}
 async function tap(){const [x,y,c,r]=await free();await touch('touchStart',[x,y,0]);await touch('touchEnd');await page.waitForTimeout(150);return page.evaluate(([c,r])=>deck.cell?.x===c&&deck.cell?.y===r,[c,r])}
 async function pinch(){const a=await view();await touch('touchStart',[180,400,0]);await touch('touchStart',[180,400,0],[230,400,1]);for(let i=1;i<=6;i++)await touch('touchMove',[180-i*8,400,0],[230+i*8,400,1]);await touch('touchEnd');return (await view()).span/a.span}

@@ -4,7 +4,7 @@ const ctx={console};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.
 const smart=!/naive|spam/.test(mode)
 const cov={}
 function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].join();if(k in cov)return cov[k];let s=0;for(const p of g.pathSet){const [a,b]=p.split(',').map(Number),d=Math.hypot(a-x,b-y);if(d<=r&&d>=near)s++}return cov[k]=s}
-function spot(g,t){let best=null,bs=-1;for(let x=0;x<17;x++)for(let y=0;y<11;y++){if(g.pathSet.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
+function spot(g,t){let best=null,bs=-1;for(let x=0;x<17;x++)for(let y=0;y<11;y++){if(g.pathSet.has(x+','+y)||g.barred?.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
  let s;if(t.aura||t.garden||t.mode==='mirror'||t.insight)s=g.towers.filter(a=>a.damage&&Math.hypot(a.x-x,a.y-y)<=(t.insight?2.2:t.range)&&!(t.aura&&g.towers.some(b=>b.id===t.id&&Math.hypot(b.x-a.x,b.y-a.y)<=b.range))).reduce((n,a)=>n+a.spent,0);else if(t.gold||t.ward||t.bless||t.global||t.mode==='pet')s=10-cover(g,x,y,2);else{s=cover(g,x,y,t.range,t.near||0);if(smart)s*=1+.8*g.towers.reduce((n,b)=>n+(b.aura&&Math.hypot(b.x-x,b.y-y)<=b.range?.2:0),0)+(t.pack?.25*g.towers.filter(b=>b.id===t.id&&Math.hypot(b.x-x,b.y-y)<1.6).length:0)}
  if(smart&&Rune.adepts&&t.element==='Stone'){const n=g.towers.filter(b=>b.element==='Stone'&&Math.hypot(b.x-x,b.y-y)<1.6);if(n.length)s=s*(Math.max(...n.map(b=>b.bastion||1))<4?1.3:1.1)+.5;if(process.env.AVOID&&n.length)s*=.3}
  if(smart&&Rune.curseAt&&t.element==='Steel'&&t.damage){let n=0;for(const k of g.pathSet){const [a,b]=k.split(',').map(Number);if(Math.hypot(a-x,b-y)<=(t.range||2)&&g.towers.some(q=>q.element==='Steel'&&q.damage&&Math.hypot(q.x-a,q.y-b)<=q.range&&(x-a)*(q.x-a)+(y-b)*(q.y-b)<=-.5*Math.hypot(x-a,y-b)*Math.hypot(q.x-a,q.y-b)))n++}s*=1+Math.min(.3,n*.05)}
@@ -62,7 +62,7 @@ function spend(g,used){
  }}
 const best=(g,r)=>{let b=null,n=0;for(const e of g.enemies){if(e.hp<=0)continue;let k=0;for(const a of g.enemies)if(a.hp>0&&Math.hypot(a.x-e.x,a.y-e.y)<=r)k+=a.hp;if(k>n){n=k;b=e}}return b}
 const runs=[],waves=[],used={},dmg={}
-for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.env.M0||0);m<(+process.argv[8]||6);m++){if(process.argv[7]&&!process.argv[7].split(',').includes(String(gi)))continue;if(PAIR&&!pairKey.includes(Rune.govs[gi][1]))continue;
+for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.env.M0||0);m<(+process.argv[8]||6);m++){if(process.env.MAPS&&!process.env.MAPS.includes(m))continue;if(process.argv[7]&&!process.argv[7].split(',').includes(String(gi)))continue;if(PAIR&&!pairKey.includes(Rune.govs[gi][1]))continue;
  const g=new Rune.Game(Rune.govs[gi],vet);if(process.env.ASC)g.climb(+process.env.ASC);Rune.setupMap(g,m);g.adventure=true;g.classic=mode.includes('classic');g.plan=(+(process.argv[5]||0)+gi+m+i)%4;g.order=makeOrder(g);let re=0
  while(!g.done){spend(g,used);if(mode.includes('pact')){const o=g.pactOffer();if(o.length)g.takePact(o[g.wave%o.length].id)}
   (g.log??=[]).push([g.wave+1,Math.round(g.gold),g.towers.length,g.towers.reduce((n,t)=>n+t.spent,0),g.towers.filter(t=>t.level===3).length,new Set(g.towers.map(t=>t.id)).size]);const b=g.lives,t0=g.elapsed;if(!g.start())throw Error('stuck '+g.wave);const w=g.wave,pact=g.pact

@@ -1,6 +1,6 @@
 // Regeln für Wind, Arcane und Storm: jede Mechanik muss mindestens einmal auftreten.
 require('../game/game.js');const R=Rune,bad=[],seen={}
-function setup(gov,ids,wave,seed,lv=3,map=2){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
+function setup(gov,ids,wave,seed,lv=3,map=2){const g=new R.Game(gov,true);g.seed=seed;R.setupMap(g,map,1);g.training=true;g.gold=1e7;g.wood=99;g.wave=wave;g.lives=9999
  for(const el of gov.slice(2,5))g.wish('school:'+el);for(const el of gov.slice(1,5)){const o=g.hallOffer(el).map(t=>t.id),w=ids.filter(i=>o.includes(i)).slice(0,2);g.wish('hall:'+el,[...w,...o.filter(i=>!w.includes(i))].slice(0,2))}g.wish('ultimate')
  const near=(x,y)=>[...g.pathSet].filter(q=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<2}).length,c=[];for(let y=0;y<11;y++)for(let x=2;x<16;x++)if(!g.pathSet.has(x+','+y))c.push([near(x,y),x,y]);c.sort((a,b)=>b[0]-a[0])
  const at=[];for(const id of ids){const q=c.filter(k=>!g.towers.some(t=>t.x===k[1]&&t.y===k[2])).sort((a,b)=>{const d=k=>at.length?Math.min(...at.map(p=>Math.hypot(p[0]-k[1],p[1]-k[2]))):0;return (d(a)>1.5)-(d(b)>1.5)||b[0]-a[0]})[0];if(g.build(id,q[1],q[2])){at.push([q[1],q[2]]);for(let l=1;l<lv;l++)g.upgrade(g.towers.at(-1))}else bad.push('build '+id+' '+g.buildError(id,q[1],q[2]))}
