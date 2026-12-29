@@ -187,7 +187,7 @@ export function createGfx(renderer,scene,camera){
   const pt=[]
   for(let i=0;i<=n;i++){
    const f=i/n,e=Math.sin(f*Math.PI)**.6*jag,q=(h2(seed+i*3.1,seed*1.7)-.5)*2*e,u=(h2(seed*2.3+i,seed+5)-.5)*2*e
-   px=a[0]+(b[0]-a[0])*f-6+side.x*q;py=a[1]+(b[1]-a[1])*f+side.y*q+u*.5;pz=a[2]+(b[2]-a[2])*f-4+side.z*q
+   px=a[0]+(b[0]-a[0])*f-8+side.x*q;py=a[1]+(b[1]-a[1])*f+side.y*q+u*.5;pz=a[2]+(b[2]-a[2])*f-5+side.z*q
    pt.push([px,py,pz])
   }
   for(let i=0;i<n;i++){

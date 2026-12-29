@@ -669,7 +669,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
   cast=!!g.casted
   beams=beams.filter(b=>{const p=(G.clock-b.born)/b.life;if(p>=1)return false
    const w=(1-p)**.7*b.p,L=Math.hypot(b.b[0]-b.a[0],b.b[2]-b.a[2]),sd=(b.seed||0)+Math.floor(p*4)*7.7,q=ribbon(b.a,b.b,b.w*(b.jag?1:1-p*.6),w,b.jag?(.13+.07*L)*b.jag:0,sd,b.c)
-   if(b.jag===1)for(let k=0;k<2;k++){const m=q[Math.floor(q.length*(.35+.3*k))];if(m)ribbon([m[0]+6,m[1],m[2]+4],[m[0]+6+R(.65),m[1]-.3,m[2]+4+R(.65)],.04,w*.6,.14,sd+k*3,b.c)}
+   if(b.jag===1)for(let k=0;k<2;k++){const m=q[Math.floor(q.length*(.35+.3*k))];if(m)ribbon([m[0]+8,m[1],m[2]+5],[m[0]+8+R(.65),m[1]-.3,m[2]+5+R(.65)],.04,w*.6,.14,sd+k*3,b.c)}
    return true})
   waves=waves.filter(w=>{const p=(G.clock-w.born)/w.life;if(p>=1)return false;const r=w.r*(.25+.75*(1-(1-p)**2.4))*2;put('wave','quad',w.x,.05,w.z,r,r,1,w.c,{rx:-PI/2,k:w.k*(1-p)});return true})
   pools=pools.filter(w=>{const p=(G.clock-w.born)/w.life;if(p>=1)return false;pooled(w.x,w.z,w.r,w.c,w.k*(1-p)**1.6,.035);return true})
