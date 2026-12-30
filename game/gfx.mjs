@@ -18,7 +18,7 @@ export function createGfx(renderer,scene,camera){
  const root=new T.Group();scene.add(root)
  const col=new T.Color(),tcol=new T.Color(),mtx=new T.Object3D(),dirv=new T.Vector3(),side=new T.Vector3()
  const uTime={value:0}
- const G={clock:0,quiet:false,turned:false,eye:new T.Vector3(),root,gpu,uTime,shapes:null}
+ const G={clock:0,quiet:false,turned:false,lift:0,eye:new T.Vector3(),root,gpu,uTime,shapes:null}
  /* ---------- materials ---------- */
  const solid=o=>new T.MeshStandardMaterial(o)
  const mats={
@@ -91,6 +91,7 @@ export function createGfx(renderer,scene,camera){
  let pool=still
  function put(mat,shape,x,y,z,w,h,d,c,{ry=0,rx=0,rz=0,k=1,ord='XYZ',tint=null,lay=null}={}){
   if(!(w&&h&&d))return
+  if(G.lift&&mat!=='pool'&&mat!=='shade'&&mat!=='wave')y+=G.lift
   if(h<0){h=-h;rx+=Math.PI}
   if(G.turned){x=16-x;z=10-z;ry+=Math.PI;if(rx||rz)ord='YXZ'}
   const key=mat+shape,cap=pool===still?4200:1400
@@ -112,6 +113,7 @@ export function createGfx(renderer,scene,camera){
  let low=!!globalThis.matchMedia?.('(pointer:coarse)').matches
  function model(name,x,y,z,w,{ry=0,rx=0,rz=0,h=w,d=w,phase=0,swing=0,idle=1,ink='#ffffff',tint=null,by=.5,ord='YXZ'}={}){
   if(!gpu)return
+  if(G.lift)y+=G.lift
   if(G.turned){x=16-x;z=10-z;ry+=Math.PI}
   const key='@'+name;let m=pool[key]
   if(!m){

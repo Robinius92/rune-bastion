@@ -137,7 +137,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   if(Math.abs(liftTo-lift)>.5){lift+=(liftTo-lift)*.22;frame()}else if(lift!==liftTo){lift=liftTo;frame()}
   G.quiet=!!g.quiet
   const yaw=T.MathUtils.clamp(angle,-1.15,1.15)*(tall()?1:0)+(tall()?0:.42)
-  const key=[g.map,g.gov[1],g.halls.join(''),!!g.detour,yaw.toFixed(1)].join(':')+'|'+g.towers.map(t=>[t.id,t.x,t.y,t.level].join(':')).join('|')
+  const key=[g.map,g.gov[1],g.halls.join(''),!!g.detour,yaw.toFixed(1)].join(':')+'|'+g.towers.map(t=>[t.id,t.x,t.y,t.level,t.boost?.uplift?1:0].join(':')).join('|')
   if(cache!==key){cache=key;land.build(g,yaw);for(const t of g.towers)towers.structure(t)}
   G.begin(step);picks=[];land.live(g,step)
   for(const t of g.towers){

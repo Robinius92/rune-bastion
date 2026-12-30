@@ -142,8 +142,10 @@ export const OWN={
  'Kite Terrace':{m:'KiteTerrace',y:1.05,kick:.3,glow:'#8fffc8',at:[['gust',0,.8,0,.4,2]]}}
 // Shots of these schools, and of these two sites, move the body.
 const LIVELY=new Set(['Stone','Venom','Jade'])
-const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)
-export const muzzle=t=>!t?1:own(t)?own(t).y*scale(t)+.1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
+const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)*(t.maw?1+Math.min(.45,(t.eaten||0)*.0015):1)
+export const raised=t=>t?.boost?.uplift?.5:0
+export const muzzle=t=>raised(t)+low(t)
+const low=t=>!t?1:own(t)?own(t).y*scale(t)+.1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
 
 export function createTowers(G){
  const {put,pooled,spark,ribbon}=G
@@ -173,7 +175,8 @@ export function createTowers(G){
   if(l>1)for(const a of [-1,1])put('metal','spike',x+a*.4,.4,z+.4,.08,.36,.08,gold)
   if(l>2)for(const a of [-1,1])put('glow','orb',x+a*.4,.62,z+.4,.08,.1,.08,i[2],{k:2.4})
  }
- function structure(t){
+ function structure(t){G.lift=raised(t);stand(t);G.lift=0}
+ function stand(t){
   const {x,y:z}=t
   if(own(t))mount(t);else if(t.site)site(t);else gun(t)
   if(t.ghost)body(t,.35,9)
@@ -301,11 +304,12 @@ export function createTowers(G){
   if(!t.boost)return // a portrait for the shop
   const {x,y:z}=t,k=G.clock
   if(t.tempered){pooled(x,z,1,'#a77cff',.8);if(h2(Math.floor(k*12),x+z)>.4){const a=h2(Math.floor(k*12),3)*6.28;ribbon([x+Math.cos(a)*.6,.2,z+Math.sin(a)*.6],[x-Math.cos(a+.8)*.4,1.4,z-Math.sin(a+.8)*.4],.04,1,.2,k)}}
-  const c=t.bare?'#ffe9b0':t.endless?'#8fd8a0':t.bogged?'#5aa8c0':t.uplift?'#fff0b0':t.dynamo?'#b070ff':t.mode==='flood'?'#5fd8ff':t.mode==='garden'?'#8fe07a':t.mode==='mirror'?'#a8ecff':t.mode==='toll'?'#ffd25a':'';if(!c)return
-  const r=t.range*(1+(t.boost?.range||0));put('glow','hair',x,.05,z,r*2,r*2,.8,c,{rx:PI/2,k:.55+.12*Math.sin(k*2)})
-  if(t.bare||t.uplift)for(let i=0;i<6;i++){const a=i/6*TAU+k*.25;put('glow','shard',x+Math.cos(a)*r,.18,z+Math.sin(a)*r,.07,.24,.07,c,{k:1.8})}
+  const c=t.bare?'#ffe9b0':t.keep8?'#5aa8c0':t.maw?'#a070ff':t.aloft?'#fff0b0':t.forge?'#ffb060':t.mode==='flood'?'#5fd8ff':t.mode==='garden'?'#8fe07a':t.mode==='mirror'?'#a8ecff':t.mode==='toll'?'#ffd25a':'';if(!c)return
+  const r=t.forge?t.forge[0]:(t.range+(t.drawn||0))*(1+(t.boost?.range||0));put('glow','hair',x,.05,z,r*2,r*2,.8,c,{rx:PI/2,k:.55+.12*Math.sin(k*2)})
+  if(t.bare||t.aloft)for(let i=0;i<6;i++){const a=i/6*TAU+k*.25;put('glow','shard',x+Math.cos(a)*r,.18,z+Math.sin(a)*r,.07,.24,.07,c,{k:1.8})}
  }
- function pulse(t,dt){
+ function pulse(t,dt){G.lift=raised(t);live(t,dt);G.lift=0}
+ function live(t,dt){
   const {x,y:z,level:l=1}=t,q=G.quiet,k=G.clock,ph=x*1.7+z*2.3,s=size(t)
   if(LIVELY.has(t.element)||own(t)){
    const m=mark(t),since=G.clock-m.at,yaw=yawOf(t,dt);body(t,yaw,since)
