@@ -212,10 +212,10 @@ export function createGfx(renderer,scene,camera){
    const pass=(fs,u)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D a;'+fs})
    const o={type:T.HalfFloatType,depthBuffer:false}
    post={cam,quad,sc,main:new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),mips:[0,1,2,3,4].map(()=>new T.WebGLRenderTarget(4,4,o)),
-    pick:pass('void main(){vec3 c=min(texture2D(a,v).rgb,vec3(9.));float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.05,2.4,m),1.);}',{a:{value:null}}),
+    pick:pass('void main(){vec3 c=clamp(texture2D(a,v).rgb,0.,9.);float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.05,2.4,m),1.);}',{a:{value:null}}),
     down:pass('uniform vec2 px;void main(){vec3 c=texture2D(a,v).rgb*4.;c+=texture2D(a,v+px).rgb+texture2D(a,v-px).rgb+texture2D(a,v+vec2(px.x,-px.y)).rgb+texture2D(a,v+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(c/8.,1.);}',{a:{value:null},px:{value:new T.Vector2()}}),
     up:pass('uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)c+=texture2D(a,v+vec2(i,j)*px).rgb*(i==0?2.:1.)*(j==0?2.:1.);gl_FragColor=vec4(c/16.*.85,1.);}',{a:{value:null},px:{value:new T.Vector2()}}),
-    mix:pass(`uniform sampler2D b;void main(){vec3 c=texture2D(a,v).rgb+texture2D(b,v).rgb*.3;
+    mix:pass(`uniform sampler2D b;void main(){vec3 c=max(texture2D(a,v).rgb,0.)+texture2D(b,v).rgb*.3;
      vec2 q=v-.5;c*=1.-dot(q,q)*.6;c*=1.28;
      c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
      float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.04);c=mix(c,c*c*(3.-2.*c),.22);

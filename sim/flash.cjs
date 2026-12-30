@@ -1,0 +1,11 @@
+// Grelle Fehlfarben im Kampf zählen: node sim/flash.cjs [Bilder je Welle]   Server muss laufen, PORT für eine andere Fassung. Am Ende bad [].
+const {chromium}=require('playwright'),N=+(process.argv[2]||24),port=process.env.PORT||8123,waves=(process.env.WAVES||'13,17').split(',').map(Number)
+const SET=()=>{back?.();document.getElementById('mapPick').selectedIndex=2;document.querySelector('.gov[data-i="0"]').click();newGame();keepSharp=1}
+const PLAY=w=>{paused=true;g.training=true;g.gold=1e6;g.wood=0;g.seed=5;g.wave=w;g.lives=900;engine.move('home');g.start();for(let k=0;k<260;k++){for(const e of g.enemies)if(e.hp>0)e.hp=e.max;g.tick(.05)}}
+// Zeichnet und liest den Schirm im selben Zug. Gezählt wird, was kein Zauber zeigt: ein Farbkanal voll, ein anderer fast null, auf großer Fläche.
+const LOOK=()=>{paused=false;for(let k=0;k<3;k++){for(const e of g.enemies)if(e.hp>0)e.hp=e.max;g.tick(.05)}engine.draw(g,null,null,performance.now()+1e6+(window.T9=(window.T9||0)+50),true);paused=true
+ const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0],o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,o.width,o.height).data;let n=0;for(let i=0;i<d.length;i+=4){const a=d[i],b=d[i+1],e=d[i+2];if(b>235&&Math.min(a,e)<25||a>235&&e>235&&b<25)n++}return n}
+;(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),pg=await b.newPage({viewport:{width:700,height:480}}),bad=[]
+ pg.on('pageerror',e=>bad.push(e.stack.slice(0,300)));pg.on('console',m=>{if(m.type()==='error'&&/shader|WebGL/i.test(m.text()))bad.push(m.text().slice(0,500))})
+ await pg.goto(`http://127.0.0.1:${port}/index.html`);for(const w of waves){await pg.evaluate(SET);await pg.waitForFunction(()=>{try{return !!engine}catch{return false}},null,{timeout:60000});await pg.waitForTimeout(2500);await pg.evaluate(PLAY,w);const r=[];for(let i=0;i<N;i++)r.push(await pg.evaluate(LOOK));console.log('Welle',w+1,r.join(' '));if(r.some(n=>n>40))bad.push('Fehlfarben Welle '+(w+1))}
+ console.log('bad',bad);await b.close()})()
