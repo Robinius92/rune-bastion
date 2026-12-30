@@ -14,6 +14,23 @@ const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Ston
    kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second],
    dry: a machine without magic, no light gathers before the shot. */
 export const OWN={
+ // Triples (6.8)
+ 'Dawnfrost Bastion':{m:'DawnfrostBastion',y:1.1,kick:.3,glow:'#ffe0a0',dry:1,at:[['cold',0,.2,.3,.35,3],['gold',0,1.05,-.08,.15,3]]},
+ 'Glacier Breaker':{m:'GlacierBreaker',y:.75,out:.5,aim:1,kick:1.6,glow:'#9fdcff',at:[['cold',0,.2,.4,.3,5]]},
+ 'Citadel of Oaths':{m:'CitadelofOaths',y:1.45,kick:.4,glow:'#ffe08a',at:[['gold',0,1.2,0,.2,4]]},
+ 'Nerve Storm':{m:'NerveStorm',y:1,kick:.9,glow:'#b8ff50',at:[['zap',0,1,0,.28,9],['spore',0,.6,0,.4,3]],beat:['#d8ff90',.98,.02,.2]},
+ 'Star Caller':{m:'StarCaller',y:1.25,out:.3,aim:1,kick:.5,glow:'#c8a8ff',at:[['rune',0,1.2,0,.3,4],['gold',0,1.3,-.1,.2,3]]},
+ 'Chalice of Truth':{m:'ChaliceofTruth',y:1.05,kick:.4,glow:'#ffe08a',at:[['gold',0,1,0,.25,7],['bubble',0,1,0,.22,4]]},
+ 'Thunder Forge':{m:'ThunderForge',y:1.15,out:.15,kick:1.2,glow:'#ffb060',at:[['ember',-.05,.4,.05,.12,6],['zap',.22,.95,.24,.12,6],['smoke',-.26,1.35,-.26,.05,1.5]]},
+ 'Plasma Heart':{m:'PlasmaHeart',y:.9,kick:.7,glow:'#ff70e0',at:[['zap',0,.9,0,.3,8]],beat:['#ffb0f0',.86,.02,.34]},
+ 'Rail Oracle':{m:'RailOracle',y:1,out:.62,aim:1,kick:2,glow:'#7fc8ff',at:[['zap',0,1,.2,.15,6],['rune',0,1.36,-.26,.15,3]]},
+ 'Twilight Judge':{m:'TwilightJudge',y:1.35,kick:.4,glow:'#e0b0ff',at:[['gold',-.46,.75,.08,.1,4],['wisp',.46,.75,.08,.1,4]]},
+ 'Bell of Martyrs':{m:'BellofMartyrs',y:.7,kick:.6,glow:'#d8a0ff',at:[['wisp',0,.3,0,.3,5],['gold',0,.25,0,.45,4]]},
+ 'Soul Reactor':{m:'SoulReactor',y:1.35,kick:.7,glow:'#c070ff',at:[['wisp',0,.8,0,.2,7],['zap',0,1.35,0,.3,5]],beat:['#d8a0ff',.7,0,.26]},
+ 'Sky Temple':{m:'SkyTemple',y:1,kick:.5,glow:'#ffe8a0',at:[['cloud',0,.2,0,.4,4],['gold',0,.9,0,.25,4]]},
+ 'Archangel Battery':{m:'ArchangelBattery',y:.75,out:.4,aim:1,kick:.9,glow:'#ffe08a',at:[['gold',0,1.2,-.08,.35,5]]},
+ 'Ember Cyclone':{m:'EmberCyclone',y:1.2,kick:.5,glow:'#ff9a30',at:[['ember',0,.9,0,.4,10],['fire',0,.4,0,.1,5]]},
+ 'Steam Tempest':{m:'SteamTempest',y:1.1,kick:.5,glow:'#ffd0a0',at:[['cloud',0,.9,0,.4,5],['ember',0,1,.3,.1,3],['cold',.3,.9,-.1,.1,2]]},
  'Siege Works':{m:'SiegeWorks',y:.72,out:.36,kick:.7,glow:'#ff8a30',at:[['smoke',0,.8,.3,.3,1.4]]},
  'Quagmire':{m:'Quagmire',y:.5,kick:.5,glow:'#7fc020',at:[['bubble',0,.14,0,.36,6],['spore',0,.3,0,.3,1]]},
  'Caldera':{m:'Caldera',y:.75,kick:.6,glow:'#ff4a10',at:[['fire',0,.66,0,.1,9],['ember',0,.7,0,.1,5],['smoke',0,.95,0,.1,2.4]]},
@@ -142,8 +159,10 @@ export const OWN={
  'Kite Terrace':{m:'KiteTerrace',y:1.05,kick:.3,glow:'#8fffc8',at:[['gust',0,.8,0,.4,2]]}}
 // Shots of these schools, and of these two sites, move the body.
 const LIVELY=new Set(['Stone','Venom','Jade'])
-const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)
-export const muzzle=t=>!t?1:own(t)?own(t).y*scale(t)+.1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
+const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)*(t.maw?1+Math.min(.45,(t.eaten||0)*.0015):1)
+export const raised=t=>t?.boost?.uplift?.5:0
+export const muzzle=t=>raised(t)+low(t)
+const low=t=>!t?1:own(t)?own(t).y*scale(t)+.1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
 
 export function createTowers(G){
  const {put,pooled,spark,ribbon}=G
@@ -173,7 +192,8 @@ export function createTowers(G){
   if(l>1)for(const a of [-1,1])put('metal','spike',x+a*.4,.4,z+.4,.08,.36,.08,gold)
   if(l>2)for(const a of [-1,1])put('glow','orb',x+a*.4,.62,z+.4,.08,.1,.08,i[2],{k:2.4})
  }
- function structure(t){
+ function structure(t){G.lift=raised(t);stand(t);G.lift=0}
+ function stand(t){
   const {x,y:z}=t
   if(own(t))mount(t);else if(t.site)site(t);else gun(t)
   if(t.ghost)body(t,.35,9)
@@ -301,11 +321,12 @@ export function createTowers(G){
   if(!t.boost)return // a portrait for the shop
   const {x,y:z}=t,k=G.clock
   if(t.tempered){pooled(x,z,1,'#a77cff',.8);if(h2(Math.floor(k*12),x+z)>.4){const a=h2(Math.floor(k*12),3)*6.28;ribbon([x+Math.cos(a)*.6,.2,z+Math.sin(a)*.6],[x-Math.cos(a+.8)*.4,1.4,z-Math.sin(a+.8)*.4],.04,1,.2,k)}}
-  const c=t.bare?'#ffe9b0':t.endless?'#8fd8a0':t.bogged?'#5aa8c0':t.uplift?'#fff0b0':t.dynamo?'#b070ff':t.mode==='flood'?'#5fd8ff':t.mode==='garden'?'#8fe07a':t.mode==='mirror'?'#a8ecff':t.mode==='toll'?'#ffd25a':'';if(!c)return
-  const r=t.range*(1+(t.boost?.range||0));put('glow','hair',x,.05,z,r*2,r*2,.8,c,{rx:PI/2,k:.55+.12*Math.sin(k*2)})
-  if(t.bare||t.uplift)for(let i=0;i<6;i++){const a=i/6*TAU+k*.25;put('glow','shard',x+Math.cos(a)*r,.18,z+Math.sin(a)*r,.07,.24,.07,c,{k:1.8})}
+  const c=t.bare?'#ffe9b0':t.keep8?'#5aa8c0':t.maw?'#a070ff':t.aloft?'#fff0b0':t.forge?'#ffb060':t.mode==='flood'?'#5fd8ff':t.mode==='garden'?'#8fe07a':t.mode==='mirror'?'#a8ecff':t.mode==='toll'?'#ffd25a':'';if(!c)return
+  const r=t.forge?t.forge[0]:(t.range+(t.drawn||0))*(1+(t.boost?.range||0));put('glow','hair',x,.05,z,r*2,r*2,.8,c,{rx:PI/2,k:.55+.12*Math.sin(k*2)})
+  if(t.bare||t.aloft)for(let i=0;i<6;i++){const a=i/6*TAU+k*.25;put('glow','shard',x+Math.cos(a)*r,.18,z+Math.sin(a)*r,.07,.24,.07,c,{k:1.8})}
  }
- function pulse(t,dt){
+ function pulse(t,dt){G.lift=raised(t);live(t,dt);G.lift=0}
+ function live(t,dt){
   const {x,y:z,level:l=1}=t,q=G.quiet,k=G.clock,ph=x*1.7+z*2.3,s=size(t)
   if(LIVELY.has(t.element)||own(t)){
    const m=mark(t),since=G.clock-m.at,yaw=yawOf(t,dt);body(t,yaw,since)

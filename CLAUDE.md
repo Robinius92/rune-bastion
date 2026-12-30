@@ -14,10 +14,11 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente), `node sim/unit69.js` (Dreier), `node sim/save8.js` (Speichern mitten in der Welle und Rechenzeit mit jedem Dreier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen, `FREE=1 PAIR="Old Dam"` lässt ihn einen bestimmten Zweier bauen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
+- Dreier alt gegen neu vergleichen (`alt/` nötig, vier Prozesse, rund 1 min): `PART=0 node sim/tri8.js` bis `PART=3`. Bilder: `node sim/m69.cjs <Ausgabe>` (Tafel aller Dreier), `node sim/s69.cjs <Ausgabe> "<Turm>" …` (im Kampf, höchstens drei Türme je Aufruf, sonst dauert es lange)
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
 - Touch-Bedienung (Server muss laufen, rund 15 s): `node sim/touch.mjs`, am Ende muss `bad []` stehen
 - Ascension (Server muss laufen, wenige Sekunden): `node sim/climb.mjs`, am Ende muss `bad []` stehen
@@ -67,6 +68,13 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.8, eigenständige Dreier (Paket 2, gebaut am 30.12.2026, NICHT live, eigene Vorschau). Gilt auch für laufende Partien
+  - 16 neue Fähigkeiten laut Vorschlag, die Schlüssel stehen in `triples`: Rail Oracle `surplus`, Plasma Heart `plasma`, Steam Tempest `weather`, Archangel Battery `angel`, Burning Mire `tarry`, Bog Glacier `keep8`, Plague Winter `contact`, Deathfrost Maw `maw`, Toxic Blizzard `snow`, Ember Cyclone `whisk`, Meteor Throne `doom`, Soul Reactor `souls8`, Plague Mortar `gates`, Twilight Judge `dusk`, Sky Temple `aloft`, Thunder Forge `forge`. Texte in `riteText`, Regeln in `triples8`, `bend`, `blow8`, `travel8`, `dead8`
+  - Die übrigen 18 behalten ihre Fähigkeit. 15 davon haben einen eigenen Angriff (z. B. World Cannon `skips`, Star Caller `stars`, Hellgate `hellchain`). Dawnfrost Bastion (Ritter), Phoenix of Ash (Phönix) und Bell of Martyrs (Glockenschlag) hatten schon einen, die Glocke hat nur einen neuen Effekt
+  - 17 neue Modelle in `sculpt/triples.py` (16 Dreier und `ownAngel`), damit haben alle 34 ein eigenes. Effekte in `game/fx.mjs` (`triples68`, `FX6`, `CIRCLE`)
+  - Meteor Throne: der Meteor fällt, wenn der vorderste Gegner 60 % des Weges hinter sich hat. Näher an der Burg starben die Gegner meist vorher
+  - Balance auf Veteran, simuliert, gezielt, `FREE=1`, beide mit demselben Bot: 6.8 51 % (384 Partien), 6.7.1 51 % (288), je rund ±5. Der Bot baut Dreier selten, je Turm höchstens 12 Stück. Im Einzelvergleich (`sim/tri8.js`, je 8 Wellen, grob) sind die Dreier im Schnitt gleich stark wie vorher, etwas schwächer Glacier Breaker III, Archangel Battery III und Steam Tempest. Normal ist nicht gemessen
+  - Geprüft: alle Mechaniken, 24 alte Spielstände, Speichern mitten in der Welle mit jedem Dreier, Touch, Ascension, Farbfehler. Rechenzeit der Spiellogik mit 12 gleichen Dreiern höchstens 0,09 ms je Schritt. Nicht geprüft: Bildrate auf echter Grafikkarte bei 5×
 - 6.7.1, Farbflecken (seit 30.12.2026 live): grelle gelbe oder grüne Flecken über Gegnern kamen von Farbwerten, die an den Kanten dünner Dreiecke weit aus dem gültigen Bereich liefen und die der Leuchteffekt aufblies. `game/surface.mjs` liest sie jetzt innerhalb des Dreiecks (`centroid`) und begrenzt sie, `game/gfx.mjs` begrenzt zusätzlich vor dem Leuchteffekt. Am Spielablauf ändert sich nichts. Prüfung (Server muss laufen, `WAVES=7,21`): `node sim/flash.cjs`, am Ende `bad []`. 6.6 zeigte dort Fehlfarben, 6.7.1 in 168 Bildern keine. Auf echter Grafikkarte nicht geprüft
 - 6.7, Elemente mit eigener Identität (Paket 1, auf Robins Wunsch „Ja live“ seit 30.12.2026 live). Gilt auch für laufende Partien, weil Türme aus dem aktuellen Bauplan neu berechnet werden
   - Die Grundregel je Schule steht in `natures` (`shape` ändert die Grundtürme, Hybride, Triples und Ultimates nicht): Fire `flame`, `fan`, `jets` (`swath`), Storm `wild:4` (0 bis 300 %) und `leaps` (`leap6`), Wind Schüsse alle 0,5 s oder schneller mit `airX` 2, Stone betäubt mit jedem Treffer, Steel `notch` (Rüstung bricht je Treffer weiter), Frost `smash` (Gefrorene zerspringen, 15 % des Lebens, Bosse 2 %), Venom `rove` (wechselt das Ziel) und `ripe` (Gift wächst, halbe Wirkung auf Maschinen), Arcane `ramp`, Light `vsMark` 2, Shadow `cull` und `exec` 10 %, Water `hose` (`shove`), Jade `patina` (beginnt 25 % schwächer, wächst bis +80 %)
@@ -164,7 +172,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.7: Robins Eindruck beim Spielen steht aus, auch ob die Farbflecken weg sind. Paket 2 (16 neue 3er-Fähigkeiten laut Vorschlag, eigener Angriff für die übrigen 18, wo noch ein Standardschuss fliegt) läuft in einem eigenen Thread und geht erst live, wenn er es gesehen hat
+- 6.7: Robins Eindruck beim Spielen steht aus, auch ob die Farbflecken weg sind.
+- 6.8: Robins Eindruck zu den neuen Dreiern steht aus, erst danach live. Beim Livegang Rückweg zu 6.7.1 eintragen
 - 6.6: Robins Eindruck zu den neuen Karten steht aus. Normal ist auf ihnen nicht gemessen, ein echtes Handy nicht getestet
 - 6.5: Robins Eindruck steht aus. Selyra ist in der Simulation mit 16 % klar die schwächste Klasse, sie verliert meist nach Welle 35 ohne einzelne erkennbare Ursache. Ausgleich noch nicht besprochen. Ascension 1 bis 8 kommt auf 6.5 obendrauf und ist damit nicht gemessen
 - Sonne und Mond zweier Ultimates (`t.sun`, `t.moon` in `game/fx.mjs`, x=9.4) stehen noch an der Stelle der alten, kleineren Karte, nur Optik
@@ -176,7 +185,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.1: Robins Eindruck beim Spielen steht aus. Alle neun Klassen sind auf `main` zusammengeführt. `game/models.mjs` beim Zusammenführen von Branches nicht mischen, sondern die `own*`-Modelle mit `packadd.py` in die zusammengeführte Datei packen
 - Der Nutzen von Bramms Bastion ließ sich in der Simulation nicht nachweisen (je 16 Partien)
 - Sein Eindruck nach dem Spielen von 6.0 auf Veteran steht noch aus
-- `game/models.mjs` wächst mit jeder Klasse (jetzt 18,6 MB), das Laden dauert entsprechend länger
+- `game/models.mjs` wächst mit jeder Klasse (mit 6.8 rund 21 MB), das Laden dauert entsprechend länger
 - Kartenwahl: `mapWins` nachziehen, wenn sich die Balance nach Robins Test noch ändert
 - Hängt die Karte am Handy wieder, nach Handy, Browser und 2D- oder 3D-Ansicht fragen
 - Ideen: Gegner, die Türme angreifen
