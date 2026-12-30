@@ -1,0 +1,3 @@
+// Schaden je Gold am Ende der Partie, je Grundturm im Vergleich zum Schnitt aller Türme derselben Partie: node sim/share.js out/a-*.json
+const fs=require('fs');const q={};for(const f of process.argv.slice(2))for(const r of JSON.parse(fs.readFileSync(f))){const a=r.all||[];const s=a.reduce((n,t)=>n+t[1],0)/a.reduce((n,t)=>n+t[2],0);for(const [n,d,c] of a){const k=q[n]??=[0,0,0];k[0]+=d/s;k[1]+=c;k[2]++}}
+require('../game/game.js');for(const el in Rune.roster)console.log(el.padEnd(7),Rune.roster[el].filter(t=>q[t.name]).map(t=>t.name+' '+(q[t.name][0]/q[t.name][1]).toFixed(2)+'/n'+q[t.name][2]).join(', '))

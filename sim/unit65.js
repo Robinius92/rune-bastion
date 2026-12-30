@@ -28,7 +28,7 @@ function play(g,l,on){let k=0,seen=false;g.start();while(g.active&&k++<9000){
  if(g.active)bad.push('endlos '+l);if(!isFinite(g.gold))bad.push('Gold '+l);return [g,seen]}
 if(!mess)for(const h of Object.keys(R.hybrids).slice(26))for(const el of h.split(' ')){
  const d=R.hybrids[h],key=Object.keys(sign).find(k=>d[k]||k==='turn'&&d.mode==='sweep');let seen=false
- for(const [w,s,m] of [[16,3,2],[21,5,5],[27,8,0]]){const g=field(d.name,govOf(el),w,s,m),t=g.blueprint(g.towers[0].id);ok(!t.text.join().match(/undefined|NaN/),d.name+' Text');for(const lv of [1,2,3]){g.towers[0].level=lv;g.shape(g.towers[0]);ok(!g.towers[0].text.join().match(/undefined|NaN/),d.name+' Text '+lv)}g.layout();if(play(g,d.name+' '+el+' '+w,sign[key])[1])seen=true}
+ for(const [w,s,m] of [[16,3,2],[21,5,5],[27,8,0]]){const g=field(d.name,govOf(el),w,s,m,true,d.brook?1:3),t=g.blueprint(g.towers[0].id);ok(!t.text.join().match(/undefined|NaN/),d.name+' Text');for(const lv of [1,2,3]){g.towers[0].level=lv;g.shape(g.towers[0]);ok(!g.towers[0].text.join().match(/undefined|NaN/),d.name+' Text '+lv)}g.layout();if(play(g,d.name+' '+el+' '+w,sign[key])[1])seen=true}
  ok(seen,d.name+' ('+el+'): '+key+' wirkt nicht')
 }else{
  // Was ein Zweier zum Schaden beiträgt: sein eigener Schaden und wie weit die Welle insgesamt kommt, mit und ohne Nachbarn.
