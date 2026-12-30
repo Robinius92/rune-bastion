@@ -14,13 +14,14 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen, `FREE=1 PAIR="Old Dam"` lässt ihn einen bestimmten Zweier bauen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
 - Alte Spielstände: vorherige Fassung von `game/` nach `alt/` kopieren, dann `node sim/mig.js alt`
 - Touch-Bedienung (Server muss laufen, rund 15 s): `node sim/touch.mjs`, am Ende muss `bad []` stehen
 - Ascension (Server muss laufen, wenige Sekunden): `node sim/climb.mjs`, am Ende muss `bad []` stehen
+- Schaden je Gold und Grundturm aus Bot-Partien: `node sim/share.js out/a-*.json`. Angriffe der Grundtürme im Bild: `node sim/s68.cjs <Ausgabe> <Governor-Nummer> "<Turm>" …`
 - Bilder (Python mit Playwright, Server muss laufen): `python3 sim/look.py`, `sim/ui56.py`, `sim/s57.py <Szenen.json>`, `sim/s61.py <Governor> <Halle 0|1> <fx6> <Ausgabe>` (Klassenregeln Storm, Wind, Arcane), `sim/s62.py <Governor-Nummer>` (2 Vaelkor, 3 Ilyne, 10 Maris: Türme und Kampf), `sim/s65.py <Ausgabe> "<Turm>" …` (neue Zweier im Kampf). `sim/zoo.py` braucht `sim/zoo.html` als Kopie in `game/`, danach wieder löschen. Ausgabe in `out/`
 - `sim/unit.js`, `s54.py`, `s55.py` sind ältere Prüfungen und können nicht mehr passen
 
@@ -38,6 +39,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 30.12.2026: jedes Element braucht eine deutliche eigene Identität (Fire durchdringt mit kurzer Reichweite, Storm springt und würfelt, Wind schnell und gut gegen Flieger, Stone langsam mit Fläche und Betäubung), Venom, Frost und Light sollen selbst töten können. 3er sind ihm zu ähnlich zu den 2ern. Vorschlag für alle 12 Elemente und 16 neue 3er-Fähigkeiten freigegeben („ja mach das so wie im vorschlag“): https://claude.ai/artifact/CghGpio1u8CDWh611BiBD6. Zuerst die Elemente, dann die 3er
 - 29.12.2026: alle Karten außer den ganz einfachen interessanter machen. Er hat „Alle sechs“ gewählt. Lava-Ausbrüche an der Kreuzung und Glatteis gefielen ihm nicht. Im Labyrinth sollen Gepanzerte und Bosse den langen Weg nehmen
 - 29.12.2026: Spiel ist ihm zu leicht (Veteran, Ascension 1, gewinnt meist mit 20 bis 25 Leben). Gewählt: „Zähere Gegner und neue Regeln“, nur auf Veteran
 - 29.12.2026: alle 17 übrigen Zweier wie vorgeschlagen gebaut („Alle 17 so bauen“). Live erst, wenn er sie in der Vorschau gesehen hat
@@ -65,6 +67,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.7, Elemente mit eigener Identität (Paket 1, noch NICHT live, in der Vorschau). Gilt auch für laufende Partien, weil Türme aus dem aktuellen Bauplan neu berechnet werden
+  - Die Grundregel je Schule steht in `natures` (`shape` ändert die Grundtürme, Hybride, Triples und Ultimates nicht): Fire `flame`, `fan`, `jets` (`swath`), Storm `wild:4` (0 bis 300 %) und `leaps` (`leap6`), Wind Schüsse alle 0,5 s oder schneller mit `airX` 2, Stone betäubt mit jedem Treffer, Steel `notch` (Rüstung bricht je Treffer weiter), Frost `smash` (Gefrorene zerspringen, 15 % des Lebens, Bosse 2 %), Venom `rove` (wechselt das Ziel) und `ripe` (Gift wächst, halbe Wirkung auf Maschinen), Arcane `ramp`, Light `vsMark` 2, Shadow `cull` und `exec` 10 %, Water `hose` (`shove`), Jade `patina` (beginnt 25 % schwächer, wächst bis +80 %)
+  - Ziel „weak“ ist die Grundeinstellung von Shadow. Gegner auf Veteran haben 33 statt 25 % mehr Leben (`STERN`), sonst wären die stärkeren Türme leichter (54 statt 45 % Siege)
+  - Balance auf Veteran, simuliert, gezielt, `FREE=1`: 44 % (384 Partien, rund ±5), 6.6 mit demselben Bot 45 % (192). Danach nur noch Water und Arcane angehoben: Maris 50, Selyra 56 % (je 64). Übrige Klassen (je 32, rund ±17): Aldren 47, Vaelkor 47, Ilyne 50, Torvak 53, Neressa 63, Morvane 31, Aurelia 53, Bramm 34, Zephyra 31, Jinhai 69 %. Gemischt 32 % (192, noch mit dem niedrigeren Gegnerleben). Normal ist nicht gemessen
+  - `mapWins` aus 1.152 Partien dreier fast gleicher Fassungen, davon zwei auf das neue Gegnerleben umgerechnet
+  - Rechenzeit der Spiellogik mit 50 Türmen fast gleich, bei Fire rund 0,04 ms je Schritt mehr. Bildrate auf echter Grafikkarte bei 5× nicht geprüft
 - 6.6, sechs neue Karten (auf Robins Wunsch seit 29.12.2026 live). Twin Gates und Westwatch sind unverändert
   - Serpent Pass: Serpentinen, Bodentruppen gehen in Kehren 30 % langsamer (`bends`, `pace`). Ember Gorge: Lavasee mit Straße hindurch, Bauen nur auf vier Inseln (`islands`). Thorn Spiral: Hecken, alle fünf besonderen Felder sind Runen. Twin Coil: Portale, eine Strecke darf springen (`jumps`), jede Stelle, die zwischen zwei Straßenfeldern rechnet, muss das beachten. Labyrinth: Gepanzerte und Bosse gehen `routes`, alle anderen `shortcut` (`shortWay`, eine Schleife weniger)
   - Fjordwatch: Langschiffe (`launch`, `shipsIn`) ab Welle 13 in jeder dritten Welle ohne Boss, jeder achte Gegner ist ein Schiff. Eigene Strecke `fjord`, nicht in `routes`. Drei Leben Verlust, wenn es ankommt, unempfindlich gegen Bremsen und Stoßen, Modell `ship` in `game/foes.mjs`
@@ -155,6 +163,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.7: Robin muss die Vorschau ansehen, vorher geht nichts live. Danach Paket 2: 16 neue 3er-Fähigkeiten laut Vorschlag, die übrigen 18 bekommen einen eigenen Angriff, wo noch ein Standardschuss fliegt
+- In simulierten Bildern (Chromium ohne Grafikkarte) leuchten manchmal kurz grellgelbe oder grüne Flecken über Gegnern. Das gibt es schon in 6.6, Ursache unbekannt, ob es auf echten Geräten vorkommt, ist offen
 - 6.6: Robins Eindruck zu den neuen Karten steht aus. Normal ist auf ihnen nicht gemessen, ein echtes Handy nicht getestet
 - 6.5: Robins Eindruck steht aus. Selyra ist in der Simulation mit 16 % klar die schwächste Klasse, sie verliert meist nach Welle 35 ohne einzelne erkennbare Ursache. Ausgleich noch nicht besprochen. Ascension 1 bis 8 kommt auf 6.5 obendrauf und ist damit nicht gemessen
 - Sonne und Mond zweier Ultimates (`t.sun`, `t.moon` in `game/fx.mjs`, x=9.4) stehen noch an der Stelle der alten, kleineren Karte, nur Optik
