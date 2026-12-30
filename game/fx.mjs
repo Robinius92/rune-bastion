@@ -211,6 +211,7 @@ export function createFx(G,towers){
  }
  // What a tower that strikes its whole circle does to the ground around it.
  const CIRCLE={
+  'Bell of Martyrs'(x,z,r){for(let i=0;i<3;i++)wave(x,z,r*(.4+.3*i),.4+.18*i,['#ffe07a','#b070ff','#a8ff50'][i],.8);flash(x,.7,z,'#ffd890',10,.35);for(let i=0;i<n(14,5);i++){const a=i*.45;spark(x+Math.cos(a)*r*.35,.3,z+Math.sin(a)*r*.35,Math.cos(a)*1.9,R(.5,.2),Math.sin(a)*1.9,R(.9,.5),.13,.03,i%3?'#ffd870':'#c878ff',2.6,0,1.1)}},
   'Quagmire'(x,z,r){wave(x,z,r,.5,'#7a8a30',0.55);for(let i=0;i<n(12,4);i++){const a=R(PI),q=R(r,.6);spark(x+Math.cos(a)*q,.08,z+Math.sin(a)*q,R(.2),R(1.8,.9),R(.2),R(.7,.4),.24,.16,i%3?'#5a4e2a':'#9fd830',i%3?.9:2.2,i%3?3:0,1,-6)}},
   'Burning Mire'(x,z,r){wave(x,z,r,.5,'#ff6a1c',0.99);for(let i=0;i<n(18,6);i++){const a=i*.35+R(.1);spark(x+Math.cos(a)*r*.75,.1,z+Math.sin(a)*r*.75,Math.cos(a)*.7,R(1.3,.5),Math.sin(a)*.7,R(.7,.4),.55,.12,i%4?'#ff7a20':'#1a1210',i%4?1.5:.9,i%4?1:2,1.4,.4)}},
   'Rotfrost Mire'(x,z,r){wave(x,z,r,.55,'#8fe8d8',0.77);for(let i=0;i<n(14,5);i++){const a=i*.45+R(.2),q=R(r,.7);spark(x+Math.cos(a)*q,.05,z+Math.sin(a)*q,0,R(1.6,.7),0,R(.6,.35),.3,.18,i%3?'#a8e8f0':'#a8ff40',i%3?1.4:2.4,3,1.2,-4)}},
