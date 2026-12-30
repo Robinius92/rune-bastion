@@ -20,7 +20,7 @@ mat3 bone42(out vec3 pivot){int i=int(aRig.z+.5);if(i==0||aRig.w<.02){pivot=vec3
  return a.w<.5?mat3(1.,0.,0.,0.,c,s,0.,-s,c):a.w<1.5?mat3(c,0.,-s,0.,1.,0.,s,0.,c):mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
 `
 const TABLE='const vec4 LA[12]=vec4[12]('+LAY.map(l=>`vec4(${l.slice(0,4).map(v=>v.toFixed(3))})`)+');const vec2 LB[12]=vec2[12]('+LAY.map(l=>`vec2(${l.slice(4).map(v=>v.toFixed(3))})`)+');'
-const FRAG=`uniform mediump sampler2DArray uTex;uniform float uDetail;varying vec3 vP42,vN42;varying vec4 vC42;flat varying vec4 vM42;varying vec4 vS42;varying float vY42;
+const FRAG=`uniform mediump sampler2DArray uTex;uniform float uDetail;varying vec3 vP42,vN42;centroid varying vec4 vC42;flat varying vec4 vM42;centroid varying vec4 vS42;centroid varying float vY42;
 ${TABLE}
 vec3 tone42,bump42;float glow42;
 vec3 perturb42(vec3 pos,vec3 N,vec2 dH,float side){vec3 sx=dFdx(pos),sy=dFdy(pos),r1=cross(sy,N),r2=cross(N,sx);float det=dot(sx,r1)*side;vec3 g=sign(det)*(dH.x*r1+dH.y*r2);return normalize(abs(det)*N-g);}
@@ -29,7 +29,7 @@ vec3 perturb42(vec3 pos,vec3 N,vec2 dH,float side){vec3 sx=dFdx(pos),sy=dFdy(pos
 export function surface(m,model,{rim=0}={}){
  m.onBeforeCompile=s=>{
   s.uniforms.uTex=uTex;s.uniforms.uDetail=uDetail;if(model){s.uniforms.uB0={value:model.b0};s.uniforms.uB1={value:model.b1}}
-  s.vertexShader=(model?BONES+'attribute vec4 aCol;attribute vec4 aMat;attribute vec4 aTint;':'attribute float aLayer;')+'varying vec3 vP42,vN42;varying vec4 vC42;flat varying vec4 vM42;varying vec4 vS42;varying float vY42;\n'+s.vertexShader
+  s.vertexShader=(model?BONES+'attribute vec4 aCol;attribute vec4 aMat;attribute vec4 aTint;':'attribute float aLayer;')+'varying vec3 vP42,vN42;centroid varying vec4 vC42;flat varying vec4 vM42;centroid varying vec4 vS42;centroid varying float vY42;\n'+s.vertexShader
    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
     vec3 sc42=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     vN42=objectNormal/sc42;vP42=position*sc42+fract(instanceMatrix[3].xyz*vec3(3.17,0.,5.31))*3.;`+(model?`
@@ -44,27 +44,30 @@ export function surface(m,model,{rim=0}={}){
    .replace('#include <color_vertex>',model?`vColor=vec4(mix(vec3(1.),instanceColor.rgb,step(16.,floor(aMat.x*255.+.5))),1.).rgb;`:'#include <color_vertex>')
   s.fragmentShader=FRAG+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
+    // Off the edge of a thin triangle interpolated values run far out of range and bloom blows them up to coloured flashes.
+    vec4 c42=clamp(vC42,0.,1.),s42=clamp(vS42,0.,1.);float y42=clamp(vY42,0.,1.);
     int L42=int(vM42.x+.5);vec4 la=LA[L42];vec2 lb=LB[L42];vec3 an=abs(normalize(vN42));vec2 uv,ux,uy;vec3 px=dFdx(vP42),py=dFdy(vP42);
     if(an.y>an.x&&an.y>an.z){uv=vP42.xz;ux=px.xz;uy=py.xz;}else if(an.x>an.z){uv=vP42.zy;ux=px.zy;uy=py.zy;}else{uv=vP42.xy;ux=px.xy;uy=py.xy;}
     uv*=la.y;ux*=la.y;uy*=la.y;uv.y=-uv.y;ux.y=-ux.y;uy.y=-uy.y;
     vec3 tx=textureGrad(uTex,vec3(uv,la.x),ux,uy).rgb;
     float far=1.-smoothstep(.02,.12,length(ux)+length(uy))*.6;
     vec2 dh=vec2(textureGrad(uTex,vec3(uv+ux,la.x),ux,uy).r-tx.r,textureGrad(uTex,vec3(uv+uy,la.x),ux,uy).r-tx.r)*la.w*far*uDetail;
-    glow42=vC42.a*${model?'1.':'0.'};
-    vec3 base42=diffuseColor.rgb*vC42.rgb;
+    glow42=c42.a*${model?'1.':'0.'};
+    vec3 base42=diffuseColor.rgb*c42.rgb;
     base42*=mix(1.,.34+tx.g*1.32,la.z);
-    base42*=mix(1.,.45+vY42*.62,.9);
-    base42=mix(base42,vS42.rgb*(.35+dot(base42,vec3(1.2))),vS42.a*(1.-glow42));
+    base42*=mix(1.,.45+y42*.62,.9);
+    base42=mix(base42,s42.rgb*(.35+dot(base42,vec3(1.2))),s42.a*(1.-glow42));
     base42=mix(vec3(dot(base42,vec3(.3,.55,.15))),base42,.8)*.86;
     diffuseColor.rgb=mix(base42,vec3(0.),glow42);`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(lb.x+(tx.b-.6)*(lb.y>.5?.7:.3),.06,1.);')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=lb.y*(1.-glow42);')
    .replace('#include <normal_fragment_maps>','normal=perturb42(-vViewPosition,normal,dh,faceDirection);')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.25+.75*vY42;reflectedLight.indirectSpecular*=vY42*vY42*mix(.35,1.,step(.5,lb.y)+step(lb.x,.2));')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.25+.75*y42;reflectedLight.indirectSpecular*=y42*y42*mix(.35,1.,step(.5,lb.y)+step(lb.x,.2));')
    .replace('#include <opaque_fragment>',`
     float f42=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);
     outgoingLight+=diffuseColor.rgb*f42*(L42==8?2.2:${rim.toFixed(2)});if(L42==8)outgoingLight+=base42*.35;
-    outgoingLight+=${model?'vC42.rgb*vColor.rgb*glow42*2.6':'vec3(0.)'};
+    outgoingLight+=${model?'c42.rgb*vColor.rgb*glow42*2.6':'vec3(0.)'};
+    outgoingLight=clamp(outgoingLight,0.,40.);
     #include <opaque_fragment>`)
  }
  m.customProgramCacheKey=()=>'s42'+(model?'m':'i')+rim
