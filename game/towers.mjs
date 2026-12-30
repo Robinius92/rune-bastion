@@ -14,6 +14,23 @@ const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Ston
    kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second],
    dry: a machine without magic, no light gathers before the shot. */
 export const OWN={
+ // Triples (6.8)
+ 'Dawnfrost Bastion':{m:'DawnfrostBastion',y:1.1,kick:.3,glow:'#ffe0a0',dry:1,at:[['cold',0,.2,.3,.35,3],['gold',0,1.05,-.08,.15,3]]},
+ 'Glacier Breaker':{m:'GlacierBreaker',y:.75,out:.5,aim:1,kick:1.6,glow:'#9fdcff',at:[['cold',0,.2,.4,.3,5]]},
+ 'Citadel of Oaths':{m:'CitadelofOaths',y:1.45,kick:.4,glow:'#ffe08a',at:[['gold',0,1.2,0,.2,4]]},
+ 'Nerve Storm':{m:'NerveStorm',y:1,kick:.9,glow:'#b8ff50',at:[['zap',0,1,0,.28,9],['spore',0,.6,0,.4,3]],beat:['#d8ff90',.98,.02,.2]},
+ 'Star Caller':{m:'StarCaller',y:1.25,out:.3,aim:1,kick:.5,glow:'#c8a8ff',at:[['rune',0,1.2,0,.3,4],['gold',0,1.3,-.1,.2,3]]},
+ 'Chalice of Truth':{m:'ChaliceofTruth',y:1.05,kick:.4,glow:'#ffe08a',at:[['gold',0,1,0,.25,7],['bubble',0,1,0,.22,4]]},
+ 'Thunder Forge':{m:'ThunderForge',y:1.15,out:.15,kick:1.2,glow:'#ffb060',at:[['ember',-.05,.4,.05,.12,6],['zap',.22,.95,.24,.12,6],['smoke',-.26,1.35,-.26,.05,1.5]]},
+ 'Plasma Heart':{m:'PlasmaHeart',y:.9,kick:.7,glow:'#ff70e0',at:[['zap',0,.9,0,.3,8]],beat:['#ffb0f0',.86,.02,.34]},
+ 'Rail Oracle':{m:'RailOracle',y:1,out:.62,aim:1,kick:2,glow:'#7fc8ff',at:[['zap',0,1,.2,.15,6],['rune',0,1.36,-.26,.15,3]]},
+ 'Twilight Judge':{m:'TwilightJudge',y:1.35,kick:.4,glow:'#e0b0ff',at:[['gold',-.46,.75,.08,.1,4],['wisp',.46,.75,.08,.1,4]]},
+ 'Bell of Martyrs':{m:'BellofMartyrs',y:.7,kick:.6,glow:'#d8a0ff',at:[['wisp',0,.3,0,.3,5],['gold',0,.25,0,.45,4]]},
+ 'Soul Reactor':{m:'SoulReactor',y:1.35,kick:.7,glow:'#c070ff',at:[['wisp',0,.8,0,.2,7],['zap',0,1.35,0,.3,5]],beat:['#d8a0ff',.7,0,.26]},
+ 'Sky Temple':{m:'SkyTemple',y:1,kick:.5,glow:'#ffe8a0',at:[['cloud',0,.2,0,.4,4],['gold',0,.9,0,.25,4]]},
+ 'Archangel Battery':{m:'ArchangelBattery',y:.75,out:.4,aim:1,kick:.9,glow:'#ffe08a',at:[['gold',0,1.2,-.08,.35,5]]},
+ 'Ember Cyclone':{m:'EmberCyclone',y:1.2,kick:.5,glow:'#ff9a30',at:[['ember',0,.9,0,.4,10],['fire',0,.4,0,.1,5]]},
+ 'Steam Tempest':{m:'SteamTempest',y:1.1,kick:.5,glow:'#ffd0a0',at:[['cloud',0,.9,0,.4,5],['ember',0,1,.3,.1,3],['cold',.3,.9,-.1,.1,2]]},
  'Siege Works':{m:'SiegeWorks',y:.72,out:.36,kick:.7,glow:'#ff8a30',at:[['smoke',0,.8,.3,.3,1.4]]},
  'Quagmire':{m:'Quagmire',y:.5,kick:.5,glow:'#7fc020',at:[['bubble',0,.14,0,.36,6],['spore',0,.3,0,.3,1]]},
  'Caldera':{m:'Caldera',y:.75,kick:.6,glow:'#ff4a10',at:[['fire',0,.66,0,.1,9],['ember',0,.7,0,.1,5],['smoke',0,.95,0,.1,2.4]]},
