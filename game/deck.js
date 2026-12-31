@@ -10,7 +10,7 @@ const deck=(()=>{
  settings:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4h4v4H8ZM13 10h4v4h-4ZM6 16h4v4H6Z',
  close:'M6 6l12 12M6 18L18 6',wave:'M4 21V4q4-3 8 0t8 0v10q-4 3-8 0t-8 0'}
  const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
- make('div','drawerTitle',side,'<strong id="sectionName"></strong><button id="fold" aria-label="Close panel">'+svg('close')+'</button>')
+ make('div','drawerTitle',side,'<button id="back70" hidden aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="sectionName"></strong><button id="fold" aria-label="Close panel">'+svg('close')+'</button>')
  const scroll=make('div','sheet',side),panes={}
  const labels={shop:'Build',research:'Wood',governor:'Governor',overview:'Overview',settings:'Settings',detail:'Tower upgrades',wave:'Coming waves',enemy:'Enemy',loot:'Your reward'}
  const pickName=()=>g.offer.length?'Choose relic':'Choose way'
@@ -65,7 +65,7 @@ const deck=(()=>{
   b.dataset.label=labels[k];b.setAttribute('aria-label',labels[k]);b.style.setProperty('--glyph','url("data:image/svg+xml,'+encodeURIComponent(svg(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))+'")')
   b.textContent=labels[k];b.onclick=()=>{if(current===k){dismiss();return}
    pending=null;buy=null;selected=null;g.preview=null
-   if(k==='research')navigate(k)
+   if(k==='research')openWood()
    else {open(k);update()}
   }
  }
@@ -81,6 +81,7 @@ const deck=(()=>{
   cameraDirty=true
   current=k;game.dataset.panel=k==='shop'?'':k
   for(const [id,p] of Object.entries(panes))p.hidden=id!=='shop'&&id!==k
+  $('back70').hidden=true;$('fold').setAttribute('aria-label','Close panel')
   $('sectionName').textContent=k==='shop'&&pending?'Build on tile '+(pending.x+1)+' / '+(pending.y+1):labels[k]
   scroll.scrollTop=0
   highlight()
@@ -111,7 +112,7 @@ const deck=(()=>{
  function dismiss(){
   selected=null;buy=null;g.preview=null;close();update()
  }
- $('fold').onclick=dismiss
+ $('fold').onclick=()=>{if(!backWood())dismiss()};$('back70').onclick=$('fold').onclick
  function toggle(k){
   if(current===k)return dismiss()
   open(k);update()

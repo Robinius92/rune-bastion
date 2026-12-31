@@ -97,6 +97,7 @@ const hud43=(()=>{
  let owner=null,said='',wait=0
  function hush(){clearTimeout(wait);owner=null;said='';bubble.classList.remove('on62')}
  function speak(){
+  if(owner&&!owner.isConnected&&owner.dataset.word)owner=[...document.querySelectorAll('#sheet [data-word]')].find(n=>n.dataset.word===owner.dataset.word&&n.offsetParent)
   const text=owner?.isConnected?owner.dataset.tip:'';if(!text)return hush()
   if(said!==text){said=text;const [head,...rest]=text.split('\n');bubble.firstChild.textContent=head;bubble.lastChild.textContent=rest.join('\n')}
   const a=owner.getBoundingClientRect(),w=bubble.offsetWidth,h=bubble.offsetHeight,above=a.top-h-10
@@ -106,9 +107,14 @@ const hud43=(()=>{
  const listen=(e,ms)=>{const n=e.target.closest?.('[data-tip]');if(n===owner)return;hush();if(n?.dataset.tip){owner=n;wait=setTimeout(speak,ms)}}
  document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')listen(e,250)})
  document.addEventListener('focusin',e=>{if(e.target.matches?.(':focus-visible'))listen(e,0)})
- document.addEventListener('focusout',hush);document.addEventListener('pointerdown',hush);document.addEventListener('scroll',hush,true)
+ document.addEventListener('focusout',()=>{if(!owner?.dataset.word)hush()})
+ // Touch: a tap on a word opens its explanation, the next tap closes it. The tap itself must not press the card around the word.
+ let tapped=null
+ document.addEventListener('pointerdown',e=>{tapped={x:e.clientX,y:e.clientY,was:said?owner?.dataset.word:''};hush()})
+ document.addEventListener('pointerup',e=>{const n=e.target.closest?.('.ask70');if(!n||!tapped||Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)>10||e.pointerType!=='mouse'&&tapped.was===n.dataset.word)return;owner=n;speak()})
+ document.addEventListener('click',e=>{if(e.target.closest?.('.ask70')){e.preventDefault();e.stopPropagation()}},true);document.addEventListener('scroll',hush,true)
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hush()})
- document.documentElement.addEventListener('pointerleave',hush)
+ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hush()})
  setInterval(()=>{if(said)speak()},300)
  // Number keys pick from the dock.
  addEventListener('keydown',e=>{

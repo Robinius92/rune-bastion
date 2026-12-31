@@ -28,7 +28,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
 ## Aufbau
 - `game/game.js`: alle Regeln, läuft auch ohne Browser (`Rune`). Wichtig: roster, natures (Schuleigenschaften), masteries (Stufe III), hybrids, triples mit rite(), ultimateStats mit reign(), ways (Wege), strikes, shape() (baut einen Turm aus Bauplan, Meisterschaft und Weg)
-- Oberfläche: `ui.js`, `control.js`, `deck.js`, `hud.js`, `depth.js`, `core.css`
+- Oberfläche: `words.js` (Fachwörter), `ui.js`, `control.js`, `deck.js`, `hud.js`, `depth.js`, `core.css`
 - Grafik (three.js): `gfx`, `surface`, `scene`, `towers`, `foes`, `fx`, `world` (`.mjs`)
 - `game/models.mjs`: gepackte 3D-Modelle, nie von Hand ändern und nicht ganz einlesen (14 MB)
 - `sculpt/`: Python-Quellen der Modelle (numpy, scipy, scikit-image, fast-simplification). Einzelnes Modell: `python3 sculpt/run.py <Modul> <Nr>`, dann `python3 sculpt/packadd.py <Name>`. `pack.py` nur verwenden, wenn alle Modelle in `out/` liegen, sonst gehen die anderen verloren
@@ -40,6 +40,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 31.12.2026: Schließen im Holz-Menü führt einen Schritt zurück, nicht ganz hinaus. Ein Klick auf einen gesperrten Turm öffnet gleich die passende Stelle. Fachwörter wie „burns ground“ müssen anklickbar sein und Schaden und Dauer nennen
 - 31.12.2026: Texte sollen kürzer sein und weniger nach KI aussehen, Upgrades sagen, was sie bewirken, das Turmmenü trennt Schaden und Support und zeigt weiter, was der Turm trifft. Gift samt Schaden grün, andere Effekte in der Elementfarbe. Vorschlag für Holz-Menü, Startbildschirm und Übersicht: https://claude.ai/artifact/4SHVmCPKvCcwCSH9SVJJVS. Er hat gewählt: Turmmenü live, danach den Rest bauen und zeigen
 - 30.12.2026: jedes Element braucht eine deutliche eigene Identität (Fire durchdringt mit kurzer Reichweite, Storm springt und würfelt, Wind schnell und gut gegen Flieger, Stone langsam mit Fläche und Betäubung), Venom, Frost und Light sollen selbst töten können. 3er sind ihm zu ähnlich zu den 2ern. Vorschlag für alle 12 Elemente und 16 neue 3er-Fähigkeiten freigegeben („ja mach das so wie im vorschlag“): https://claude.ai/artifact/CghGpio1u8CDWh611BiBD6. Zuerst die Elemente, dann die 3er
 - 29.12.2026: alle Karten außer den ganz einfachen interessanter machen. Er hat „Alle sechs“ gewählt. Lava-Ausbrüche an der Kreuzung und Glatteis gefielen ihm nicht. Im Labyrinth sollen Gepanzerte und Bosse den langen Weg nehmen
@@ -69,6 +70,11 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.10, Holz-Menü mit Seiten und erklärte Fachwörter (noch NICHT live, Vorschau bei Robin). Am Spielablauf ändert sich nichts
+  - Jede Kachel im Holz-Menü öffnet eine eigene Seite (`page70` ist der Weg dorthin, `from70` der Ort außerhalb, `backWood` geht zurück, auch über das X und Esc). Nach dem Kauf geht es ebenfalls einen Schritt zurück
+  - Gesperrter Turm in der Leiste oder in der Info: `woodFor` nennt die Seite, die ihn öffnet, `openWood` öffnet sie. Dreier haben eine Seite mit den fehlenden Schritten
+  - Fachwörter: `game/words.js` (Farben, `explain70` mit den Zahlen des Turms). Gepunktet unterstrichen heißt antippbar, die Blase kommt aus `hud.js`. Feste Zeiten in `explain70` bei Wertänderungen von Hand nachziehen, Schwellen kommen aus `Rune.limits`
+  - Prüfung (Server muss laufen, unter 1 min): `node sim/wood.mjs [Bilderordner]`, am Ende `bad []`. Mit `LIST=1` alle Erklärungen. Auf einem echten iPhone nicht geprüft
 - 6.9.1, Rest entschlackt (auf Robins Wunsch „Ja, live stellen“ seit 31.12.2026 live). Am Spielablauf ändert sich nichts
   - Upgrade-Anzeige: Was eine Stufe verbessert, steht jetzt auch vorher beim Turm (Boulder Thrower „Stuns for 0.5 s“, `usual` in `describe`). „for 60%“ heißt „for 60% damage“, das ergänzt `describe` selbst. Schulregeln stehen im Turmfenster ganz unten
   - Holz-Menü: Schule in vier Zeilen, Regel und Strike eingeklappt (`more69`), Triples nur noch im eigenen Abschnitt
@@ -184,6 +190,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.10: Robins Ja für live steht aus. Beim Livestellen `game/words.js` mitnehmen (neue Datei)
 - 6.9 und 6.9.1: Robins Eindruck beim Spielen steht aus
 - 6.7: Robins Eindruck beim Spielen steht aus, auch ob die Farbflecken weg sind.
 - 6.8: Robins Eindruck zu den neuen Dreiern beim Spielen steht aus, vor allem Steam Tempest, Glacier Breaker III und Archangel Battery III (eher schwach) und die Bildrate bei 5×
