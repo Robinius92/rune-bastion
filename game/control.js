@@ -226,8 +226,8 @@ function council(){
  const cross=!g.offer.length&&g.cross.length,first=g.way===''
  if(g.waiting)$('loot').querySelector('h3').innerHTML=cross?(first?'Choose your way':Rune.ways[g.gov[0]][+g.way].name+' · go deeper')+'</h3>':'Boss defeated · Choose a relic'
  let lead=$('loot').querySelector('.lead56');if(!lead){lead=document.createElement('p');lead.className='lead56';$('lootChoices').before(lead)}
- lead.textContent=cross?(first?'It shapes the rest of this run. After waves 20 and 30 you deepen it with one of two cards.':'Pick one card. The other is gone for this run.'):'';lead.hidden=!cross
- if(cross)$('lootChoices').innerHTML=g.crossing().map(c=>'<button class="branch way56" data-way="'+c.id+'"><strong>'+c.name+'</strong><small class="plus56">'+c.text+'</small>'+(c.price?'<small class="price56">Price: '+c.price+'</small>':'')+(c.deeds?'<em>Later: '+c.deeds.map(d=>d.name).join(', ')+'</em>':'')+'</button>').join('')
+ lead.textContent=cross?(first?'It lasts for the whole run. After waves 20 and 30 you add to it.':'So far: '+g.perks.map(p=>p.text).join(' ')):'';lead.hidden=!cross
+ if(cross)$('lootChoices').innerHTML=g.crossing().map(c=>'<button class="branch way56" data-way="'+c.id+'"><strong>'+c.name+'</strong><small class="plus56">'+c.text+'</small>'+(c.price?'<small class="price56">Price: '+c.price+'</small>':'')+'</button>').join('')
  if(g.offer.length)$('lootChoices').innerHTML=g.offer.map(i=>'<button class="branch" data-loot="'+i+'"><strong>'+Rune.relics[i][0]+'</strong><small>'+Rune.relics[i][1]+'</small></button>').join('')
 }
 $('lootChoices').onclick=e=>{const w=e.target.closest('[data-way]');if(w){if(g.walk(+w.dataset.way)){checkpoint();update();if(!g.waiting&&typeof deck!=='undefined')deck.close()}return}const b=e.target.closest('[data-loot]');if(b&&g.pick(+b.dataset.loot)){checkpoint();update();if(!g.waiting&&typeof deck!=='undefined')deck.close()}}
