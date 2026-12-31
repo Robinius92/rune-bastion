@@ -70,18 +70,18 @@ function basePressure(g,w){
 // n troops, hp and speed multipliers, gap between spawns, gold per kill, good = schools that answer it.
 const themes={
  raid:{name:'Raiding party',tip:'Mixed troops.',good:[]},
- swarm:{name:'Goblin flood',tip:'Almost twice the troops, each with 40% less health. Area and chain hits clear them.',n:1.9,hp:.6,gap:.52,gold:.55,kind:'normal',good:['Area','Chain']},
- iron:{name:'Iron column',tip:'Heavy armor, slow march. Pierce does a third. Use siege and magic.',n:.7,hp:1.5,speed:.86,gap:1.25,gold:1.4,kind:'armor',good:['Siege','Magic']},
+ swarm:{name:'Goblin flood',tip:'Almost twice the troops, each with 40% less health.',n:1.9,hp:.6,gap:.52,gold:.55,kind:'normal',good:['Area','Chain']},
+ iron:{name:'Iron column',tip:'Heavy armor, slow march. Pierce does a third.',n:.7,hp:1.5,speed:.86,gap:1.25,gold:1.4,kind:'armor',good:['Siege','Magic']},
  sky:{name:'Sky raid',tip:'Almost only flyers. Ground-only towers cannot touch them.',n:1,hp:1.2,kind:'air',good:['Hits air','Anti-air']},
- night:{name:'Night march',tip:'Shadows halve siege and magic. Holy light and Chaos hurt them.',n:.95,hp:1.05,kind:'shadow',good:['Chaos','Holy']},
- pincer:{name:'Pincer attack',tip:'Pairs from both gates at once. Guard the shared stretch.',n:1.1,hp:1.05,both:true,good:['Area','Long range']},
- blitz:{name:'Forced march',tip:'Very fast, less health. Slow them before the last bend.',n:1,hp:.88,speed:1.42,good:['Slow','Stop']},
- drums:{name:'War drums',tip:'Drummers make everyone near them 45% faster. Kill the drummers first.',n:1,hp:1.08,role:'Drummer',every:5,good:['Single target','Long range']},
+ night:{name:'Night march',tip:'Shadows halve siege and magic.',n:.95,hp:1.05,kind:'shadow',good:['Chaos','Holy']},
+ pincer:{name:'Pincer attack',tip:'Pairs from both gates at once.',n:1.1,hp:1.05,both:true,good:['Area','Long range']},
+ blitz:{name:'Forced march',tip:'Very fast, less health.',n:1,hp:.88,speed:1.42,good:['Slow','Stop']},
+ drums:{name:'War drums',tip:'Drummers make everyone near them 45% faster.',n:1,hp:1.08,role:'Drummer',every:5,good:['Single target','Long range']},
  trolls:{name:'Troll blood',tip:'Wounds close by themselves. Poison, burning ground and marks stop it.',n:.8,hp:1.2,gap:1.15,gold:1.25,regen:.035,good:['Poison','Single target']},
  caravan:{name:'Treasure caravan',tip:'Carriers haul gold. If they escape, they cost no life, but the gold is gone.',n:.95,hp:1.05,role:'Carrier',good:['Single target','Execute']},
- waves:{name:'Three assaults',tip:'Three tight packs with a pause between them. Save a strike for each.',n:1.15,hp:1.08,packs:3,gap:.5,good:['Area','Chain']},
- riders:{name:'Thaw riders',tip:'Nothing slows, stuns or pushes them. Only damage counts.',n:.9,hp:.95,speed:1.12,steady:true,good:['Single target','Area']},
- hunters:{name:'Witch hunters',tip:'Magic does a third. Pierce, siege, poison and Chaos work.',n:.95,hp:1.05,warded:true,good:['Pierce','Siege','Poison','Chaos']},
+ waves:{name:'Three assaults',tip:'Three tight packs with a pause between them.',n:1.15,hp:1.08,packs:3,gap:.5,good:['Area','Chain']},
+ riders:{name:'Thaw riders',tip:'Nothing slows, stuns or pushes them.',n:.9,hp:.95,speed:1.12,steady:true,good:['Single target','Area']},
+ hunters:{name:'Witch hunters',tip:'Magic does a third.',n:.95,hp:1.05,warded:true,good:['Pierce','Siege','Poison','Chaos']},
  boss:{name:'Boss',tip:'The boss enters last.',good:['Single target','Boss hunter']}
 }
 // Classic mode: a fixed list. Order, group sizes, toughness, pace and immunities follow the
@@ -772,7 +772,7 @@ function tagsOf(t){
 // What all towers of a school do (usual) stands in the school's own line and is not repeated here.
 function describe(t,now={slow:.45,mark:.25}){
  const s=[],L=(t.level||1)-1,per=x=>L<2?' ('+x+'/level)':'',num=x=>+x.toFixed(1),many=(n,one,more=one+'s')=>num(n)+' '+(num(n)===1?one:more)
- const usual=k=>!t.hybrid&&!t.ultimate&&JSON.stringify(t[k])===JSON.stringify(usualOf[t.element]?.[k]),has=k=>t[k]&&!usual(k),rate=num(t.rate/(t.quick?1+t.quick*L:1))
+ const usual=k=>t.master?.set[k]===undefined&&!t.hybrid&&!t.ultimate&&JSON.stringify(t[k])===JSON.stringify(usualOf[t.element]?.[k]),has=k=>t[k]&&!usual(k),rate=num(t.rate/(t.quick?1+t.quick*L:1))
  const say=(k,text)=>{if(t[k])s.push(text(t[k]))}
  if(t.mode==='aura'){const a=t.aura,p=[];for(const [k,n] of [['damage','damage'],['rate','attack speed'],['range','range']])if(a[k])p.push('+'+pc(a[k]+.05*L)+' '+n);s.push('Towers within '+t.range+' tiles get '+p.join(' and ')+per('+5 points')+'. Does not stack.')}
  if(t.mode==='gold')s.push('Pays '+t.gold+' gold after every wave. Two at most.')
@@ -814,7 +814,7 @@ function describe(t,now={slow:.45,mark:.25}){
  if(t.repeat&&t.element!=='Jade')s.push('Every '+nth(t.repeat)+' attack strikes twice.')
  if(has('hose')&&t.hose>.1)s.push('Pushes twice as hard.')
  if(has('notch'))s.push('Every hit breaks armor: all towers deal '+pc(t.notch[0])+' more for each, up to '+pc(t.notch[1])+'.')
- say('splash',v=>t.blaze?'':'Blast within '+many(v[0],'tile')+' for '+pc(v[1])+'.')
+ say('splash',v=>t.blaze?'':'Blast within '+many(v[0],'tile')+' for '+pc(v[1])+' damage.')
  say('pierce',v=>'Pierces '+v[0]+' more enemies for '+pc(v[1])+'.')
  if(t.leaps)s.push('Leaps on to '+many(t.chain2[0],'more enemy','more enemies')+' for '+pc(t.chain2[1])+', with luck to '+t.leaps+'.')
  else if(has('chain2'))s.push('Jumps to '+many(t.chain2[0],'more enemy','more enemies')+' for '+pc(t.chain2[1])+'.')
@@ -914,7 +914,7 @@ function describe(t,now={slow:.45,mark:.25}){
  if(t.crowds)s.push('Aims at the thickest crowd.')
  say('mass',v=>'The boulder gains '+pc(v)+' damage with every enemy it hits.')
  say('quake',v=>'Every '+nth(v[0])+' blow stuns all ground enemies within '+v[1]+' tiles for 0.6 s.')
- say('tumble',v=>'The stone rolls on for a tile up the road and hits for '+pc(v)+'.')
+ say('tumble',v=>'The stone rolls on for a tile up the road and hits for '+pc(v)+' damage.')
  say('ore',v=>'Kills by Stone towers next to it pay '+v+' gold more.')
  say('bait',()=>'All towers aim first at the enemies it is holding.')
  say('scree',v=>'The boulder leaves scree on the road for '+v+' s that slows.')
@@ -1051,7 +1051,7 @@ function describe(t,now={slow:.45,mark:.25}){
  say('bubble',v=>'Every '+nth(v[0])+' attack catches a regular enemy in a bubble for '+v[1]+' s, up to '+(3+L)+' at once'+per('+1')+'. It drifts back and bursts: '+pc(v[2])+' damage within 1.2 tiles.')
  say('kites',v=>'Flies kites over the '+(v[0]+L)+' strongest towers within 3 tiles'+per('+1')+'. Every 5th attack of theirs also hits whoever is closest to the castle for '+pc(v[1]+.2*L)+'.')
  if(!s.length)s.push('Shoots one enemy.')
- return s
+ return s.map(x=>x.replace(/( for \d+%)(?! of| damage| \()/g,'$1 damage'))
 }
 // What level II or III adds. If it only changes a number, the change is told, not the whole ability again.
 const changes={

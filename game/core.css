@@ -129,5 +129,10 @@
 #game #shop .reach50{z-index:1}#game #shop .reach50 i{display:block}#game #shop .buy small i.ink69{display:inline;margin:0}
 #game #detail .role69{display:block;margin-bottom:4px;color:var(--mute);font-weight:600}
 #game #detail .up69{border-left:3px solid #ffd86a;padding:6px 10px;margin:7px 0;background:#ffd86a12;border-radius:0 9px 9px 0}
-#game #detail .up69 b{display:block;color:#ffd86a}#game #detail .up69.next69{border-left-style:dashed;background:none;opacity:.72}
-#game #detail .nature56 summary{cursor:pointer;color:var(--mute);font-weight:700}
+#game #detail .up69 b{display:block;color:#ffd86a}#game #detail .up69.next69{border-left-color:#ffd86a55;background:none;opacity:.8}
+#game #detail .nature56{padding:0 10px}#game #detail .nature56[open]{padding-bottom:8px}#game #detail .nature56 summary{cursor:pointer;color:var(--mute);font-weight:700}
+
+.mode small:empty{display:none!important}
+.trait43>.plus56,.trait43>.minus56,.lines69>span{display:block}.trait43>.plus56,.trait43>.minus56{font-weight:800}
+#game .sidebar .wish50 .lines69{display:grid;gap:6px;flex:none}
+#game #wishes .wish50 .more69{display:block;margin:0;padding:0 10px}#game #wishes .more69 summary{font-size:15px;min-height:40px}#game .sidebar #wishes .more69 p{margin:0 0 8px}

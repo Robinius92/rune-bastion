@@ -69,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=711')
+ const lib=await import('./world.mjs?v=712')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -148,14 +148,14 @@ function syncControls(){
  cameraDirty=true;sound.sync(g)
  const w=g.wave+(g.active?0:1),r=g.classic?'':Rune.roleFor(w),boss=Rune.bossWave(g,w)
  scout(w)
- $('threat').textContent=(boss?Rune.bossName(g,w)+' · '+bossSkill(g,w)+'   ':'')+(r?r+' · '+skills[Rune.roles.indexOf(r)]+(r==='Elemental'?': '+Object.keys(elements)[w%12]:''):'')
+ $('threat').textContent=(r?r+' · '+skills[Rune.roles.indexOf(r)]+(r==='Elemental'?': '+Object.keys(elements)[w%12]:''):'')
 
  refreshBattle();if($('stats').parentElement.open)report()
 }
 
 mode(false);climbView()
 let classic=false
-function waveMode(v){classic=v;$('surpriseMode').classList.toggle('active',!v);$('classicMode').classList.toggle('active',v);$('waveText').textContent=v?'The same 40 waves every time. Learn them and plan ahead. One boss at the end.':'Different waves in every run, a boss every five.'}
+function waveMode(v){classic=v;$('surpriseMode').classList.toggle('active',!v);$('classicMode').classList.toggle('active',v);$('waveText').textContent=v?'The same 40 waves every time, one boss at the end.':''}
 $('surpriseMode').onclick=()=>waveMode(false);$('classicMode').onclick=()=>waveMode(true);waveMode(read('bastion-classic')===true)
 $('play').addEventListener('click',()=>write('bastion-classic',classic))
 
@@ -198,7 +198,7 @@ function atlas(){
  const [x,y]=convert(lanes[0].at(-1))
  fig+='<g transform="translate('+x+' '+y+')"><circle r="16" fill="#143350" stroke="#d1eeff" stroke-width="2"/><path d="M-9 8V-7H-5V-3H-2V-10H2V-3H5V-7H9V8H3V3Q0 -2 -3 3V8Z" fill="#fff5c9"/></g>'
  for(const f of Rune.fieldsOf(i)){const k=Rune.fieldKinds[f.kind],[u,v]=convert([f.x,f.y]);fig+='<g transform="translate('+u+' '+v+')"><circle r="10" fill="#1d1820" stroke="'+k.color+'" stroke-width="1.6"/><text y="4.6" text-anchor="middle" font-size="13" font-weight="700" fill="'+k.color+'">'+k.mark+'</text></g>'}
- $('atlas').innerHTML='<div class="chartmap">'+fig+'</svg></div><div class="mapinfo"><small>REGION 0'+(i+1)+' / 08 &nbsp; · &nbsp; '+(i>=3?'PATH EXTENSION':'CLASSIC')+'</small><h3>'+name+'</h3><div class="level61" data-rank="'+level.rank+'"><span aria-hidden="true">'+[1,2,3].map(n=>'<i'+(n<=level.rank?' class="on"':'')+'></i>').join('')+'</span><b>'+level.name+'</b> compared to the other maps</div><p>'+desc+'</p><div class="mapkey">'+Object.values(Rune.fieldKinds).map(k=>'<span style="color:'+k.color+'"'+tip62(k.name,k===Rune.fieldKinds.rune?'Towers of one of your schools deal 30% more damage here. Which school changes with every run.':k.text)+'>'+k.mark+' '+k.name+'</span>').join('')+'<span>'+both.size+' shared tiles</span></div></div>'
+ $('atlas').innerHTML='<div class="chartmap">'+fig+'</svg></div><div class="mapinfo"><h3>'+name+'</h3><div class="level61" data-rank="'+level.rank+'"><span aria-hidden="true">'+[1,2,3].map(n=>'<i'+(n<=level.rank?' class="on"':'')+'></i>').join('')+'</span><b>'+level.name+'</b> compared to the other maps</div><p>'+desc+'</p><div class="mapkey">'+Object.values(Rune.fieldKinds).map(k=>'<span style="color:'+k.color+'"'+tip62(k.name,k===Rune.fieldKinds.rune?'Towers of one of your schools deal 30% more damage here. Which school changes with every run.':k.text)+'>'+k.mark+' '+k.name+'</span>').join('')+'<span>'+both.size+' shared tiles</span></div></div>'
 }
 $('mapPick').onchange=atlas
 for(const [id,d] of [['prevMap',-1],['nextMap',1]])$(id).onclick=()=>{$('mapPick').selectedIndex=(($('mapPick').selectedIndex??3)+d+8)%8;atlas()}
@@ -212,7 +212,7 @@ function scout(w){
  const html=list.join('')
  const waveNote=$('formation20')
  if(waveNote){
-  const group=g.classic&&!Rune.bossWave(g,w)?'Both gates at once.':!g.endless&&w===Rune.lastWave(g)||g.endless&&w%Rune.lastWave(g)===0?'Two shield captains escort the Nameless. Phase two disables two towers for 1.1s. Stop the boss before it reaches the castle.':Rune.bossWave(g,w)?'The boss enters last. Save your spell for the final push.':(w<6?'One captain':w<16?'Two captains':'Three captains')+' · Gold rings mark tougher units. '+(w<3?'Cover the north gate.':'')
+  const group=g.classic&&!Rune.bossWave(g,w)?'Both gates at once.':!g.endless&&w===Rune.lastWave(g)||g.endless&&w%Rune.lastWave(g)===0?'Two shield captains escort the Nameless. Phase two disables two towers for 1.1 s.':Rune.bossWave(g,w)?'The boss enters last.':(w<6?'One captain':w<16?'Two captains':'Three captains')+' with a gold ring: tougher troops.'
   waveNote.textContent=group
  }
  if($('scouts').dataset.key!==html){$('scouts').dataset.key=html;$('scouts').innerHTML=html}
