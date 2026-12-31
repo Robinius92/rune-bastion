@@ -76,7 +76,7 @@ const depth44=(()=>{
   if(g.active&&wave!==g.wave){
    wave=g.wave;const th=Rune.themeFor(g,wave),boss=Rune.bossWave(g,wave)
    banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):th.name)+'</strong><span>'+(boss?bossSkill(g,wave):th.tip)+'</span></div>'
-   banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),3600)
+   banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),matchMedia('(max-width:760px) and (orientation:portrait)').matches?1500:3600)
   }
   if(g.lives<lives){hurt.classList.remove('on44');void hurt.offsetWidth;hurt.classList.add('on44')}
   lives=g.lives

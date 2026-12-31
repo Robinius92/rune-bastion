@@ -40,6 +40,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 31.12.2026: Texte sollen kürzer sein und weniger nach KI aussehen, Upgrades sagen, was sie bewirken, das Turmmenü trennt Schaden und Support und zeigt weiter, was der Turm trifft. Gift samt Schaden grün, andere Effekte in der Elementfarbe. Vorschlag für Holz-Menü, Startbildschirm und Übersicht: https://claude.ai/artifact/4SHVmCPKvCcwCSH9SVJJVS, noch nicht entschieden
 - 30.12.2026: jedes Element braucht eine deutliche eigene Identität (Fire durchdringt mit kurzer Reichweite, Storm springt und würfelt, Wind schnell und gut gegen Flieger, Stone langsam mit Fläche und Betäubung), Venom, Frost und Light sollen selbst töten können. 3er sind ihm zu ähnlich zu den 2ern. Vorschlag für alle 12 Elemente und 16 neue 3er-Fähigkeiten freigegeben („ja mach das so wie im vorschlag“): https://claude.ai/artifact/CghGpio1u8CDWh611BiBD6. Zuerst die Elemente, dann die 3er
 - 29.12.2026: alle Karten außer den ganz einfachen interessanter machen. Er hat „Alle sechs“ gewählt. Lava-Ausbrüche an der Kreuzung und Glatteis gefielen ihm nicht. Im Labyrinth sollen Gepanzerte und Bosse den langen Weg nehmen
 - 29.12.2026: Spiel ist ihm zu leicht (Veteran, Ascension 1, gewinnt meist mit 20 bis 25 Leben). Gewählt: „Zähere Gegner und neue Regeln“, nur auf Veteran
@@ -68,6 +69,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.9, Texte und Turmmenü entschlackt (31.12.2026, gebaut, noch NICHT live). Am Spielablauf ändert sich nichts
+  - Turmkarten zeigen oben „Damage“, „Support“ oder beides (`roleOf` in `game/game.js`, Liste `helpsToo`), darunter klein, was der Turm trifft (`hitsText`)
+  - Turmfenster: Wirkung von Stufe II und III steht einzeln da, auch nach dem Kauf (`layers`, `layered`). Die Schulregel ist eingeklappt, Schildchen und „Fully upgraded“ sind weg
+  - Farben: nur Effektwort und zugehörige Zahl in der Farbe des Elements (`words69`, `ink69`, `tint` in `game/ui.js`), alles andere bleibt neutral. Neue Texte in denselben Wörtern schreiben, dann färben sie sich von selbst
+  - Turmtexte gekürzt, im Schnitt 26 statt 31 Wörter. „(+1/level)“ steht für den Zuwachs je Stufe
+  - Karten nach Welle 10, 20, 30 sind einzeln verständlich, darüber steht der bisherige Weg. Wellen-Ansage am Handy: nur der Name, 1,5 s
 - 6.8, eigenständige Dreier (Paket 2, auf Robins Wunsch „Ok kann live“ seit 31.12.2026 live). Gilt auch für laufende Partien
   - 16 neue Fähigkeiten laut Vorschlag, die Schlüssel stehen in `triples`: Rail Oracle `surplus`, Plasma Heart `plasma`, Steam Tempest `weather`, Archangel Battery `angel`, Burning Mire `tarry`, Bog Glacier `keep8`, Plague Winter `contact`, Deathfrost Maw `maw`, Toxic Blizzard `snow`, Ember Cyclone `whisk`, Meteor Throne `doom`, Soul Reactor `souls8`, Plague Mortar `gates`, Twilight Judge `dusk`, Sky Temple `aloft`, Thunder Forge `forge`. Texte in `riteText`, Regeln in `triples8`, `bend`, `blow8`, `travel8`, `dead8`
   - Die übrigen 18 behalten ihre Fähigkeit. 15 davon haben einen eigenen Angriff (z. B. World Cannon `skips`, Star Caller `stars`, Hellgate `hellchain`). Dawnfrost Bastion (Ritter), Phoenix of Ash (Phönix) und Bell of Martyrs (Glockenschlag) hatten schon einen, die Glocke hat nur einen neuen Effekt
