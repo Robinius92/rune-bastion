@@ -70,6 +70,10 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.10.1, Turmtexte (fertig, nicht live): nach dem ersten Schuss stand bei 173 von 196 Türmen „sends a boulder 1 tiles up the road“, weil der Würfelwurf des Turms (`t.roll`) so hieß wie die Eigenschaft der Avalanche. Der Wurf heißt jetzt `dice6`. Ebenso überschrieb der Schusszähler `t.n` die Zahl der Ziele, sie heißt jetzt `prey6`. Namen in `lasting` dürfen nie Eigenschaften im Bauplan sein, `sim/unit68.js` prüft das und dass Texte nach dem Kampf gleich bleiben
+  - Damit ändert sich auch das Spiel, wie es die Texte immer sagten: Avalanche rollt 8 Felder statt 1. Sun Beacon, Hexing Prism, Time Gate und Scales of Fate treffen immer ihre feste Zahl, vorher 1 beim ersten Mal und mit jedem Einsatz der Welle einen mehr
+  - Kleiner: leerer Satz beim Mine Layer, Wyrm Nest III (Gift je Ziel ein Drittel), Deathfrost Maw (zählt nur Bodentruppen), „Eight arms“ statt „Ten arms“
+  - Balance auf Veteran, simuliert, gezielt, `FREE=1`, nur Selyra, Aurelia, Bramm, Jinhai (128 Partien, rund ±9): 57 %, mit 6.10 59 %, kein messbarer Unterschied
 - 6.10, Holz-Menü mit Seiten und erklärte Fachwörter (auf Robins Wunsch „Ja, live stellen“ seit 31.12.2026 live). Am Spielablauf ändert sich nichts
   - Jede Kachel im Holz-Menü öffnet eine eigene Seite (`page70` ist der Weg dorthin, `from70` der Ort außerhalb, `backWood` geht zurück, auch über das X und Esc). Nach dem Kauf geht es ebenfalls einen Schritt zurück
   - Gesperrter Turm in der Leiste oder in der Info: `woodFor` nennt die Seite, die ihn öffnet, `openWood` öffnet sie. Dreier haben eine Seite mit den fehlenden Schritten
@@ -190,6 +194,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.10.1: wartet auf Robins Ja zum Live-Stellen
 - 6.10: Robins Eindruck beim Spielen steht aus, auch das Antippen der Fachwörter auf dem echten iPhone
 - 6.9 und 6.9.1: Robins Eindruck beim Spielen steht aus
 - 6.7: Robins Eindruck beim Spielen steht aus, auch ob die Farbflecken weg sind.
