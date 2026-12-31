@@ -136,3 +136,19 @@
 .trait43>.plus56,.trait43>.minus56,.lines69>span{display:block}.trait43>.plus56,.trait43>.minus56{font-weight:800}
 #game .sidebar .wish50 .lines69{display:grid;gap:6px;flex:none}
 #game #wishes .wish50 .more69{display:block;margin:0;padding:0 10px}#game #wishes .more69 summary{font-size:15px;min-height:40px}#game .sidebar #wishes .more69 p{margin:0 0 8px}
+
+/* 7.0 wood menu: one page per entry, words that explain themselves */
+.ask70{cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}i.ask70{padding:5px 1px;margin:-5px -1px}
+#drawerTitle #back70{width:40px;height:44px;margin-left:-10px;padding:0;background:none;border:0;color:var(--gold);display:grid;place-items:center}#drawerTitle #back70[hidden]{display:none}#back70 svg{width:24px}
+#wishes .page70{grid-column:1/-1;display:grid;gap:10px;min-width:0}#game .sidebar .page70 h3{margin:8px 0 0}#game .sidebar .page70 p{margin:0;font-size:15px;line-height:1.4}
+.head70{display:flex;align-items:flex-start;gap:12px;padding:0;border:0;background:none;justify-content:flex-start;font-size:15px;line-height:1.4}.head70>svg{flex:none;width:44px;height:44px;color:var(--ink)}.head70 small{display:block;color:var(--mute)}.head70 span{display:block}
+.tower70{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start;padding:10px;background:#ffffff08;border:1px solid var(--line);border-radius:12px}.tower70 b{font:700 16px/1.2 var(--text)}.tower70 small{display:block;font-size:14px;color:var(--mute);margin:1px 0 3px}
+.pick70{cursor:pointer;position:relative;padding-right:40px}.pick70:after{content:"";position:absolute;right:11px;top:12px;width:20px;height:20px;border:2px solid var(--mute);border-radius:6px;display:grid;place-items:center;font:800 15px/1 var(--text)}
+.pick70[aria-pressed=true]{background:#4a3420;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.pick70[aria-pressed=true]:after{content:"✓";background:var(--gold);border-color:var(--gold);color:#22150a}
+.steps70{list-style:none;margin:0;padding:0;display:grid;gap:6px}.steps70 li{font-size:15px;color:var(--mute)}.steps70 .yes{color:var(--good);font-weight:700}
+#wishes .steps70 button{width:100%;display:flex;justify-content:space-between;background:#ffffff10;color:var(--fg);border:1px solid var(--gold);font-weight:700;font-size:16px;min-height:44px}
+.buy70{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px;background:linear-gradient(#1a131a00,#1a131a 26%)}#wishes .buy70 button{width:100%;min-height:48px;background:#e9a545;color:#22150a;border-color:#ffd693;font-weight:800;font-size:16px}#wishes .buy70 button:disabled{background:#1d161d;color:#c9bcb0;border-color:#ffffff2c;opacity:1}
+.buy70 em{display:block;text-align:center;font-style:normal;font-weight:700;color:var(--good)}
+#wishes .tile64.can70{border-color:var(--gold);background:#e9a5451c}.tile64.can70 small{color:var(--gold)}#wishes .tile64:not(.can70):not(.got64){opacity:.72}
+#game .sidebar .tri53head p:empty{display:none}
+@media(min-width:761px){.page70{grid-template-columns:repeat(2,minmax(0,1fr))}.page70>:not(.tower70){grid-column:1/-1}}

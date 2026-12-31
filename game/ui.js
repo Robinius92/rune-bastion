@@ -24,7 +24,7 @@ function newGame(saved){
  if(!selectedGov)return
  $('restartDialog').classList.add('hidden');guildRoot=selectedGov[1];lastPlacement=null
  g=saved?.gov?Rune.revive(saved):new Game(selectedGov,veteran);prepare(saved)
- draft={};open64='';triples64=false;g.preview=null;buy=selected=null;paused=false;speed=1;showPanel('shop');deck.start()
+ draft={};page70=[];from70=null;triples64=false;g.preview=null;buy=selected=null;paused=false;speed=1;showPanel('shop');deck.start()
  $('speed').textContent='1×';$('choose').classList.add('hidden');$('game').classList.remove('hidden');$('restart').classList.remove('hidden');$('finish').classList.add('hidden')
  $('shop').innerHTML='';$('board').innerHTML='';tiles=[]
  for(let y=0;y<Rune.rows;y++)for(let x=0;x<Rune.cols;x++){const c=document.createElement('button');c.addEventListener('click',()=>onTile(x,y));$('board').append(c);tiles.push(c)}
@@ -41,6 +41,7 @@ $('again').onclick=back;
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('restartDialog').classList.contains('hidden'))return $('restartCancel').click()
  if(!g||g.done||e.repeat||!$('restartDialog').classList.contains('hidden')||e.target?.closest?.('button,input,textarea,select,summary'))return
+ if(e.key==='Escape'&&backWood())return
  if(e.key==='Escape'){buy=null;selected=null;navigate('shop');deck.close()}
  if(e.key===' '){e.preventDefault();$(g.active?'pause':'next').click()}
  if(e.key==='f')$('invoke').click()
@@ -102,10 +103,10 @@ function syncShop(){
    row=document.createElement('div');row.className='shopRow '+Rune.roleOf(t)+'69'+(t.triple?' ult50 tri53':t.ultimate?' ult50':t.hybrid?' hyb50':t.hall?' hall50':'');row.dataset.id=t.id;row.style.setProperty('--ink',t.color)
    row.innerHTML='<button class="buy" data-id="'+t.id+'"><span class="symbol">'+towerArt(t)+'</span><b>'+t.name+'</b><span class="cost">'+t.cost+' G</span><span class="reach50">'+roleName[Rune.roleOf(t)]+'</span><span class="hits69">'+hitsText(t)+'</span><small>'+card(t)+'<em></em></small><span class="why"></span></button><button class="inspect" aria-label="About '+t.name+'">ⓘ</button>'
    row.lastChild.onclick=()=>{selected=null;buy=null;g.preview=t;showPanel('detail');update()}
-   row.firstChild.onclick=()=>{if(g.purchaseError(t)){if(g.lockReason(t).startsWith('Needs'))navigate('research');return}g.preview=null;buy=t;selected=null;if(deck.pick())return;note(t.name+' selected.');update()}
+   row.firstChild.onclick=()=>{if(g.purchaseError(t)){const id=woodFor(t);if(id)openWood(id,{});else note(t.name+': '+g.purchaseError(t)+'.');return}g.preview=null;buy=t;selected=null;if(deck.pick())return;note(t.name+' selected.');update()}
    list.append(row)
   }
-  if(gate&&t.slot===2&&!list.querySelector('.gate52')){const n=document.createElement('div');n.className='shopRow gate52';n.style.setProperty('--ink',t.color);n.innerHTML='<button class="buy"><span class="four52">'+g.hallOffer(gate).map(towerArt).join('')+'</span><b>'+Rune.halls[gate]+'</b><span class="cost">Choose 2 of 4</span></button>';n.firstChild.onclick=()=>{open64='hall:'+gate;$('researchTab').click();update()};list.append(n)}
+  if(gate&&t.slot===2&&!list.querySelector('.gate52')){const n=document.createElement('div');n.className='shopRow gate52';n.style.setProperty('--ink',t.color);n.innerHTML='<button class="buy"><span class="four52">'+g.hallOffer(gate).map(towerArt).join('')+'</span><b>'+Rune.halls[gate]+'</b><span class="cost">Choose 2 of 4</span></button>';n.firstChild.onclick=()=>openWood('hall:'+gate,{});list.append(n)}
   const b=row.firstChild,reason=g.purchaseError(t),lock=g.lockReason(t),why=b.querySelector('.why')
   b.classList.toggle('off50',!!reason);b.setAttribute('aria-disabled',String(!!reason));b.classList.toggle('lock50',!!lock);b.classList.toggle('active',buy===t);b.classList.toggle('poor43',/^Need /.test(reason))
   if(why.textContent!==lock)why.textContent=lock
@@ -116,29 +117,15 @@ const numbers=(t,o={})=>{
  if(!t.damage)return ''
  // Spells and mines hit several times or not at all, so damage per second would mislead.
  const p=o.damage??t.damage,rate=o.rate??t.rate,range=o.range??t.range,rare=t.mode==='cast'||t.mode==='mine'
- return '<div class="numbers"><span><b>'+fmt(Math.round(p))+'</b><small>'+(t.type||'')+'</small></span><span><b>'+fmt(rate)+' s</b><small>'+(rare?t.mode==='mine'?'per mine':'per cast':'per attack')+'</small></span>'+(t.mode==='pet'?'':'<span><b>'+(t.global?'All':fmt(range))+'</b><small>range</small></span>')+(rare?'':'<span><b>'+fmt(p/rate)+'</b><small>per second</small></span>')+'</div>'
+ return '<div class="numbers"><span><b>'+fmt(Math.round(p))+'</b><small'+(t.type?' class="ask70" role="button" tabindex="0" data-word="type"'+armor70(t.type):'')+'>'+(t.type||'')+'</small></span><span><b>'+fmt(rate)+' s</b><small>'+(rare?t.mode==='mine'?'per mine':'per cast':'per attack')+'</small></span>'+(t.mode==='pet'?'':'<span><b>'+(t.global?'All':fmt(range))+'</b><small>range</small></span>')+(rare?'':'<span><b>'+fmt(p/rate)+'</b><small>per second</small></span>')+'</div>'
 }
-// Color for the word that names an effect and for its number, in the color of its school. All other text stays plain.
-const ink69={Venom:'#93d65f',Fire:'#ff9a55',Frost:'#7fd0ff',Storm:'#c3a9ff',Stone:'#d9b48c',Light:'#ffe07a',Shadow:'#b79ae0',Water:'#5fc3ea',Gold:'#f2bd6a'}
-const words69=[
- ['Venom',/\d+% poison damage|[Pp]oison(?:s|ed|ous)? for \d+% damage|\d+% of (?:its|the) (?:strongest )?poison|[Pp]oison(?:s|ed|ous)?|[Ss]pores?|[Aa]cid/],
- ['Frost',/[Ss]low(?:s|ed)? by \d+%|\d+% slower|[Ss]low(?:s|ed)?|[Ff]r(?:ee|o)ze(?:s|n)?|[Cc]hills?/],
- ['Fire',/[Bb]urn(?:s|ing)?|on fire|[Ll]ava|[Ff]lames?|alight/],
- ['Storm',/[Ll]ightning|[Dd]ischarges?/],
- ['Stone',/[Ss]tun(?:s|ned)?(?: for [\d.]+ s)?/],
- ['Light',/[Mm]ark(?:s|ed)?|[Rr]eveals?/],
- ['Shadow',/[Cc]ursed?/],
- ['Water',/[Ss]oak(?:s|ed)?/],
- ['Gold',/\d+ gold/]
-]
-const every69=new RegExp(words69.map(([,r])=>'(?<!\\w)('+r.source+')(?!\\w)').join('|'),'g')
-const tint=list=>(Array.isArray(list)?list.join(' '):list).replace(every69,(m,...a)=>'<i class="ink69" style="color:'+ink69[words69[a.findIndex((v,i)=>i<words69.length&&v)][0]]+'">'+m+'</i>')
 const roleName={damage:'<i class="hurt69">Damage</i>',support:'<i class="help69">Support</i>',both:'<i class="hurt69">Damage</i> <i class="help69">+ Support</i>'}
 const hitsText=t=>t.damage||t.hold||t.spell||t.stand||t.mode==='flood'||t.mode==='toll'?t.mode==='flood'?'Ground':({g:'Ground',a:'Air',b:'Ground + air'})[t.hits]:''
 const card=t=>(t.damage?'<i>'+t.damage+' '+t.type+' · every '+fmt(t.rate)+' s'+(t.global?' · whole map':t.range?' · range '+fmt(t.range):'')+'</i>':'')+tint(t.text)
 // Levels II and III: what a tower has learned stays readable, what is still to come is dimmed.
-const up69=(t,n,a,text)=>a?'<p class="up69'+((t.level||1)>=n?'':' next69')+'"><b>'+['II','III'][n-2]+' · '+a.name+'</b> '+tint(text)+'</p>':''
-const text69=t=>{const l=t.level?g.layers(t):{base:t.text};return '<p>'+roleLine(t)+tint(l.base)+'</p>'+up69(t,2,t.adept,t.level>1&&l.two.length?l.two:t.adept?.text)+up69(t,3,t.master,t.level>2&&l.three.length?l.three:t.master?.text)}
+const with70=(t,n)=>({...t,...(t.adept?.set||{}),...(n>2?t.master?.set||{}:{})})
+const up69=(t,n,a,text)=>a?'<p class="up69'+((t.level||1)>=n?'':' next69')+'"><b>'+['II','III'][n-2]+' · '+a.name+'</b> '+tint(text,with70(t,n),'up'+n)+'</p>':''
+const text69=t=>{const l=t.level?g.layers(t):{base:t.text};return '<p>'+roleLine(t)+tint(l.base,t,'base')+'</p>'+up69(t,2,t.adept,t.level>1&&l.two.length?l.two:t.adept?.text)+up69(t,3,t.master,t.level>2&&l.three.length?l.three:t.master?.text)}
 const roleLine=t=>'<span class="role69">'+roleName[Rune.roleOf(t)]+(hitsText(t)?' · '+hitsText(t):'')+'</span>'
 // What a triple has gathered so far, and what it has given to this tower.
 const state68=t=>{const s=[];if(t.eaten)s.push('Eaten so far: '+t.eaten);if(t.bolts)s.push(t.bolts.n+(t.bolts.n===1?' lightning weapon':' lightning weapons')+' of '+Math.round(t.bolts.d*100)+'%');if(t.boost?.uplift)s.push('Lifted by the Sky Temple');if(g.active){if(t.surplus)s.push('Filled to '+Math.round(100*Math.min(1,(t.loaded||0)/(t.brim||1e9)))+'%');if(t.plasma)s.push('Heat '+(t.loaded||0)+' of '+(t.plasma[0]-5*(t.level-1)));if(t.doom)s.push(t.risen?'The meteor has fallen':'Meteor at '+Math.round(Math.min(t.doom[2]+20*(t.level-1),t.doom[0]+(t.loaded||0)*t.doom[1]))+' times the damage');if(t.weather)s.push('Now: '+['heat','frost','storm'][g.skyNow(t)]);if(t.verge)s.push(g.night(t)?'Now: night':'Now: day');if(t.snow)s.push('Snow at '+Math.round(100*g.deep(t))+'%');if(t.keep8)s.push('Holds '+g.enemies.filter(e=>e.kept===1+t.x+Rune.cols*t.y).length)}return s}
@@ -167,10 +154,11 @@ function detail(){
   html=badge50(t)+numbers(t,o)+(boost.length?'<p class="boost50">'+boost.join(' · ')+'</p>':'')+state60(t)+text69(t)+(t.aura||t.aloft||t.forge||t.garden||t.mode==='mirror'?'<p class="boost50">'+(t.mode==='mirror'?'Reflects ':'Helps ')+help.length+(help.length===1?' tower':' towers')+' right now.</p>':'')
    +(t.level<3?'<button class="commit19" id="grow" '+(why?'disabled':'')+'><span>Upgrade · '+price+' G</span><small>'+next+(t.level===1&&t.adept?' and <b>'+t.adept.name+'</b>':'')+(t.level===2&&t.master?' and <b>'+t.master.name+'</b>':'')+'</small></button>'+(why?'<div class="missing19">'+why+'</div>':''):'')
    +many58(t)+'<div class="tools19">'+(t.mode==='shot'&&t.damage?'<button id="target"'+tip62('Target','Whom the tower aims at first. On '+(t.global?'Strongest':t.cull?'Weakest':'First')+' it also follows its own preferences, such as flyers or bosses first. The other settings ignore them.')+'>Target · '+({first:'First',last:'Last',strong:'Strongest',weak:'Weakest'}[aim62(t)])+' ↻</button>':'')+'<button id="sell"'+tip62('Sell',g.refund(t)>=t.spent?'You get everything back.':'You get '+Math.round(g.refund(t)/t.spent*100)+'% of what you spent. New towers pay everything back until the next wave starts.')+'>Sell · '+g.refund(t)+' G</button></div>'+nature56(t)
- }else if(g.preview||buy){const p=g.preview||buy;html=badge50(p)+numbers(p)+text69(p)+nature56(p)+(g.purchaseError(p)?'<div class="missing19">'+g.purchaseError(p)+'</div>':'')}
+ }else if(g.preview||buy){const p=g.preview||buy;html=badge50(p)+numbers(p)+text69(p)+nature56(p)+(woodFor(p)?'<button class="commit19" id="unlock70"><span>'+g.lockReason(p)+' ›</span><small>Open it in the wood menu</small></button>':g.purchaseError(p)?'<div class="missing19">'+g.purchaseError(p)+'</div>':'')}
  if(box.dataset.content===html)return
  box.dataset.content=html;box.innerHTML='<div class="work19" style="--school:'+(t||g.preview||buy||{color:'#c87542'}).color+'">'+html+'</div>'
  const fold=box.querySelector('.nature56');if(fold)fold.ontoggle=()=>{rules69=fold.open}
+ if($('unlock70'))$('unlock70').onclick=()=>openWood(woodFor(g.preview||buy),{preview:g.preview||buy})
  if(!t)return
  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{if(selected===t)fn()}}
  on('grow',()=>{if(g.upgrade(t)){note(t.name+' upgraded.');update()}})
@@ -198,56 +186,89 @@ const schoolIcon={
 }
 const sign64=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 /* ---------- wood: one per boss, more wishes than wood ---------- */
-let draft={},open64='',triples64=false,more69=false
+let draft={},page70=[],from70=null,top70=0,triples64=false,more69=false
 const wishIcon={ultimate:'M3 7l5 4 4-8 4 8 5-4-2 11H5Z',champion:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z',path:'M5 21c0-6 14-4 14-10S9 8 9 3M6 6l3-3 3 3'}
-// A symbol in the wood menu. Its details open below on a click, one at a time.
-const tile64=(id,ink,signs,name,state,cls='')=>'<button class="tile64 '+cls+'" data-open="'+id+'" aria-expanded="'+(open64===id)+'" style="--ink:'+ink+'">'+signs+'<b>'+name+'</b><small>'+state+'</small></button>'
+// The menu is a list of symbols. Each opens a page of its own, page70 holds the way there, from70 the place outside that led here.
+const tile64=(id,ink,signs,name,state,cls='')=>'<button class="tile64 '+cls+'" data-open="'+id+'" style="--ink:'+ink+'">'+signs+'<b>'+name+'</b><small>'+state+'</small></button>'
 const hybridOf=el=>g.types.find(t=>t.hybrid===el&&!t.triple)
-function hallCard(w,why,main){
- const mine=draft[w.el]||[],n=mine.length,h=w.el===main?'First step to every hybrid and to the ultimate.':'With '+Rune.halls[main]+' it opens the hybrid <b>'+hybridOf(w.el).name+'</b>.'
- return '<article class="wish50 hall52" style="--ink:'+elements[w.el].color+'"><h3><small>Hall · choose 2 of 4, the others are gone for this run</small>'+w.name+' · '+w.el+'</h3><div class="pick52">'+g.hallOffer(w.el).map(t=>'<button data-pick="'+t.id+'" aria-pressed="'+mine.includes(t.id)+'"><span class="peek50">'+towerArt(t)+'</span><b>'+t.name+'</b><small>'+roleName[Rune.roleOf(t)]+(hitsText(t)?' · '+hitsText(t):'')+' · '+t.cost+' G</small><span>'+tint(t.text)+'</span></button>').join('')+'</div><p>'+w.el+' strike +40%. '+h+'</p><button data-wish="'+w.id+'" '+(why||n<2?'disabled':'')+'>'+(why||(n<2?'Choose '+(2-n)+(n?' more':' towers'):'Take both · 1 wood'))+'</button></article>'
+function openWood(id,from){page70=id?[id]:[];from70=from||null;top70=0;navigate('research');$('sheet').scrollTop=0}
+// One step back. false: nothing left to go back to, the menu may close.
+function backWood(){
+ if(deck.panel!=='research'||!page70.length)return false
+ page70.pop()
+ if(!page70.length&&from70){const t=from70.preview;from70=null;if(!t)return false;selected=buy=null;g.preview=t;showPanel('detail');update();return true}
+ update();$('sheet').scrollTop=page70.length?0:top70;return true
 }
+// Where in the wood menu a locked tower is opened up.
+function woodFor(t){
+ if(!g.lockReason(t)||!/^(Needs|School)/.test(g.lockReason(t)))return ''
+ if(t.triple||t.ultimate)return t.id
+ const school=[t.element,t.hybrid].find(el=>el&&!g.unlocked.includes(el));if(school)return 'school:'+school
+ const hall=t.chain.find(el=>!g.halls.includes(el));return hall?'hall:'+hall:''
+}
+const woodLeft=()=>{const won=Math.floor((g.wave-(g.active?1:0))/5),left=Math.max(0,Rune.lastWave(g)/5-1-won);return {next:g.endless||left?5*won+5:0,left}}
+// A tower with picture, role and text. pick makes it a choice.
+const tower70=(t,pick)=>'<div class="tower70'+(pick===undefined?'"':' pick70" role="button" tabindex="0" data-pick="'+t.id+'" aria-pressed="'+pick+'"')+'><span class="peek50">'+towerArt(t)+'</span><div><b>'+t.name+'</b><small>'+roleName[Rune.roleOf(t)]+(hitsText(t)?' · '+hitsText(t):'')+' · '+t.cost+' G</small><p>'+tint(t.text,t,'wood')+'</p></div></div>'
+const step70=(done,text,id)=>done?'<li class="yes">✓ '+text+'</li>':id?'<li><button data-open="'+id+'">'+text+'<span>›</span></button></li>':'<li>'+text+'</li>'
 function council50(){
- const list=g.wishList(),left=Math.max(0,Rune.lastWave(g)/5-1-Math.floor((g.wave-(g.active?1:0))/5)),a=g.gov[1]
- const pic=t=>'<span class="peek50"'+tip62(t.name,card(t).replace('</i>','.\n'))+'>'+towerArt(t)+'</span>',names=l=>l.map(t=>t.name).join(' · ')
- const body=w=>{
-  const own=g.types.filter(t=>t.element===w.el&&!t.hybrid&&!t.ultimate)
-  if(w.kind==='school'){const h=hybridOf(w.el),l=own.filter(t=>!t.hall),s=Rune.strikes[w.el];return [l,Rune.traits[w.el]+'<span><b>New towers:</b> '+names(l)+'</span><span><b>Hybrid '+h.name+'</b> (needs '+Rune.halls[a]+' and '+Rune.halls[w.el]+'): '+tint(h.text)+'</span>','<details class="more69"'+(more69?' open':'')+'><summary>'+w.el+' rules and strike</summary><p>'+Rune.schoolRules[w.el]+'</p><p><b>'+s.name+'.</b> '+s.desc+' '+s.cost+' mana.</p></details>']}
-  if(w.kind==='hall'){const l=g.types.filter(t=>g.picks[w.el]?.includes(t.id));return [l,'You chose <b>'+names(l)+'</b>. '+w.el+' strike +40%.']}
-  if(w.kind==='ultimate'){const t=g.blueprint('ultimate');return [[t],tint(t.text)+' Costs '+t.cost+' gold to build, one only.']}
-  if(w.kind==='champion')return [[],'A companion that hunts whoever is closest to the castle, in every wave. Grows with the waves.'+({Frost:' It slows.',Light:' It marks.',Venom:' It poisons.',Stone:' It stuns.'}[a]||'')]
-  return [[],'Both lanes get two tiles longer for the rest of the run.']
+ const list=g.wishList(),a=g.gov[1],{next,left}=woodLeft(),room=4-g.unlocked.length,known=g.unlocked
+ const wish=id=>list.find(w=>w.id===id),short=el=>Rune.halls[el]
+ const lacks=t=>t.chain.filter(el=>!known.includes(el)).length,tris=g.types.filter(t=>t.triple&&near62(t)).sort((x,y)=>lacks(x)-lacks(y))
+ const signOf=w=>sign64(wishIcon[w.kind]||schoolIcon[w.el])
+ const buy70=(w,label,wait='')=>{const why=g.wishError(w.id);return '<div class="buy70">'+(w.got?'<em>✓ Yours</em>':why.startsWith('Needs the ')?'<button data-open="hall:'+a+'">First raise the '+short(a)+' ›</button>':'<button data-wish="'+w.id+'" '+(why||wait?'disabled':'')+'>'+(/wood$/.test(why)?why+(next?' · next after wave '+next:''):why||wait||label+' · '+g.woodCost(w.id)+' wood')+'</button>')+'</div>'}
+ const head=(ink,sign,kind,text='')=>'<header class="head70" style="--ink:'+ink+'">'+sign+'<div><small>'+kind+'</small>'+text+'</div></header>'
+ function page(id){
+  const w=wish(id),t=!w&&g.blueprint(id)
+  if(t?.triple){
+   const halls=t.chain.filter(el=>g.halls.includes(el)),ready=!g.lockReason(t)
+   return [t.name,tower70(t)+'<h3>What it takes</h3><ul class="steps70">'
+    +t.chain.map(el=>step70(known.includes(el),known.includes(el)?el+' school':wish('school:'+el)?'Learn '+el:el+' school, out of reach in this run',wish('school:'+el)&&'school:'+el)).join('')
+    +(halls.length>1?step70(true,'Two halls: '+halls.map(short).join(' and ')):'<li>Two of their halls, '+halls.length+' of 2 raised</li>'+t.chain.map(el=>g.halls.includes(el)?step70(true,short(el)):known.includes(el)?step70(false,'Raise the '+short(el),'hall:'+el):'').join(''))
+    +'</ul><p>'+(ready?'Ready. You find it in the shop under Triples.':'The triple itself costs no wood. One of each per run.')+'</p>']
+  }
+  if(!w)return null
+  const ink=elements[w.el].color,own=g.types.filter(t=>t.element===w.el&&!t.hybrid&&!t.ultimate)
+  if(w.kind==='school'){
+   const h=hybridOf(w.el),s=Rune.strikes[w.el]
+   return [w.el,head(ink,signOf(w),'School',Rune.traits[w.el])+'<h3>Towers you can build at once</h3>'+own.filter(t=>!t.hall).map(t=>tower70(t)).join('')
+    +'<h3>Hybrid with '+a+'</h3><p>Needs the '+short(a)+' and the '+short(w.el)+' as well.</p>'+tower70(h)
+    +'<details class="more69"'+(more69?' open':'')+'><summary>'+w.el+' rules and strike</summary><p>'+Rune.schoolRules[w.el]+'</p><p><b>'+s.name+'.</b> '+s.desc+' '+s.cost+' mana.</p></details>'+buy70(w,'Learn '+w.el)]
+  }
+  if(w.kind==='hall'){
+   if(w.got)return [w.name,head(ink,signOf(w),w.el+' hall','Your two towers. The '+w.el+' strike deals 40% more.')+g.types.filter(t=>g.picks[w.el]?.includes(t.id)).map(t=>tower70(t)).join('')+buy70(w)]
+   const mine=draft[w.el]||[],n=mine.length
+   return [w.name,head(ink,signOf(w),w.el+' hall','<b>Choose 2 of 4 towers.</b> The other two are gone for this run.')+g.hallOffer(w.el).map(t=>tower70(t,mine.includes(t.id))).join('')
+    +'<p>The '+w.el+' strike deals 40% more. '+(w.el===a?'Every hybrid and the ultimate need this hall.':'With the '+short(a)+' it opens the hybrid '+hybridOf(w.el).name+'.')+'</p>'+buy70(w,'Take both',n<2?'Choose '+(2-n)+(n?' more tower':' towers'):'')]
+  }
+  if(w.kind==='ultimate')return [w.name,tower70(g.blueprint('ultimate'))+'<p>One only. The wood opens it, the gold builds it.</p>'+buy70(w,'Open it')]
+  if(w.kind==='champion')return [w.name,head(ink,signOf(w),'Champion','A companion that hunts whoever is closest to the castle, in every wave. Grows with the waves.'+({Frost:' It slows.',Light:' It marks.',Venom:' It poisons.',Stone:' It stuns.'}[a]||''))+buy70(w,'Call it')]
+  return [w.name,head(ink,signOf(w),'Terrain','Both lanes get two tiles longer for the rest of the run.')+buy70(w,'Take it')]
  }
- const schools=list.filter(w=>w.kind==='school'),room=4-g.unlocked.length
- const title={school:'School',hall:'Hall',ultimate:'Ultimate',champion:'Champion',path:'Terrain'}
- const wishCard=w=>{const why=g.wishError(w.id);if(w.kind==='hall'&&!w.got)return hallCard(w,why,a)
-  const [l,text,more='']=body(w)
-  return '<article class="wish50'+(w.got?' got50':'')+'" style="--ink:'+elements[w.el].color+'"><div>'+l.map(pic).join('')+'</div><h3><small>'+title[w.kind]+'</small>'+w.name+'</h3><p'+(w.kind==='school'?' class="lines69"':'')+'>'+text+'</p>'+more+(w.got?'<em>✓ Yours</em>':'<button data-wish="'+w.id+'" '+(why?'disabled':'')+'>'+(why||'Take it · '+g.woodCost(w.id)+' wood')+'</button>')+'</article>'}
- const wishTile=w=>tile64(w.id,elements[w.el].color,sign64(wishIcon[w.kind]||schoolIcon[w.el]),w.name,w.got?'✓ Yours':w.kind==='school'?g.woodCost(w.id)+' wood':title[w.kind]+' · '+g.woodCost(w.id)+' wood',w.got?'got64':'')
- const row=l=>'<div class="tiles64">'+l.map(wishTile).join('')+'</div>'+l.filter(w=>w.id===open64).map(wishCard).join('')
- const triCard=t=>'<article class="wish50 tri53card" style="--ink:#ffd86a"><div>'+pic(t)+'</div><h3><small>'+t.chain.join(' + ')+'</small>'+t.name+'</h3><p>'+tint(t.text)+'</p><ul>'+t.chain.map(el=>'<li class="'+(g.unlocked.includes(el)?'yes':'')+'">'+(g.unlocked.includes(el)?'✓ ':'')+el+'</li>'+(g.halls.includes(el)?'<li class="yes">✓ '+Rune.halls[el]+'</li>':'')).join('')+'</ul></article>'
- const lacks=t=>t.chain.filter(el=>!g.unlocked.includes(el)).length,tris=g.types.filter(t=>t.triple&&near62(t)).sort((x,y)=>lacks(x)-lacks(y))
- const html='<div class="purse50"><b>'+g.wood+'</b><div><strong>'+(g.wood===1?'1 wood to spend':g.wood+' wood to spend')+'</strong><span>'+(g.endless||left?'Next wood after wave '+(5*Math.floor((g.wave-(g.active?1:0))/5)+5)+(g.endless?'.':', '+left+' more in this run.'):'No more wood in this run.')+'</span></div></div>'
-  +'<div class="tri53head"><h3>'+(room>0?'Learn '+(room===1?'one more school':room+' more schools'):'Your schools')+'</h3><p>'+(room>0?'Each opens a hybrid with '+a+'.':'You know all four: '+g.unlocked.join(', ')+'.')+'</p></div>'+row(schools)
-  +'<div class="tri53head"><h3>Halls and more</h3></div>'+row(list.filter(w=>w.kind!=='school'))
+ const tile=w=>{const why=w.got?'':g.wishError(w.id),n=g.woodCost(w.id);return tile64(w.id,elements[w.el].color,signOf(w),w.name,w.got?'✓ Yours':why.startsWith('Needs the ')?'Needs '+short(a):w.kind==='hall'?w.el+' · '+n+' wood':n+' wood',w.got?'got64':why?'':'can70')}
+ const row=l=>'<div class="tiles64">'+l.map(tile).join('')+'</div>',title=(h,p)=>'<div class="tri53head"><h3>'+h+'</h3><p>'+p+'</p></div>'
+ let now=page70.length?page(page70.at(-1)):null;if(page70.length&&!now)page70=[]
+ const html=now?'<div class="page70">'+now[1]+'</div>':'<div class="purse50"><b>'+g.wood+'</b><div><strong>'+(g.wood?'wood to spend':'No wood right now')+'</strong><span>'+(next?'Next after wave '+next+(g.endless?'.':', '+left+' more in this run.'):'No more wood in this run.')+'</span></div></div>'
+  +title('Halls','Two stronger towers of a school you know. Two halls open a hybrid.')+row(list.filter(w=>w.kind==='hall'))
+  +title('Schools',room>0?'New towers. You can learn '+room+' more.':'You know all four.')+row(list.filter(w=>w.kind==='school'))
+  +title('Once per run','')+row(list.filter(w=>w.kind!=='school'&&w.kind!=='hall'))
   +(tris.length?'<button class="fold64" data-triples aria-expanded="'+triples64+'"><b>Triples</b><span>'+tris.length+' within reach</span></button>':'')
-  +(triples64&&tris.length?'<div class="tri53head"><p>Needs all three schools and two of their halls. No extra wood, one of each per run.</p></div><div class="tiles64">'+tris.map(t=>tile64(t.id,'#ffd86a','<span class="chain64">'+t.chain.map(el=>'<i class="'+(g.unlocked.includes(el)?'':'off64')+'" style="color:'+elements[el].color+'">'+sign64(schoolIcon[el])+'</i>').join('')+'</span>',t.name,t.chain.join(' · '))).join('')+'</div>'+tris.filter(t=>t.id===open64).map(triCard).join(''):'')
+  +(triples64&&tris.length?'<div class="tiles64">'+tris.map(t=>tile64(t.id,'#ffd86a','<span class="chain64">'+t.chain.map(el=>'<i class="'+(known.includes(el)?'':'off64')+'" style="color:'+elements[el].color+'">'+sign64(schoolIcon[el])+'</i>').join('')+'</span>',t.name,t.chain.join(' · '))).join('')+'</div>':'')
+ $('sectionName').textContent=now?now[0]:'Wood';$('back70').hidden=!now;$('fold').setAttribute('aria-label',now?'Back':'Close panel')
  if($('wishes').dataset.key===html)return
- const had=document.activeElement?.closest?.('#wishes [data-open]')?.dataset.open
  $('wishes').dataset.key=html;$('wishes').innerHTML=html
  const fold=$('wishes').querySelector('.more69');if(fold)fold.ontoggle=()=>{more69=fold.open}
- if(had)$('wishes').querySelector('[data-open="'+had+'"]')?.focus({preventScroll:true})
 }
 $('wishes').onclick=e=>{const o=e.target.closest('[data-open]')
  if(e.target.closest('[data-triples]')){triples64=!triples64;update();return}
- if(o){open64=open64===o.dataset.open?'':o.dataset.open;update();$('wishes').querySelector('article')?.scrollIntoView({block:'nearest'});return}
+ if(o){if(!page70.length)top70=$('sheet').scrollTop;page70.push(o.dataset.open);update();$('sheet').scrollTop=0;return}
  const p=e.target.closest('[data-pick]')
  if(p){const el=g.blueprint(p.dataset.pick).element,id=p.dataset.pick,d=draft[el]||[];draft[el]=d.includes(id)?d.filter(x=>x!==id):[...d,id].slice(-2);update();return}
  const b=e.target.closest('[data-wish]');if(!b||b.disabled)return
  const id=b.dataset.wish,w=g.wishList().find(w=>w.id===id)
  if(!g.wish(id,w.kind==='hall'?draft[w.el]:undefined))return
  if(w.kind==='path')paintRoutes();else if(w.kind!=='champion')guildRoot=w.kind==='ultimate'?g.gov[1]:w.el
- open64='';note(w.name+' is yours.');checkpoint();update()}
+ note(w.name+' is yours.');checkpoint();if(!backWood()){showPanel('shop');deck.close()}update()}
+$('wishes').onkeydown=e=>{const p=e.target.closest('[data-pick]');if(p&&e.target===p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.click()}}
 
 function update(){
  if(!g)return
