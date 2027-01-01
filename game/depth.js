@@ -52,7 +52,7 @@ const depth44=(()=>{
   const offer=g.pactOffer(),vow=g.vow,live=vow||g.active&&g.pact,p=vow?Rune.vows[vow.id]:live?Rune.pacts[g.pact]:null
   chip.hidden=!offer.length&&!live
   if(live){const lost=g.active&&Object.keys(g.leaks||{}).length,left=vow?.left;set(chip,'<small>'+(lost?'Wager lost':vow?'Nothing may pass · '+left+(left>1?' waves':' wave'):'Nothing may pass')+'</small><b>'+p[0]+'</b>');chip.className=lost?'lost44':'live44'}
-  else if(offer.length){const c=offer.find(o=>o.id===g.next);set(chip,c?'<small>'+c.name+'</small><b>'+c.prize+'</b>':'<small>Optional</small><b>Take a wager</b>');chip.className=c?'live44':''}
+  else if(offer.length){const c=offer.find(o=>o.id===g.next);set(chip,c?'<small>'+c.name+'</small><b>'+c.prize+'</b>':offer.some(o=>o.long)?'<small>Wager over 4 waves</small><b>+1 wood</b>':'<small>Optional</small><b>Take a wager</b>');chip.className=c?'live44':''}
   chip.disabled=!!live
   set(box,offer.length?'<h3>Wager on wave '+(g.wave+1)+'</h3><p>Make the wave harder. You win the prize only if no enemy gets through.</p><div>'+offer.map(o=>'<button data-pact="'+o.id+'" aria-pressed="'+(g.next===o.id)+'"><strong>'+o.name+'</strong><span>'+o.risk+'</span><b>'+o.prize+'</b></button>').join('')+'</div>':'')
  }
@@ -71,13 +71,18 @@ const depth44=(()=>{
  /* ---------- announcement and damage flash ---------- */
  const banner=make('div','banner44',$('game')),hurt=make('div','hurt44',$('game'));banner.setAttribute('role','status')
  let wave=-1,lives=0,game=null,hide=0
+ let rivalIn=false
+ const show=ms=>{banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),matchMedia('(max-width:760px) and (orientation:portrait)').matches?ms:3600)}
  function announce(){
   if(game!==g){game=g;wave=g.active?g.wave:-1;lives=g.lives;aiming='';shown='';$('game').classList.remove('aiming44')}
   if(g.active&&wave!==g.wave){
    wave=g.wave;const th=Rune.themeFor(g,wave),boss=Rune.bossWave(g,wave)
-   banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):Rune.rivalText(g,wave)?Rune.rivalName(g)+' · '+th.name:th.name)+'</strong><span>'+(boss?bossSkill(g,wave):Rune.rivalText(g,wave)||th.tip)+'</span></div>'
-   banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),matchMedia('(max-width:760px) and (orientation:portrait)').matches?1500:3600)
+   banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):Rune.rivalText(g,wave)?'Your rival: '+Rune.rivalName(g):th.name)+'</strong><span>'+(boss?bossSkill(g,wave):Rune.rivalText(g,wave)||th.tip)+'</span></div>'
+   banner.classList.toggle('rival72',!boss&&!!Rune.rivalText(g,wave));rivalIn=false
+   show(boss||!Rune.rivalText(g,wave)?1500:3000)
   }
+  // He enters in the middle of the wave, so he is announced once more.
+  const foe=g.enemies.find(e=>e.rival);if(foe&&!rivalIn){rivalIn=true;banner.innerHTML=svg(themeIcon.boss)+'<div><strong>'+Rune.rivalName(g)+' is here</strong><span>'+(foe.scars.length?'35% less damage from '+foe.scars.join(', '):g.wave===Rune.rivalWaves.at(-1)?'This time he fights to the death':'Below 35% health he flees and drops gold')+'</span></div>';banner.classList.add('rival72');show(2500)}
   if(g.lives<lives){hurt.classList.remove('on44');void hurt.offsetWidth;hurt.classList.add('on44')}
   lives=g.lives
  }
