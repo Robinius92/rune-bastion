@@ -69,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=714')
+ const lib=await import('./world.mjs?v=715')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}

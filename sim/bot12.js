@@ -35,6 +35,8 @@ function worth(g,t,lvl=1){
  if(smart&&g.wave>5&&t.hits!=='g'){const f=g.towers.filter(a=>a.damage),sum=l=>l.reduce((n,a)=>n+a.spent,0);if(sum(f.filter(a=>a.hits!=='g'))<sum(f)*.35)v*=2}
  for(const k in EXTRA)if(t[k])v*=EXTRA[k]
  if(PAIR&&t.name===PAIR)v*=2.5
+ // OWN=2: der Bot baut die Türme der eigenen Schule doppelt so gern (wide)
+ if(process.env.OWN&&t.element===g.gov[1]&&!t.hybrid&&!t.ultimate)v*=+process.env.OWN
  if(t.triple)v*=1.6;if(t.ultimate)v*=2.6;v*=fresh;return v/2*t.damage/t.rate*Math.min(1.3,(t.global?3.5:t.range||3)/2.7)/t.cost*(t.hall?+(process.env.HALLX||2.5):1)}
 // Grob aus node sim/unit65.js mess: was die eigenen Regeln der neuen Zweier zum Schaden beitragen
 const EXTRA={tether:1.3,thaw:1.3,swamp:1.3,mirrorfire:1.5,torch:1.6,pressure:1.8,coat:1.6,swords:1.8,ricochet:2,fence:1.3,cairn:1.3,aurora:1.5,shade:1.1,lotus:1.1,sparks:2.4,fortune:1.2,leech:1.2,light:1.2,gargoyles:1.4,sand:1.6,rainbow:1.4,ravens:1.4,phantom:1.7,mill:1.7,armorer:1.5,lode:1.7,zaps:1.9,brook:1.8,gourd:1.7,slab:1.5,trade:1.2,tides:1.6,seal:2,dam:2,storeys:1.5,ship:1.4,elders:1.9,bubble:1.8,kites:1.6,surplus:1.5,plasma:1.5,weather:1.4,angel:1.4,tarry:1.4,keep8:1.4,contact:1.5,maw:1.4,snow:1.6,whisk:1.3,doom:1.4,souls8:1.4,gates:1.5,dusk:1.4,aloft:1.4,forge:1.5}
@@ -56,7 +58,7 @@ function spend(g,used){
  for(let k=0;k<80;k++){
   const opts=[]
   for(const t of g.types){if(g.lockReason(t))continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+(+process.env.SAME||.5)*same);const dear=g.priceOf?g.priceOf(t)/t.cost:1;opts.push({t,cost:t.cost*dear,v:v/dear})}
-  for(const t of g.towers)if(t.level<3){const b=g.blueprint(t.id),gain=[.9,1.3][t.level-1]/[1.1,1.9][t.level-1];let v=(smart?worth(g,b)*+(process.env.UP||1):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
+  for(const t of g.towers)if(t.level<(Rune.topOf&&!process.env.NOIV?Rune.topOf(t):3)){const b=g.blueprint(t.id),gain=[.9,1.3,+(process.env.IV||2.6)][t.level-1]/[1.1,1.9,4][t.level-1];let v=(smart?worth(g,b)*+(process.env.UP||1):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
   opts.sort((a,b)=>b.v-a.v);const o=opts[0];if(!o||o.cost>g.gold){const c=opts.find(o=>o.cost<=g.gold);if(!c||(o&&o.cost<g.gold*2.2&&g.wave>3&&c.v<o.v*.6))break;if(c.up){g.upgrade(c.up);used[c.up.name+'↑']=(used[c.up.name+'↑']||0)+1}else{const p=spot(g,c.t);if(!p||!g.build(c.t.id,p[0],p[1]))break;used[c.t.name]=(used[c.t.name]||0)+1}continue}
   if(o.up){g.upgrade(o.up);used[o.up.name+'↑']=(used[o.up.name+'↑']||0)+1}else{const p=spot(g,o.t);if(!p||!g.build(o.t.id,p[0],p[1]))break;used[o.t.name]=(used[o.t.name]||0)+1}
  }}
@@ -65,7 +67,7 @@ const runs=[],waves=[],used={},dmg={}
 for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.env.M0||0);m<(+process.argv[8]||6);m++){if(process.env.MAPS&&!process.env.MAPS.includes(m))continue;if(process.argv[7]&&!process.argv[7].split(',').includes(String(gi)))continue;if(PAIR&&!pairKey.includes(Rune.govs[gi][1]))continue;
  const g=new Rune.Game(Rune.govs[gi],vet);if(process.env.ASC)g.climb(+process.env.ASC);Rune.setupMap(g,m);g.adventure=true;g.classic=mode.includes('classic');g.plan=(+(process.argv[5]||0)+gi+m+i)%4;g.order=makeOrder(g);let re=0
  while(!g.done){spend(g,used);if(mode.includes('pact')){const o=g.pactOffer();if(o.length)g.takePact(o[g.wave%o.length].id)}
-  (g.log??=[]).push([g.wave+1,Math.round(g.gold),g.towers.length,g.towers.reduce((n,t)=>n+t.spent,0),g.towers.filter(t=>t.level===3).length,new Set(g.towers.map(t=>t.id)).size]);const b=g.lives,t0=g.elapsed;if(!g.start())throw Error('stuck '+g.wave);const w=g.wave,pact=g.pact
+  (g.log??=[]).push([g.wave+1,Math.round(g.gold),g.towers.length,g.towers.reduce((n,t)=>n+t.spent,0),g.towers.filter(t=>t.level>=3).length,new Set(g.towers.map(t=>t.id)).size,g.towers.filter(t=>t.level>3).length,g.towers.filter(t=>t.chain?.includes(g.gov[1])).length]);const b=g.lives,t0=g.elapsed;if(!g.start())throw Error('stuck '+g.wave);const w=g.wave,pact=g.pact
   for(let k=0;g.active&&k<20000;k++){g.tick(.05);re+=.05;if(re>1.5&&g.enemies.length>4){re=0;if(mode.includes('aim')){if(!g.casted&&g.mana>=70)g.cast();for(const el of g.unlocked)if(!g.strikeError(el)){const e=best(g,Rune.strikes[el].radius);if(e){g.castAt(el,e.x,e.y);break}}}}}
   if(g.active)throw Error('endless wave '+w)
   waves.push({w,lost:b-g.lives,th:Rune.themeFor(g,w).id,time:g.elapsed-t0,dead:g.result==='lost',gold:g.gold,pact})}

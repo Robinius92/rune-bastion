@@ -454,6 +454,13 @@ const hotAt=2,burnAt=4,eruptAt=7,coldAt=5,whirlEvery=10,drift=.92
 const voltsAt=5,runesAt=10
 // Frost: what breaking ice takes from the enemy, from bosses, and what the shards take from neighbors.
 const shatterAt=[.15,.02,.05],pc6=x=>Math.round(x*100)+'%'
+// 6.11: tall schools raise a few towers to level IV, as dear as everything before it. Wide schools live from numbers:
+// their own towers never pay the surcharge and do not count for it, and a crowd of them unlocks rules.
+const tall={
+ Arcane:t=>t.mode==='cast'?{name:'Quick return',set:{swift:.6},text:['Casts again 40% sooner.']}:{name:'Perfect recall',set:{carry:1,deepen:1.5},text:['Keeps its whole bonus when it changes targets, and the bonus grows half as high again.']}
+}
+const wide={Wind:{at:[6,12],text:['a fall hits with the force of all your Wind towers, and up to three enemies next to the lifted one fly along','one tower less is needed to lift']}}
+const plainTower=t=>!t.hybrid&&!t.ultimate,topOf=t=>t.crest?4:3
 const shoots=t=>t.damage>0,natures={
  Steel:{plus:'one aimed shot, long range. Every hit breaks armor further: all towers deal 5% more for each, up to 25%',minus:'only ever one target, 25% less damage to bosses',rule:['Crossfire','An enemy hit by Steel towers from opposite sides takes 18% more from all towers. Hit from three sides around it, it also stops for 0.8 s and takes 30% more.'],shape(t){t.damage=Math.round(t.damage*1.02);t.notch??=[.05,.25,3];t.bossX??=.75}},
  Fire:{plus:'a jet of flame that hits everyone in its line with full force',minus:'very short range, cannot hit flyers',rule:['Burning road','Attacks heat the road, and hot road burns. If two different Fire towers have heated it, it erupts, hits everyone around and heats the tiles beside it.'],shape(t){t.hits='g';t.damage=Math.round(t.damage*1.55);t.range=+(t.range*(t.jets?.95:.85)).toFixed(1);t.kindle=Math.min(1,+(t.rate/1.1).toFixed(2));if(!t.mode&&!t.fan)t.flame=true}},
@@ -464,7 +471,7 @@ const shoots=t=>t.damage>0,natures={
  Stone:{plus:'heavy blows that hit an area. Every hit stuns',minus:'the slowest attacks, cannot hit flyers',rule:['Bastion','Stone towers that touch, corners included, work together. If one stuns, the others fire at once. Three keep a barricade on the road, four a stronger one.'],shape(t){t.hits='g';t.damage=Math.round(t.damage*1.35);t.stun??=[1,.5]}},
  Light:{plus:'every hit reveals and marks: everyone deals 25% more, Light towers twice as much',minus:'weak against enemies that are not marked yet',rule:['Beams','Two Light towers in one row, column or diagonal, up to 4 tiles apart and with road between them, join in a beam that marks and burns. Where beams cross, it burns three times as hot.'],shape(t){t.reveal=true;t.mark??=1.5;t.vsMark=2;t.damage=Math.round(t.damage*.57)}},
  Shadow:{plus:'ignores armor, finishes the weakest: regular enemies below 10% health die at once. Every death in range adds 0.4% damage, up to 45%',minus:'10% shorter range, slow to start: it needs deaths around it',rule:['Cursed ground','Deaths in range curse the road tile for the whole run. '+curseAt[0]+' deaths slow ground troops there, '+curseAt[1]+' make hands hold them, '+curseAt[2]+' raise a ghost in every wave.'],shape(t){t.feast??=[.004,.45];t.exec??=.1;t.damage=Math.round(t.damage*1.08);if(!t.mode&&!t.bossX)t.cull=true;t.range=+(t.range*.9).toFixed(1)}},
- Wind:{plus:'a constant stream of quick hits, double damage against flyers',minus:'little damage per hit, 10% less against ground troops, weak against armor',rule:['Updraft','Three different Wind towers on one enemy within 3 s lift it off the ground. Its fall hurts everyone beside it.'],shape(t){t.airX=Math.max(2,t.airX||0);t.groundX=.9;t.damage=Math.round(t.damage*1.35)}},
+ Wind:{plus:'a constant stream of quick hits, double damage against flyers',minus:'little damage per hit, 10% less against ground troops, weak against armor',rule:['Updraft','Three different Wind towers on one enemy within 3 s lift it off the ground. Its fall hurts everyone beside it. '+wide.Wind.at[0]+' Wind towers: '+wide.Wind.text[0]+'. '+wide.Wind.at[1]+': '+wide.Wind.text[1]+'. Hybrids count. Wind towers never get dearer, however many you own.'],shape(t){t.airX=Math.max(2,t.airX||0);t.groundX=.9;t.damage=Math.round(t.damage*1.35)}},
  Water:{plus:'every hit pushes back a little and soaks for 4 s: 15% slower, 25% more damage from Storm and Frost',minus:'up to 40% weaker at the edge of its range',rule:['Current','Where two Water towers reach the same road, a current slows soaked ground troops further. Where three do, a whirlpool drags them together and back every '+whirlEvery+' s.'],shape(t){t.damage=Math.round(t.damage*1.12);t.wet=4;t.fade=.4;if(!t.mode)t.hose=.1}},
  Jade:{plus:'every wave a tower stands adds 5% damage, up to 80%. Kills pay 1 gold more',minus:'starts 25% weaker',rule:['Awakening','Towers awaken after 5 waves and again after 12. Upgrades do not interrupt that.'],shape(t){t.patina=[.05,.8];t.coin??=1}}
 }
@@ -604,7 +611,7 @@ const agents={'Bog Thorn':'poison','Spore Bed':'spore','Catalyst':'acid','Plague
 // Jade towers awaken after 5 waves and once more after 12.
 const wakeAt=[5,12]
 const keyOf=t=>1+t.x+COLS*t.y,sandGrit=.24,bendKeys=['surplus','plasma','weather','angel','tarry','keep8','contact','maw','snow','whisk','doom','souls8','gates','delay8'],pairKeys=['swords','cairn','lotus','sparks','light','ravens','mirrorfire','torch','swamp','gargoyles','leech','shade','mill','zaps','brook','gourd','slab','tides','seal','dam','ship','elders','bubble']
-const updraftForce=.35,voltForce=.4
+const updraftForce=.35,crowdForce=.008,voltForce=.4
 const awakenings={
  'Jade Idol':[{herald:1,repeat:6},{repeat:4},'Towers next to it awaken a wave earlier, and every 6th attack strikes twice','every 4th'],
  'Temple Gong':[{resound:1},{resound:2},'Every stroke also rings from your nearest tower within 6 tiles, at half force','from the two nearest'],
@@ -726,7 +733,7 @@ const halls={Steel:'Workshop',Fire:'Foundry',Frost:'Ice Vault',Storm:'Generator'
 const champions={Steel:'Steel Falcon',Arcane:'Astral Spirit',Fire:'Fire Drake',Frost:'Ice Wolf',Storm:'Storm Petrel',Venom:'Spore Beast',Shadow:'Shadow Hunter',Light:'Sun Guardian',Stone:'Rock Golem',Wind:'Griffin',Water:'Sea Serpent',Jade:'Jade Lion'}
 // Towers with a mastery gain less damage at level III.
 const crowd6=.08
-const growth=[1,1.9,3.2],calm=[1,1.9,2.6],growthOf=t=>t.master&&!t.gold?calm:growth,raise=[0,1.1,1.9]
+const growth=[1,1.9,3.2],calm=[1,1.9,2.6,5],growthOf=t=>t.master&&!t.gold?calm:growth,raise=[0,1.1,1.9,4]
 // Wood has to pay off: towers behind a wood decision give more damage per gold.
 const worth={hall:1.7,hybrid:2.6,triple:3.8,ultimate:2.4}
 const traits=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<span class="plus56">+ '+n.plus+'.</span> <span class="minus56">− '+n.minus+'.</span>']))
@@ -744,7 +751,7 @@ function catalogFor(gov){
  add(mine[0],{...ultimateStats[gov[0]],damage:Math.round(ultimateStats[gov[0]].damage*worth.ultimate),name:ultimateNames[gov[0]],cost:1500,id:'ultimate',ultimate:true,max:1})
  for(const el of mine.slice(1))add(mine[0],{...hybrids[hybridKey(mine[0],el)],damage:Math.round(hybrids[hybridKey(mine[0],el)].damage*worth.hybrid),cost:hybrids[hybridKey(mine[0],el)].cost||880,id:'hybrid-'+el,hybrid:el,big:true,chain:[mine[0],el]})
  for(let a=1;a<mine.length;a++)for(let b=a+1;b<mine.length;b++){const chain=[mine[0],mine[a],mine[b]],o=triples[[...chain].sort().join(' ')];if(o)add(mine[0],{...o,damage:Math.round(o.damage*worth.triple),cost:1400,id:'triple-'+chain[1]+'-'+chain[2],triple:true,hybrid:chain[1],big:true,max:1,chain})}
- for(const t of list){if(t.hall&&!t.model)t.big=true;if(t.element==='Venom'&&agents[t.name])t.agent=agents[t.name];t.tags=tagsOf(t);t.text=describe(t);if(t.adept)t.adept.text=learned(t,t.adept.set,2);if(t.master)t.master.text=learned(t,t.master.set,3)}
+ for(const t of list){if(t.hall&&!t.model)t.big=true;if(t.element==='Venom'&&agents[t.name])t.agent=agents[t.name];t.tags=tagsOf(t);t.text=describe(t);if(tall[t.element]&&plainTower(t))t.crest=tall[t.element](t);if(t.adept)t.adept.text=learned(t,t.adept.set,2);if(t.master)t.master.text=learned(t,t.master.set,3)}
  return catalogs[gov[0]]=list
 }
 // Traits every tower of a school has. Its own line tells them, so the towers do not repeat them.
@@ -965,7 +972,7 @@ function describe(t,now={slow:.45,mark:.25}){
  say('collide',v=>'Whoever it throws back crashes into the next one in line: '+pc(v)+' damage to both.')
  say('snare',v=>'Lifted enemies that land in its range are held for '+v+' s.')
  if(t.wander)s.push('The whirlwind travels up the road and picks up more enemies.')
- if(t.headwind)s.push('In its range two Wind towers are enough to lift an enemy.')
+ if(t.headwind)s.push('In its range it takes one Wind tower less to lift an enemy.')
  say('fling',v=>'Whoever it hits in the air lands '+many(v,'tile')+' further back.')
  say('swoop',v=>'Goes first for lifted enemies and hits them '+v+'× as hard.')
  say('rush',v=>'When a lifted enemy lands in its range, all towers there attack '+pc(v)+' faster for 3 s.')
@@ -1274,6 +1281,7 @@ shape(t){
  if(b.hold)t.hold=+(b.hold+.4*(t.level-1)).toFixed(1)
  if(t.level>1&&b.adept)Object.assign(t,b.adept.set)
  if(t.level>2&&b.master)Object.assign(t,b.master.set)
+ if(t.level>3&&b.crest){const c=b.crest.set;if(c.carry){t.carry=c.carry;t.ramp=[t.ramp[0],+(t.ramp[1]*c.deepen).toFixed(2)]}if(c.swift)t.rate*=c.swift}
  t.awake=this.wakeOf(t);if(t.awake){const a=awakening(b),k=t.learn;for(let i=0;i<t.awake;i++)Object.assign(t,a[i]);if('learn' in t&&!k)delete t.learn}
  for(const p of this.perks)p.shape?.(t)
  if(t.bare)t.range+=.5*(t.level-1)
@@ -1283,7 +1291,7 @@ shape(t){
  for(const k of ['range','rate','stand'])if(t[k])t[k]=+t[k].toFixed(2)
  t.text=describe(t,{slow:.45+this.trait('slowDeep'),mark:.25+this.trait('markPower')});return t
 }
-layers(t){return layered({...t,plain:this.blueprint(t.id)},{slow:.45+this.trait('slowDeep'),mark:.25+this.trait('markPower')})}
+layers(t){const was=t.level>3?this.shape({...t,level:3}):t;return layered({...t,carry:was.carry,ramp:was.ramp,plain:this.blueprint(t.id)},{slow:.45+this.trait('slowDeep'),mark:.25+this.trait('markPower')})}
 // 0 asleep, 1 awake, 2 fully awake. An awake idol next door helps.
 wakeOf(t){
  if(!jadeRule(t))return 0
@@ -1365,8 +1373,12 @@ lockReason(t){
 }
 // Ground gets dear: beyond a dozen towers every further one costs more. Upgrades never do,
 // nor do hybrids, triples and ultimates: they already cost wood.
-crowding(){return this.training?0:crowd6*Math.max(0,this.towers.length-12)}
-surcharge(t){return t.hybrid||t.ultimate?0:this.crowding()}
+crowd(){return this.towers.filter(t=>!(wide[t.element]&&plainTower(t))).length}
+crowding(){return this.training?0:crowd6*Math.max(0,this.crowd()-12)}
+surcharge(t){return t.hybrid||t.ultimate||wide[t.element]?0:this.crowding()}
+// How many towers carry a wide school, hybrids included, and how many of its two rules that unlocks.
+throng(el){return this.towers.filter(t=>t.chain.includes(el)).length}
+throngs(el){const n=this.throng(el);return wide[el].at.filter(k=>n>=k).length}
 priceOf(t){return Math.round(t.cost*(1+this.surcharge(t)))}
 purchaseError(t){const p=this.priceOf(t);return this.lockReason(t)||(this.gold<p?'Need '+(p-this.gold)+' Gold':'')}
 buildError(id,x,y){
@@ -1387,9 +1399,9 @@ build(id,x,y){
  this.shape(this.towers.at(-1))
  this.layout();if(!this.active)this.deploy(this.towers.at(-1));return true
 }
-upgradeCost(t){return t.level<3?Math.round(t.cost*raise[t.level]*(this.rule(6)?1.12:1)*(1+this.trait('dear'))):0}
-upgradeError(t){return t.level>=3?'Fully upgraded':this.gold<this.upgradeCost(t)?'Need '+(this.upgradeCost(t)-this.gold)+' Gold':''}
-grown(t){const l=Math.min(3,t.level+1);return {damage:Math.round(t.base*growthOf(t)[l-1])}}
+upgradeCost(t){return t.level<topOf(t)?Math.round(t.cost*raise[t.level]*(this.rule(6)?1.12:1)*(1+this.trait('dear'))):0}
+upgradeError(t){return t.level>=topOf(t)?'Fully upgraded':this.gold<this.upgradeCost(t)?'Need '+(this.upgradeCost(t)-this.gold)+' Gold':''}
+grown(t){const l=Math.min(topOf(t),t.level+1);return {damage:Math.round(t.base*growthOf(t)[l-1])}}
 upgrade(t){
  if(this.done||!this.towers.includes(t)||this.upgradeError(t))return false
  const price=this.upgradeCost(t)
@@ -1397,6 +1409,7 @@ upgrade(t){
  this.layout();if(!this.active&&t.stand)this.deploy(t);return true
 }
 // Several upgrades at once: one level per tower, the lowest and cheapest first, as far as the gold goes.
+// Never to level IV: that is a choice for one tower.
 upgradePlan(list){
  const open=list.filter(t=>t.level<3).sort((a,b)=>a.level-b.level||this.upgradeCost(a)-this.upgradeCost(b)),go=[];let cost=0
  for(const t of open){const c=this.upgradeCost(t);if(cost+c>this.gold)continue;cost+=c;go.push(t)}
@@ -1419,6 +1432,7 @@ layout(){
   for(const t of stone){if(seen.has(t))continue;const g=[t];seen.add(t);for(const a of g)for(const b of stone)if(!seen.has(b)&&distance(a,b)<1.6){seen.add(b);g.push(b)}
    for(const a of g){a.bastion=g.length>1?Math.min(4,g.length):0;a.keep=1+t.x+COLS*t.y}}
   this.blocks=this.blocks.filter(b=>!b.rock||this.towers.some(t=>t.bastion>2&&t.keep===b.from+1))}
+ this.winds=this.throngs('Wind')
  this.shine()
  this.chart()
  this.deja=this.towers.some(t=>t.element==='Arcane'&&t.damage);this.reliving=this.towers.some(t=>t.relive)
@@ -1613,8 +1627,8 @@ habits(dt){
 }
 /* ---------- 6.0: updrafts, runes, charges ---------- */
 // How many Wind towers it takes to lift an enemy at this spot.
-liftAt(e){return this.towers.some(b=>b.headwind&&!(b.blocked>0)&&distance(b,e)<=b.range)?2:3}
-nearlyUp(t,e){const g=e.gusts;if(!g||e.gustRest>0||e.lift>0)return false;const k=Object.keys(g);return !(1+t.x+COLS*t.y in g)&&k.length===this.liftAt(e)-1}
+liftAt(e){return 3-(this.winds>1?1:0)-(this.towers.some(b=>b.headwind&&!(b.blocked>0)&&distance(b,e)<=b.range)?1:0)}
+nearlyUp(t,e){const g=e.gusts||{};if(e.gustRest>0||e.lift>0)return false;const k=Object.keys(g);return !(1+t.x+COLS*t.y in g)&&k.length===this.liftAt(e)-1}
 // Wind: different towers on one enemy add up until it takes off.
 gust(t,e){
  if(e.hp<=0||e.gustRest>0||e.lift>0||e.flew>0||t.x===undefined)return
@@ -1623,9 +1637,11 @@ gust(t,e){
 }
 // The fall is as hard as the towers that caused it.
 updraft(t,e){
- let d=0;for(const k in e.gusts||{}){const b=this.towerAt(+k);if(b)d+=this.power(b)/Math.max(.25,b.rate)}
- d=Math.max(d,this.power(t))*updraftForce;e.gusts=null;e.gustRest=6;this.lifts=(this.lifts||0)+1
+ // From six Wind towers on, every one of them adds to the blow, wherever it stands.
+ let d=0;for(const b of this.winds>0?this.towers.filter(b=>b.element==='Wind'&&b.damage&&!(b.blocked>0)):Object.keys(e.gusts||{}).map(k=>this.towerAt(+k)))if(b)d+=this.power(b)/Math.max(.25,b.rate)
+ d=Math.max(d,this.power(t))*(this.winds>0?crowdForce*this.throng('Wind'):updraftForce);e.gusts=null;e.gustRest=6;this.lifts=(this.lifts||0)+1
  this.casts.push({fx6:'updraft',el:'Wind',x:e.x,y:e.y,r:.8,age:0})
+ if(this.winds>0){let n=3;for(const a of this.enemies.filter(a=>a!==e&&alive(a)&&a.kind!=='boss'&&a.kind!=='air'&&!a.steady&&!(a.lift>0)&&!(a.flew>0)&&!(a.gustRest>0)&&distance(a,e)<=1).sort((a,b)=>distance(a,e)-distance(b,e))){if(n--<1)break;a.gusts=null;a.gustRest=6;this.raiseUp(a,1.2,d*.5,t.x+COLS*t.y);a.buoy=true}}
  // Bosses, Thaw riders and real flyers stay where they are and take the blow at once.
  if(e.kind==='boss'||e.steady||e.kind==='air'){this.strike(t,e,d);this.landed(t,e,true,d);return}
  this.raiseUp(e,1.2,d,t.x+COLS*t.y);e.buoy=true
@@ -2746,7 +2762,7 @@ fire(t){
  for(const [i,e] of targets.entries()){
   if(i>=own&&!alive(e))continue
   let n=i<own?d:d*t.focusfire
-  if(t.ramp&&t.multi>1){const q=t.locks||{};if(!i)t.fresh6={};const v=e.id in t.fresh6?t.fresh6[e.id]:e.id in q?Math.min(t.ramp[1],q[e.id]+t.ramp[0]):0;t.fresh6[e.id]=v;n*=1+v;if(i===targets.length-1){t.locks=t.fresh6;delete t.fresh6}}
+  if(t.ramp&&t.multi>1){const q=t.locks||{};if(!i)t.fresh6={};const v=e.id in t.fresh6?t.fresh6[e.id]:e.id in q?Math.min(t.ramp[1],q[e.id]+t.ramp[0]):(t.carry||0)*Math.max(0,...Object.values(q));t.fresh6[e.id]=v;n*=1+v;if(i===targets.length-1){t.locks=t.fresh6;delete t.fresh6}}
   else if(t.ramp){t.ramped=t.lock===e.id?Math.min(t.ramp[1],t.ramped+t.ramp[0]):t.ramped*(t.carry||0);if(t.known&&this.dejaOf(e)>0)t.ramped=Math.max(t.ramped,t.known*t.ramp[1]);t.lock=e.id;n*=1+t.ramped}
   const {x,y}=e.shade>0&&distance(t,e)>range?{x:e.sx,y:e.sy}:e
   if(!t.focus)this.shots.push({x:t.x,y:t.y,tx:x,ty:y,age:0,color:t.color,kind:t.kind})
@@ -3112,5 +3128,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={tall,wide,topOf,plainTower,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)
