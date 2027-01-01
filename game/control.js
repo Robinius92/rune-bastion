@@ -16,6 +16,15 @@ function checkpoint(){
  return ok
 }
 function award(a){const earned=read(medalKey)||[];if(!earned.includes(a)){earned.push(a);write(medalKey,earned)}$('medals').textContent=earned.map(t=>'✦ '+t).join('   ')}
+const legendKey='bastion-v612-legends',foundLegends=()=>read(legendKey)||[]
+// A legend that stands for the first time is announced and stays known for every later run.
+function findLegends(){
+ for(const l of g.legends){
+  const known=foundLegends();if(known.includes(l.id)||g.training)continue
+  write(legendKey,[...known,l.id]);const q=Rune.legends[l.id];g.casts.push({fx6:'legend',el:q.el,x:l.x,y:l.y,r:2,age:0});note('Legend found: '+q.name+'. '+q.text)
+ }
+}
+const legendBook=()=>{const known=foundLegends();return '<h3>Legends</h3>'+Object.entries(Rune.legends).map(([id,l])=>known.includes(id)?'<p><b>'+l.name+'</b>'+(g.legends.some(a=>a.id===id)?' · awake':'')+' · '+l.how+' '+l.text+'</p>':'<p><b>Not found yet</b> · <i>'+l.hint+'</i></p>').join('')}
 const climbKey='bastion-v54-ascent'
 const climbed=name=>Math.min(Rune.ascents.length,(read(climbKey)||{})[name]||0)
 function unlockAscent(){
@@ -209,7 +218,7 @@ function scout(w){
  const list=[]
  for(let i=w;i<w+3&&(i<=Rune.lastWave(g)||g.endless);i++){
  const boss=Rune.bossWave(g,i),role=Rune.roleFor(i),th=Rune.themeFor(g,i),title=boss?Rune.bossName(g,i):th.name
- list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>'+scarLine(g,i):'<span>'+th.tip+'</span>')+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
+ list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>'+scarLine(g,i):'<span>'+th.tip+'</span>'+(Rune.rivalText(g,i)?'<span class="scar72">'+Rune.rivalText(g,i)+'</span>':''))+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
  }
  const html=list.join('')
  const waveNote=$('formation20')
@@ -222,7 +231,7 @@ function scout(w){
 function council(){
  const [name,desc]=Rune.spells[g.gov[1]],ready=g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length
  $('invoke').textContent=name;$('invoke').disabled=!ready
- const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')
+ const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+legendBook()
  if($('spell').dataset.key!==about){$('spell').dataset.key=about;$('spell').innerHTML=about}
  $('loot').classList.toggle('hidden',!g.waiting)
  const cross=!g.offer.length&&g.cross.length,first=g.way===''

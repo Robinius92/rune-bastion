@@ -49,9 +49,9 @@ const depth44=(()=>{
   const id=b.dataset.pact;g.takePact(g.next===id?'':id);sync()}
  const set=(n,v)=>{if(n.innerHTML!==v&&n._v!==v){n._v=v;n.innerHTML=v}}
  function wager(){
-  const offer=g.pactOffer(),live=g.active&&g.pact,p=live?Rune.pacts[g.pact]:null
+  const offer=g.pactOffer(),vow=g.vow,live=vow||g.active&&g.pact,p=vow?Rune.vows[vow.id]:live?Rune.pacts[g.pact]:null
   chip.hidden=!offer.length&&!live
-  if(live){const lost=Object.keys(g.leaks||{}).length;set(chip,'<small>'+(lost?'Wager lost':'Nothing may pass')+'</small><b>'+p[0]+'</b>');chip.className=lost?'lost44':'live44'}
+  if(live){const lost=g.active&&Object.keys(g.leaks||{}).length,left=vow?.left;set(chip,'<small>'+(lost?'Wager lost':vow?'Nothing may pass · '+left+(left>1?' waves':' wave'):'Nothing may pass')+'</small><b>'+p[0]+'</b>');chip.className=lost?'lost44':'live44'}
   else if(offer.length){const c=offer.find(o=>o.id===g.next);set(chip,c?'<small>'+c.name+'</small><b>'+c.prize+'</b>':'<small>Optional</small><b>Take a wager</b>');chip.className=c?'live44':''}
   chip.disabled=!!live
   set(box,offer.length?'<h3>Wager on wave '+(g.wave+1)+'</h3><p>Make the wave harder. You win the prize only if no enemy gets through.</p><div>'+offer.map(o=>'<button data-pact="'+o.id+'" aria-pressed="'+(g.next===o.id)+'"><strong>'+o.name+'</strong><span>'+o.risk+'</span><b>'+o.prize+'</b></button>').join('')+'</div>':'')
@@ -75,7 +75,7 @@ const depth44=(()=>{
   if(game!==g){game=g;wave=g.active?g.wave:-1;lives=g.lives;aiming='';shown='';$('game').classList.remove('aiming44')}
   if(g.active&&wave!==g.wave){
    wave=g.wave;const th=Rune.themeFor(g,wave),boss=Rune.bossWave(g,wave)
-   banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):th.name)+'</strong><span>'+(boss?bossSkill(g,wave):th.tip)+'</span></div>'
+   banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):Rune.rivalText(g,wave)?Rune.rivalName(g)+' · '+th.name:th.name)+'</strong><span>'+(boss?bossSkill(g,wave):Rune.rivalText(g,wave)||th.tip)+'</span></div>'
    banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),matchMedia('(max-width:760px) and (orientation:portrait)').matches?1500:3600)
   }
   if(g.lives<lives){hurt.classList.remove('on44');void hurt.offsetWidth;hurt.classList.add('on44')}
