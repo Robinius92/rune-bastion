@@ -1283,9 +1283,15 @@ function special(g,e,dt){
  if(b&&(w===30||e.phase===3))e.armor=(e.armor+1)%4
 }
 
+// 6.13: the Great Echo. Every blow strikes again.
+const echoCost=5000,echoDelay=.22
+const echoKeeps='x y name level range rate type hits mode near damage boost feed force since patina spent airX groundX bossX fade vsWet vsSlow vsTox vsMark'.split(' ')
+const echoNature={Stone:{stun:[4,.4]},Light:{mark:2},Water:{wet:3},Shadow:{exec:.08},Venom:{tox:.4}}
+const echoText={Steel:'echoes count for Crossfire',Fire:'echoes heat the road',Frost:'echoes chill until enemies freeze',Storm:'echoes charge enemies until they discharge',Wind:'echoes lift enemies',Arcane:'echoes leave runes that throw enemies back',Stone:'every 4th echo stuns, and all attack towers that touch form Bastions',Light:'echoes mark, and Light towers cast their beams to every attack tower',Water:'echoes soak, and all attack towers add to the current',Shadow:'echoes finish regular enemies below 8% health, and deaths near any attack tower curse the ground',Venom:'echoes poison and carry the agents for reactions',Jade:'echoes start at 80% and grow 3% with each wave a tower stands, up to 140%'}
+const echo7={cost:echoCost,text:echoText}
 class Game{
 constructor(gov,veteran=false){
- Object.assign(this,{gov,veteran,stern:!!veteran,hunt:true,rival:{scars:[],fled:0},vow:null,vowsTaken:0,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],scars:[],legends:[],elapsed:0,endless:false,
+ Object.assign(this,{gov,veteran,stern:!!veteran,hunt:true,rival:{scars:[],fled:0},vow:null,vowsTaken:0,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],scars:[],legends:[],elapsed:0,endless:false,echo:false,
   gold:260,wood:1,unlocked:[gov[1]],halls:[],picks:{},mines:[],wishes:[],lives:25,cols:COLS,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
  this.types=catalogFor(gov);setupMap(this)
 }
@@ -1479,7 +1485,7 @@ layout(){
  const heaven=this.towers.find(t=>t.sky);this.heaven=heaven?1+heaven.x+COLS*heaven.y:0
  this.zones=this.towers.filter(t=>t.bare||t.endless||t.bogged||t.flood||t.toll)
  // Bastions: Stone towers that touch, corners included.
- {const stone=this.towers.filter(t=>t.element==='Stone'),seen=new Set();for(const t of this.towers){t.bastion=0;t.keep=0}
+ {const stone=this.towers.filter(t=>this.kin(t,'Stone')),seen=new Set();for(const t of this.towers){t.bastion=0;t.keep=0}
   for(const t of stone){if(seen.has(t))continue;const g=[t];seen.add(t);for(const a of g)for(const b of stone)if(!seen.has(b)&&distance(a,b)<1.6){seen.add(b);g.push(b)}
    for(const a of g){a.bastion=g.length>1?Math.min(4,g.length):0;a.keep=1+t.x+COLS*t.y}}
   this.blocks=this.blocks.filter(b=>!b.rock||this.towers.some(t=>t.bastion>2&&t.keep===b.from+1))}
@@ -1488,7 +1494,7 @@ layout(){
  this.shine()
  this.legends=this.arranged()
  this.chart()
- this.deja=this.towers.some(t=>t.element==='Arcane'&&t.damage);this.reliving=this.towers.some(t=>t.relive)
+ this.deja=this.towers.some(t=>this.kin(t,'Arcane')&&t.damage);this.reliving=this.towers.some(t=>t.relive)
  const ever=this.towers.find(t=>t.evergreen);this.evergreen=ever?1+ever.x+COLS*ever.y:0
  for(const m of this.towers)if(m.mode==='mirror'){const l=this.towers.filter(t=>t!==m&&t.damage&&['shot','pulse','cast'].includes(t.mode)&&!t.global&&distance(t,m)<=m.range).sort((a,b)=>b.damage*(b.force||1)/b.rate-a.damage*(a.force||1)/a.rate).slice(0,m.twice?2:1);m.image=l.map(t=>1+t.x+COLS*t.y)}
  for(const t of this.towers){if(t.swords||t.slab||t.brook)t.gate=this.gateOf(t);t.milled=t.reached=0;if(t.storeys)t.floors=this.floorsOf(t)}
@@ -1613,10 +1619,11 @@ flank(t,e){
 }
 // Light: which towers see each other in a row, column or diagonal, with road between them.
 shine(){
- const l=this.towers.filter(t=>t.element==='Light'),key=t=>1+t.x+COLS*t.y,road=[...this.pathSet].map(k=>{const [x,y]=k.split(',').map(Number);return {x,y}});this.beams=[];this.foci=[]
+ const l=this.towers.filter(t=>this.kin(t,'Light')),key=t=>1+t.x+COLS*t.y,road=[...this.pathSet].map(k=>{const [x,y]=k.split(',').map(Number);return {x,y}});this.beams=[];this.foci=[]
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){
   const a=l[i],b=l[j],n=distance(a,b),line=a.x===b.x||a.y===b.y||Math.abs(a.x-b.x)===Math.abs(a.y-b.y)
   if(!(line&&n<=4.3&&!l.some(c=>c!==a&&c!==b&&lineDistance(c,a,b)<.1))&&!(a.web&&n<=a.web||b.web&&n<=b.web))continue
+  if(a.element!=='Light'&&b.element!=='Light')continue // Great Echo: a beam still needs one Light tower
   if(!road.some(c=>lineDistance(c,a,b)<.45))continue
   const w=.45*Math.max(1,...this.towers.filter(c=>c.prism&&lineDistance(c,a,b)<=c.range).map(c=>c.prism))
   this.beams.push({a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},ka:key(a),kb:key(b),w})
@@ -1634,6 +1641,39 @@ burn6(dt){
   }
  }
  if(this.halos.length){for(const h of this.halos){h.left-=dt;for(const e of this.enemies)if(alive(e)&&distance(e,h)<=h.r){e.revealed=true;e.mark=Math.max(e.mark||0,1)}}this.halos=this.halos.filter(h=>h.left>0)}
+}
+/* ---------- 6.13: the Great Echo, bought once for gold ---------- */
+// Towers that follow the rule of an element: its own, and with the echo every tower that attacks.
+kin(t,el){return t.element===el||this.echo&&this.gov[1]===el&&!!t.damage}
+echoError(){return this.echo?'Yours':this.done?'Game over':this.gold<echoCost?'Need '+(echoCost-this.gold)+' Gold':''}
+buyEcho(){
+ if(this.echoError())return false
+ this.gold-=echoCost;this.echo=true;this.casts.push({fx6:'legend',el:this.gov[1],x:this.routes[0].at(-1)[0],y:MID,r:2,age:0});this.layout();return true
+}
+// Every blow is remembered on its victim for a moment. Blows of one tower that land together answer as one.
+resound7(t,e,d,main){
+ const k=keyOf(t),q=(e.after||(e.after={}))[k];if(q){q.d+=d;q.main=q.main||main}else e.after[k]={d,main,time:echoDelay}
+}
+answer7(dt){
+ const el=this.gov[1],had=this.source
+ for(const e of this.enemies.slice())if(e.after){
+  const fallen=!alive(e)
+  for(const k in e.after){
+   const q=e.after[k];if((q.time-=dt)>0&&!fallen)continue
+   delete e.after[k];const t=this.towerAt(+k);if(!t||e.escaped)continue
+   // The echo of a blow that killed looks for someone close by.
+   let a=e;if(fallen){let top=1.5;a=null;for(const b of this.enemies)if(b!==e&&alive(b)&&reach(t,b)){const n=distance(b,e);if(n<top){top=n;a=b}}if(!a)continue}
+   t.tolled=(t.tolled||0)+1;this.source=t
+   if(q.main&&t.mode!=='pet')this.shots.push({x:t.x,y:t.y,tx:a.x,ty:a.y,age:0,color:elements[el].color,kind:elements[el].kind,echo:true})
+   this.strike(this.voice7(t,el),a,q.d*(el==='Jade'?Math.min(1.4,.8+.03*this.age(t)):1),q.main)
+  }
+ }
+ this.source=had
+}
+// What strikes the second time: the strength of the tower with the nature of the main element.
+voice7(t,el){
+ const v={echoing:true,element:el,n:t.tolled};for(const k of echoKeeps)if(t[k]!==undefined)v[k]=t[k]
+ if(el==='Fire')v.n+=.5;return Object.assign(v,echoNature[el],el==='Venom'?{agent:['poison','spore','acid'][t.tolled%3]}:null)
 }
 /* ---------- 6.12: legends, found by arranging towers ---------- */
 // Which legends stand right now, at most one of each kind.
@@ -1915,7 +1955,7 @@ freeze(e){
 }
 // Where Water towers share a stretch of road. The whirlpool sits where most of them reach.
 chart(){
- const list=this.towers.filter(t=>t.element==='Water'&&!t.global&&t.range>0);this.current={};this.whirl=null
+ const list=this.towers.filter(t=>this.kin(t,'Water')&&!t.global&&t.range>0);this.current={};this.whirl=null
  if(list.length<2)return
  let top=2,near=1e9
  for(const k of this.pathSet){
@@ -2668,6 +2708,7 @@ dejaOf(e){return this.deja?Math.max(e.again>e.p?Math.min(.32,.08*e.thrown):0,e.d
 night(t){return Math.floor(this.clock/t.dusk)%2===1}
 strike(t,e,d,main=true){
  if(!alive(e))return
+ if(this.echo&&d>0&&t.x!==undefined&&!t.echoing)this.resound7(t,e,d,main)
  if(t.swoop&&e.lift>0)d*=t.swoop
  if(e.glaze&&t.x!==undefined&&d>0&&!t.mute){this.smash(t,e);if(!alive(e))return}
  const n=d*this.factor(t,e)*(t.opener&&e.hp>e.max*t.opener[0]?t.opener[1]:1)
@@ -3002,7 +3043,7 @@ wake(e){
  if(e.charge>0){const t=this.towerAt(e.chargeBy);if(t){this.source=t;for(const a of near(2.4).slice(0,t.charged[0])){this.strike(t,a,this.power(t)*t.charged[1],false);this.shots.push({x:e.x,y:e.y,tx:a.x,ty:a.y,age:0,color:t.color,kind:t.kind,hop:true})}boom('Storm',.8);this.source=from}}
  if(killer?.crash&&(e.kind==='air'||e.ground==='air')){this.source=killer;for(const a of near(killer.crash[0],a=>a.kind!=='air'))this.hurt(a,e.max*killer.crash[1]);this.source=from;this.casts.push({fx6:'shotdown',el:'Steel',x:e.x,y:e.y,r:killer.crash[0],age:0})}
  if(killer?.awe){let any=false;for(const a of near(killer.awe[0],a=>a.kind!=='boss'&&!a.steady&&!(a.fear>0))){a.fear=killer.awe[1]*grit(a);a.grit=(a.grit||0)+1;any=true}if(any)this.casts.push({fx6:'awe',el:'Light',x:e.x,y:e.y,r:killer.awe[0],age:0})}
- if(!e.minion&&this.towers.some(t=>t.element==='Shadow'&&!(t.blocked>0)&&distance(t,e)<=this.rangeOf(t)))this.bury(e.x,e.y,e.offered||1)
+ if(!e.minion&&this.towers.some(t=>this.kin(t,'Shadow')&&!(t.blocked>0)&&distance(t,e)<=this.rangeOf(t)))this.bury(e.x,e.y,e.offered||1)
  for(const t of this.towers)if((t.stream||t.discharge)&&!(t.blocked>0)&&!e.minion&&distance(t,e)<=this.rangeOf(t)){
   this.source=t;if(t.stream){for(const a of this.enemies)if(a!==e&&alive(a)&&lineDistance(a,e,t)<.5)this.strike(t,a,this.power(t)*t.stream,false);this.casts.push({fx6:'soul',el:'Shadow',x:t.x,y:t.y,tx:e.x,ty:e.y,r:.3,age:0})}
   if(t.discharge&&(t.loaded=(t.loaded||0)+1)>=t.discharge[0]){t.loaded=0;for(const a of this.enemies)if(a!==e&&alive(a)&&this.curse(a.x,a.y))this.strike(t,a,this.power(t)*t.discharge[1],false);for(const k in this.graves){const [x,y]=k.split(',').map(Number);if(this.curse(x,y))this.casts.push({fx6:'harvest',el:'Shadow',x,y,r:.6,age:0})}}
@@ -3214,6 +3255,7 @@ tick(dt){
  }
  this.habits(dt);this.elements6(dt);if(this.scars.length)this.scarred(dt);if(this.legends.length)this.legendary();if(this.bends)this.triples8(dt)
  if(this.allies.length)this.pets(dt)
+ if(this.echo)this.answer7(dt)
  for(const e of this.enemies)if(e.rival&&!e.escaped&&e.hp<=e.max*fleeAt&&this.wave!==rivalWaves.at(-1))this.escape6(e)
  // A death can kill others: keep going until nobody new has fallen.
  for(let more=true;more;){more=false;for(const e of this.enemies.slice())if(!e.escaped&&e.hp<=0&&!e.fallen){e.fallen=true;more=true;this.fell(e)}}
@@ -3245,7 +3287,7 @@ settle(){
 const plain=g=>({...g,types:null,shields:null,zones:null,slabs:null,source:null,rules:null,statues:null,pathSet:null,routes:null,shortcut:null,barred:null,preview:null,shots:[],casts:[]})
 // Rebuilds a run from saved data. Tower numbers always come from the current roster.
 // Only what happened to a tower is kept from a save. Its abilities always come from the current roster.
-const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim spot zeroed rushed rushBy toned due dice6 surged buds rime gargs gargn turn flock beat2 honed potion ancestors eaten bolts shook'.split(' '))
+const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim spot zeroed rushed rushBy toned due dice6 surged buds rime gargs gargn turn flock beat2 honed potion ancestors eaten bolts tolled shook'.split(' '))
 // Runs saved on the 13×9 board move to the wide one: every old column and row has a place there.
 const wideX=[0,1,3,4,5,7,8,9,11,12,13,15,16],wideY=[0,1,3,4,5,6,7,9,10]
 function widen(g){
@@ -3267,6 +3309,7 @@ function widen(g){
 function revive(data){
  const g=Object.assign(new Game(data.gov,data.veteran),data)
  g.stern=!!data.stern // runs from before 6.5 keep their waves
+ if(data.work>=5)g.echo=true;else if(data.work)g.gold+=1000*data.work;delete g.work // an early preview sold the echo in five parts
  g.hunt=!!data.hunt // and those from before 6.12 have no rival
  g.types=catalogFor(data.gov);setupMap(g,data.map,data.land||1);g.shots=[];g.casts=[];if(data.cols!==COLS)widen(g)
  // Things on the way that triples of before 6.8 had sent.
@@ -3298,5 +3341,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={tall,wide,undivided,topOf,plainTower,legends,rivalWaves,rivalText,rivalName,rivalGold,vows,scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={echo7,tall,wide,undivided,topOf,plainTower,legends,rivalWaves,rivalText,rivalName,rivalGold,vows,scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)
