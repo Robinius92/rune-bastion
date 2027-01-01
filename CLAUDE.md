@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 01.01.2027: „Classic waves kann eigentlich weg“. Die Auswahl ist ab 6.12 weg, neue Partien haben immer wechselnde Wellen. Die Regeln (`g.classic`) bleiben nur, damit begonnene Classic-Partien weiterlaufen
 - 01.01.2027: aus neun Ideen die Pakete 1 (Boss-Spuren, gefärbter Boden), 2 (Rivale, lange Wetten) und 4 (Legenden) bauen, Paket 3 (Titel für Türme) „nach tall“. Damit gilt die Ablehnung von „Türme mit Geschichte“ und „sich verändernde Karten“ nicht mehr, der Straßenverlauf bleibt aber gleich. Relikte nach Bossen findet er langweilig
 - 01.01.2027: manche Elemente sollen tall (wenige, stark ausgebaute Türme), manche wide (viele günstige) gespielt werden. Belohnen statt erzwingen („Ok“). Vorschlag: tall Arcane, Shadow, Jade, Stone, wide Steel, Wind, Venom, Light, neutral Fire, Frost, Storm, Water. Gewählt: „Zuerst Arcane und Wind“, die übrigen sechs nach seinem Ansehen
 - 31.12.2026: Schließen im Holz-Menü führt einen Schritt zurück, nicht ganz hinaus. Ein Klick auf einen gesperrten Turm öffnet gleich die passende Stelle. Fachwörter wie „burns ground“ müssen anklickbar sein und Schaden und Dauer nennen
@@ -83,6 +84,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
   - Gefärbter Boden: `soilAt` nach investiertem Gold, gemalt in `paint` in `game/scene.mjs` als kleine Textur, die der Bodenshader nur auf der Wiese einmischt (der Alphakanal der Bodentextur sagt, wo Wiese ist). Nur Optik
   - Rivale: Wellen `rivalWaves`, `hunter`, `escape6` (Flucht unter 35 % Leben, auch bei Soforttod), Narben in `g.rival.scars`, Schutz in `hurt`. Nur in Partien, die ab 6.12 beginnen (`g.hunt`), nicht in Classic
   - Lange Wetten: `vows`, `g.vow`, Angebot in der ersten Welle nach einem Boss, vier Wellen, 1 Holz, höchstens drei je Partie. Kein früher Ruf der nächsten Welle, solange sie läuft
+  - Robin, 01.01.2027: Rivale und lange Wetten „sind nicht aufgetaucht“ (Ursache nicht gesichert). Seither nennt der Wettknopf das Holz („Wager over 4 waves, +1 wood“), und der Rivale wird zu Beginn der Welle und beim Auftritt angesagt, auch am Handy mit Text (`announce` in `game/depth.js`)
   - Legenden: `legends`, `arranged` (in `layout`), `legendary`. Hinweise und Gefundenes stehen in der Übersicht, gemerkt im Browser unter `bastion-v612-legends`. Der Bot baut keine Legenden, ihre Stärke ist nicht gemessen
   - Ausgleich: neue Partien auf Veteran haben bis Welle 26 auf 46 statt 33 % mehr Gegnerleben (`HUNT` statt `STERN[0]`). Simuliert, gezielt, `FREE=1`, je 192 Partien, rund ±7: 6.10.1 58 %, nur Boss-Spuren 67 %, mit Rivale 72 %, mit Ausgleich 62 %, zusammen mit 6.11 65 % (mit `HUNT` .5 66 %, kein messbarer Unterschied, daher .46). Laufende Partien behalten ihr Gegnerleben, haben aber die Spuren, werden also leichter. Der Bot nimmt keine langen Wetten. Normal ist nicht gemessen
   - Prüfungen: `node sim/unit72.js` (Spuren), `unit73.js` (Rivale, Wetten), `unit74.js` (Legenden), am Ende `bad []`. Bilder: `node sim/s72.cjs <Ausgabe> [Karte] [Governor-Nummer]`, `node sim/s74.cjs <Ausgabe> <rival|circle|arrow|sun|nest>`
@@ -219,7 +221,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
 ## Offen
 - 6.13: liegt auf `claude/project-thread-fjf873`, enthält 6.11 und 6.12 und geht erst nach ihnen nach `main`. Robins Ja steht aus. Bildrate bei 5× auf echter Grafikkarte nicht geprüft
-- 6.12: private Vorschau https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu (eigene Spielstände, Version `1798821739-6fa5`) bei Robin, live erst nach seinem Ja. 6.11 ist im Branch `claude/project-thread-vsdspo` schon enthalten, geprüft und gemessen. Nach `main` erst, wenn 6.11 live ist, damit 6.11 allein live gehen kann. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
+- 6.12: private Vorschau https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu (eigene Spielstände) bei Robin, live erst nach seinem Ja. 6.11 ist im Branch `claude/project-thread-vsdspo` schon enthalten, geprüft und gemessen. Nach `main` erst, wenn 6.11 live ist, damit 6.11 allein live gehen kann. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
 - Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
 - 6.11: Robin muss die Vorschau ansehen, dann live stellen und die übrigen sechs Elemente (Shadow, Jade, Stone, Steel, Venom, Light) bauen
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
