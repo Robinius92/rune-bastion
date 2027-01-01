@@ -187,6 +187,7 @@ const schoolIcon={
 const sign64=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 /* ---------- wood: one per boss, more wishes than wood ---------- */
 let draft={},page70=[],from70=null,top70=0,triples64=false,more69=false
+const echoIcon='M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6ZM6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17'
 const wishIcon={ultimate:'M3 7l5 4 4-8 4 8 5-4-2 11H5Z',champion:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z',path:'M5 21c0-6 14-4 14-10S9 8 9 3M6 6l3-3 3 3'}
 // The menu is a list of symbols. Each opens a page of its own, page70 holds the way there, from70 the place outside that led here.
 const tile64=(id,ink,signs,name,state,cls='')=>'<button class="tile64 '+cls+'" data-open="'+id+'" style="--ink:'+ink+'">'+signs+'<b>'+name+'</b><small>'+state+'</small></button>'
@@ -218,6 +219,12 @@ function council50(){
  const buy70=(w,label,wait='')=>{const why=g.wishError(w.id);return '<div class="buy70">'+(w.got?'<em>✓ Yours</em>':why.startsWith('Needs the ')?'<button data-open="hall:'+a+'">First raise the '+short(a)+' ›</button>':'<button data-wish="'+w.id+'" '+(why||wait?'disabled':'')+'>'+(/wood$/.test(why)?why+(next?' · next after wave '+next:''):why||wait||label+' · '+g.woodCost(w.id)+' wood')+'</button>')+'</div>'}
  const head=(ink,sign,kind,text='')=>'<header class="head70" style="--ink:'+ink+'">'+sign+'<div><small>'+kind+'</small>'+text+'</div></header>'
  function page(id){
+  if(id==='echo'){
+   const e=Rune.echo7,why=g.workError(),pct=n=>Math.round(e.share[n]*100)+'%'
+   return ['Great Echo',head(elements[a].color,sign64(echoIcon),'Built with gold','Every hit of your towers strikes a second time.')+'<h3>Five parts</h3><ul class="steps70">'
+    +[1,2,3,4].map(n=>step70(g.work>=n,'The echo deals '+pct(n)+' damage')).join('')+step70(g.work>=5,a==='Jade'?'Full echo in Jade':'The echo deals full damage, in '+a)+'</ul><p><b>With all five:</b> '+e.text[a]+'.</p>'
+    +'<div class="buy70">'+(g.work>=5?'<em>✓ Complete</em>':'<button data-work '+(why?'disabled':'')+'>'+(why||'Build part '+(g.work+1)+' · '+e.cost+' G')+'</button>')+'</div>']
+  }
   const w=wish(id),t=!w&&g.blueprint(id)
   if(t?.triple){
    const halls=t.chain.filter(el=>g.halls.includes(el)),ready=!g.lockReason(t)
@@ -245,12 +252,12 @@ function council50(){
   return [w.name,head(ink,signOf(w),'Terrain','Both lanes get two tiles longer for the rest of the run.')+buy70(w,'Take it')]
  }
  const tile=w=>{const why=w.got?'':g.wishError(w.id),n=g.woodCost(w.id);return tile64(w.id,elements[w.el].color,signOf(w),w.name,w.got?'✓ Yours':why.startsWith('Needs the ')?'Needs '+short(a):w.kind==='hall'?w.el+' · '+n+' wood':n+' wood',w.got?'got64':why?'':'can70')}
- const row=l=>'<div class="tiles64">'+l.map(tile).join('')+'</div>',title=(h,p)=>'<div class="tri53head"><h3>'+h+'</h3><p>'+p+'</p></div>'
+ const row=(l,more='')=>'<div class="tiles64">'+l.map(tile).join('')+more+'</div>',title=(h,p)=>'<div class="tri53head"><h3>'+h+'</h3><p>'+p+'</p></div>'
  let now=page70.length?page(page70.at(-1)):null;if(page70.length&&!now)page70=[]
  const html=now?'<div class="page70">'+now[1]+'</div>':'<div class="purse50"><b>'+g.wood+'</b><div><strong>'+(g.wood?'wood to spend':'No wood right now')+'</strong><span>'+(next?'Next after wave '+next+(g.endless?'.':', '+left+' more in this run.'):'No more wood in this run.')+'</span></div></div>'
   +title('Halls','Two stronger towers of a school you know. Two halls open a hybrid.')+row(list.filter(w=>w.kind==='hall'))
   +title('Schools',room>0?'New towers. You can learn '+room+' more.':'You know all four.')+row(list.filter(w=>w.kind==='school'))
-  +title('Once per run','')+row(list.filter(w=>w.kind!=='school'&&w.kind!=='hall'))
+  +title('Once per run','')+row(list.filter(w=>w.kind!=='school'&&w.kind!=='hall'),tile64('echo',elements[a].color,sign64(echoIcon),'Great Echo',g.work>=5?'✓ Complete':g.work+' of 5 · '+Rune.echo7.cost+' G',g.work>=5?'got64':g.workError()?'':'can70'))
   +(tris.length?'<button class="fold64" data-triples aria-expanded="'+triples64+'"><b>Triples</b><span>'+tris.length+' within reach</span></button>':'')
   +(triples64&&tris.length?'<div class="tiles64">'+tris.map(t=>tile64(t.id,'#ffd86a','<span class="chain64">'+t.chain.map(el=>'<i class="'+(known.includes(el)?'':'off64')+'" style="color:'+elements[el].color+'">'+sign64(schoolIcon[el])+'</i>').join('')+'</span>',t.name,t.chain.join(' · '))).join('')+'</div>':'')
  $('sectionName').textContent=now?now[0]:'Wood';$('back70').hidden=!now;$('fold').setAttribute('aria-label',now?'Back':'Close panel')
@@ -263,6 +270,7 @@ $('wishes').onclick=e=>{const o=e.target.closest('[data-open]')
  if(o){if(!page70.length)top70=$('sheet').scrollTop;page70.push(o.dataset.open);update();$('sheet').scrollTop=0;return}
  const p=e.target.closest('[data-pick]')
  if(p){const el=g.blueprint(p.dataset.pick).element,id=p.dataset.pick,d=draft[el]||[];draft[el]=d.includes(id)?d.filter(x=>x!==id):[...d,id].slice(-2);update();return}
+ const part=e.target.closest('[data-work]');if(part){if(!part.disabled&&g.buildWork()){note(g.work<5?'Great Echo: part '+g.work+' of 5 stands.':'The Great Echo is complete.');checkpoint();update()}return}
  const b=e.target.closest('[data-wish]');if(!b||b.disabled)return
  const id=b.dataset.wish,w=g.wishList().find(w=>w.id===id)
  if(!g.wish(id,w.kind==='hall'?draft[w.el]:undefined))return

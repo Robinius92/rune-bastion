@@ -399,6 +399,13 @@ export function createFx(G,towers){
    }
   }
  }
+ // The Great Echo above the castle: one ring per part, a core once it is complete.
+ function echoed(g){
+  if(!g.work)return
+  const c=G.clock,q=Rune.elements[g.gov[1]].color,full=g.work>4,x=-.98,z=5,y=2.9
+  for(let i=0;i<g.work;i++){const s=.5+.2*i,a=c*(.5+.12*i)*(i%2?-1:1)+i;put('glow','ring',x,y,z,s,s,.5,i%2?'#ffe6a8':q,{rx:PI/2+.5*Math.sin(a),ry:.5*Math.cos(a),k:full?1.3:.9})}
+  if(full){const b=1+.2*Math.sin(c*3);put('glow','orb',x,y,z,.3*b,.3*b,.3*b,q,{k:1.5});pooled(x,z,1.4,q,.6*b)}
+ }
  // What fallen bosses left on the road. Twice as strong scars glow brighter.
  function scarred(g,dt){
   const c=G.clock
@@ -857,7 +864,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
     else if(c.el==='Steel')beams.push({a:[x-.7,4.5,z-.4],b:[x,.1,z],w:.045,c:'#ffe0a8',life:R(.4,.18),born:G.clock,p:1.3})
     else HIT[c.el](x,z,.5,ink)}
   }
-  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
+  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);echoed(g);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
   if(g.casted&&!cast){ // Governor spell: the element strikes everywhere
    const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(8,5,12,1,INK[el][2],1.6);flash(8,3,5,INK[el][2],60,.7)
   }

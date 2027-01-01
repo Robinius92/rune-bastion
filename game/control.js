@@ -78,7 +78,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=720')
+ const lib=await import('./world.mjs?v=730')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -231,7 +231,7 @@ function scout(w){
 function council(){
  const [name,desc]=Rune.spells[g.gov[1]],ready=g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length
  $('invoke').textContent=name;$('invoke').disabled=!ready
- const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+legendBook()
+ const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.work?'<p><b>Great Echo</b> · '+g.work+' of 5 parts, '+Math.round(Rune.echo7.share[g.work]*100)+'% damage'+(g.work>4?', '+Rune.echo7.text[g.gov[1]]:'')+'.</p>':'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+legendBook()
  if($('spell').dataset.key!==about){$('spell').dataset.key=about;$('spell').innerHTML=about}
  $('loot').classList.toggle('hidden',!g.waiting)
  const cross=!g.offer.length&&g.cross.length,first=g.way===''
