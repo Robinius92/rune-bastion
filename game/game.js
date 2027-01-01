@@ -1398,7 +1398,8 @@ build(id,x,y){
  if(this.buildError(id,x,y))return false
  const t=this.blueprint(id),price=this.priceOf(t)
  this.gold-=price
- this.towers.push({...t,base:t.damage,x,y,level:1,spent:price,cd:0,n:0,blocked:0,feed:0,since:this.wave+(this.active?1:0),fresh:!this.active})
+ // A tower built in the middle of a wave starts from the same zeros that start() gives all others.
+ this.towers.push({...t,lock:0,ramped:0,loaded:0,waveDamage:0,cheer2:0,oath:0,beat:0,hot:0,pulse2:0,alarm:0,tempered:0,base:t.damage,x,y,level:1,spent:price,cd:0,n:0,blocked:0,feed:0,since:this.wave+(this.active?1:0),fresh:!this.active})
  this.shape(this.towers.at(-1))
  this.layout();if(!this.active)this.deploy(this.towers.at(-1));return true
 }
@@ -3110,6 +3111,9 @@ function revive(data){
  // Things on the way that triples of before 6.8 had sent.
  g.effects=g.effects.filter(q=>!['front','roam','gas'].includes(q.kind)||g.towers.some(t=>t.x+COLS*t.y===q.from&&(t.roam||t.gas)))
  for(const el of g.halls)g.picks[el]??=[el+3,el+4]
+ // Saves from before 6.11 may hold enemies whose health was lost to an invalid hit: they get it back.
+ for(const e of g.enemies)if(!Number.isFinite(e.hp))e.hp=e.max
+ for(const t of g.towers)for(const k of ['dealt','waveDamage','ramped','loaded'])if(t[k]===null)t[k]=0
  g.rules=null;g.towers=g.towers.filter(t=>g.blueprint(t.id));for(const t of g.towers)g.shape(t)
  // A map may have been redrawn since the save: towers now standing on the road are paid back in full.
  g.towers=g.towers.filter(t=>{const on=g.pathSet.has(t.x+','+t.y)||g.barred.has(t.x+','+t.y);if(on)g.gold+=t.spent;return !on})
