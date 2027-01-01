@@ -14,7 +14,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente), `node sim/unit69.js` (Dreier), `node sim/unit70.js` (Stufe IV und viele Wind-Türme), `node sim/unit71.js` (jeder Turm mitten in der Welle gebaut, kein ungültiger Wert), `node sim/save8.js` (Speichern mitten in der Welle und Rechenzeit mit jedem Dreier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente), `node sim/unit69.js` (Dreier), `node sim/unit70.js` (Stufe IV und viele Wind-Türme), `node sim/unit71.js` (jeder Turm mitten in der Welle gebaut, kein ungültiger Wert), `node sim/unit78.js` (zwei Richtungen auf Stufe III), `node sim/save8.js` (Speichern mitten in der Welle und Rechenzeit mit jedem Dreier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen, `FREE=1 PAIR="Old Dam"` lässt ihn einen bestimmten Zweier bauen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 01.01.2027: Türme sollen sich auf Stufe III spezialisieren können. Vorschlag mit allen 84 Richtungen: https://claude.ai/artifact/USZZCGUu9ENDoieAQvk9mg. Gewählt: „Gleich alle 12 Elemente“ statt einer Probe mit drei Elementen
 - 01.01.2027: die langen Wetten um 1 Holz sind „nicht interessant, kaum merkbar und Wood bekommt man genug“. Gewählt: „Ersatzlos streichen“ (statt eines Bosses, der die Seite wechselt, oder eines dunklen Turms). Holz von Bossen bleibt
 - 01.01.2027: Echo und 6.12 sind „ok“, aber „5000 auf einmal ausgeben ist besser“ als fünf Raten
 - 01.01.2027: „Classic waves kann eigentlich weg“. Die Auswahl ist ab 6.12 weg, neue Partien haben immer wechselnde Wellen. Die Regeln (`g.classic`) bleiben nur, damit begonnene Classic-Partien weiterlaufen
@@ -77,6 +78,17 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.16, zwei Richtungen auf Stufe III (Vorschau, NICHT live, nicht in `main`, Branch `claude/project-thread-3ii7k4`)
+  - Jeder der 84 Grundtürme wählt beim Ausbau auf III zwischen der heutigen Fähigkeit (`masteries`) und einer neuen (`others`). Gleicher Preis, endgültig. 2er, 3er und Ultimates haben keine Wahl, Stufe IV ist für beide gleich. Türme, die in laufenden Partien schon auf III sind, behalten ihre Fähigkeit
+  - Turm: `side9` (1 = neue Richtung), `s9` (Zähler, leer bei Wellenbeginn), `t.master` zeigt immer die gewählte Richtung, `t.other` die neue. `forks(t)` sagt, ob gewählt werden muss, `upgrade(t, Richtung)`. Eigenschaften der neuen Richtung enden auf 9
+  - Regeln: `sides9` (Nachbarn), `might9` (Schaden am Opfer), `touch9` (Wirkung am Opfer), `ready9` (vor dem Angriff), `shot9`, `travel9`, `dead9`, `tick9`. Alles nur, wenn `g.sided`
+  - „All <Turm>“ hat an der Gabelung einen Knopf je Richtung. „All towers“ nimmt die zuletzt gewählte Richtung der Sorte (`g.sides`), ohne Wahl bleibt die Sorte auf II, der Knopf sagt es
+  - Anzeige: Wimpel am Turm (`forked` in `game/fx.mjs`), eigene Effekte für Wolke, Hagel, Strahl, Böe, Drachen, große Mine, Hauptmann, Knochenriese, Wächter
+  - Rune Eye mit „Long memory“ beginnt auf Stufe IV jede Welle mit dem halben Bonus, weil IV sonst die Fähigkeit von III überholt
+  - Abweichungen vom Vorschlag nach dem Einzelvergleich (`sim/side8.js`, je Turm 12 Wellen, grob): schwächer Dawn Lance 40 % je Treffer, Sky Harpoon 30 % gegen Boden, Rainmaker 2,5-fach, War Banner 40 %, Water Jet 70 %. Stärker Magma Cannon 6-fach, Cannon Battery 3-fach auch gegen Verlangsamte, Deep Cold (trifft beim zweiten Mal wieder), Eagle Aerie alle 5 s mit 6-fachem Schaden, Capacitor 50 %, Weir 25 %, Guardian Shrine 30 %, Ice Shard 3 Kälte, Barracks Gate 3 s, Siege Crossbow 1,5-fach gegen Bosse
+  - Balance auf Veteran, simuliert, gezielt, `FREE=1`: Richtung je Turmsorte ausgelost 70 % (384 Partien, rund ±5), nur neue 73 %, nur heutige 71 % (je 192, rund ±7). Kein messbarer Unterschied. Je Klasse zu wenige Partien für eine Aussage. Der Bot wählt nicht klug, wer passend wählt, könnte stärker sein
+  - Nicht gemessen: Normal, das Zusammenspiel mit dem Great Echo, Bildrate auf echter Grafikkarte, echtes Handy. Revelation (Sanctum), Long beam und Wind lane hängen an Zaubern oder Anordnung und sind im Einzelvergleich nicht beurteilbar
+  - Prüfung: `node sim/unit78.js` (Wahl, Spielstände, jede der 84 einzeln, mit `SEED=` andere Zufallsfolge), Bilder (Server muss laufen): `node sim/s78.cjs <Ausgabe> [Element …]`. Bot: `SIDE=0` heutige, `SIDE=1` neue, sonst ausgelost
 - 6.15, fünf Titel für Türme (auf Robins Wunsch „Ja, live stellen“ seit 01.01.2027, 20:34 live). Gilt auch für laufende Partien, die Zählung beginnt dort bei null
   - `titles` (Name, Tat, Eigenschaft, wer ihn tragen kann), `deed` zählt je Kill (letzter Treffer) in `t.feats6`, `ennoble` verleiht, Titel am Turm in `t.title6`, vergebene in `g.titles`. Jeder Titel einmal je Partie, jeder Turm höchstens einer, mit dem Verkauf ist er weg
   - Giant Slayer (2 Bosse): 25 % mehr Schaden an Bossen, Champions und am Rivalen. Reaper (60 Kills): jeder Kill halbiert die Wartezeit bis zum nächsten Angriff. Sky Hunter (25 Flieger): Treffer holen Flieger 2 s auf den Boden (`e.pulled`, alle Türme treffen sie, Boni gegen Flieger gelten weiter). Gatekeeper (10 Kills im letzten Drittel der Straße): einmal je Welle hält er den vordersten Gegner 2 Felder vor der Burg samt Nachbarn 2 s fest, auch Bosse (`gatekeep`). Standard Bearer (150 Kills unter der Aura): Aura 1 Feld weiter, nur War Banner, Guardian Shrine, Slipstream und Bonsai Garden
@@ -245,6 +257,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.16: Robin hat die Vorschau noch nicht gesehen. Live und `main` erst nach seinem Ja. Danach seinen Eindruck abfragen, vor allem zu den neuen Fähigkeiten, die im Einzelvergleich eher schwach (Ice Shard, Cannon Battery, Capacitor) oder stark (Sky Harpoon, Dawn Lance, War Banner) waren
 - 6.15: Robins Eindruck beim Spielen steht aus. Das Zusammenspiel mit dem Great Echo und die Bildrate bei 5× sind nicht gemessen
 - 6.14: Robins Eindruck beim Spielen steht aus, vor allem ob Shadow, Jade und Stone am Anfang zu schwach sind und ob sich Stone mit wenigen Türmen lohnt
 - 6.13: Robins Eindruck beim Spielen steht aus. Bildrate bei 5× auf echter Grafikkarte und Normal nicht geprüft

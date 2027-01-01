@@ -2,6 +2,8 @@ const fs=require('fs'),vm=require('vm')
 const mode=process.argv[2]||'aim',N=+(process.argv[3]||1),vet=process.argv[4]==='vet'
 const ctx={console};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync((process.env.RB||'game')+'/game.js','utf8'),ctx);const Rune=ctx.Rune
 const smart=!/naive|spam/.test(mode)
+// Richtung auf Stufe III: SIDE=0 heutige, SIDE=1 neue, sonst je Partie und Turmsorte ausgelost
+const side78=(g,t)=>!g.forks?.(t)?undefined:/^[01]$/.test(process.env.SIDE||'')?+process.env.SIDE:((g.seed>>>3)+[...t.id].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7))%7%2
 const cov={}
 function cover(g,x,y,r,near=0){const k=[g.map,!!g.detour,x,y,r.toFixed(2),near].join();if(k in cov)return cov[k];let s=0;for(const p of g.pathSet){const [a,b]=p.split(',').map(Number),d=Math.hypot(a-x,b-y);if(d<=r&&d>=near)s++}return cov[k]=s}
 function spot(g,t){let best=null,bs=-1;for(let x=0;x<17;x++)for(let y=0;y<11;y++){if(g.pathSet.has(x+','+y)||g.barred?.has(x+','+y)||g.towers.some(a=>a.x===x&&a.y===y))continue
@@ -59,8 +61,8 @@ function spend(g,used){
   const opts=[]
   for(const t of g.types){if(g.lockReason(t))continue;/* FEW=6: höchstens so viele Grundtürme der eigenen Schule (tall) */if(process.env.FEW&&t.element===g.gov[1]&&!t.hybrid&&!t.ultimate&&g.towers.filter(a=>a.element===t.element&&!a.hybrid&&!a.ultimate).length>=+process.env.FEW)continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+(+process.env.SAME||.5)*same);const dear=g.priceOf?g.priceOf(t)/t.cost:1;opts.push({t,cost:t.cost*dear,v:v/dear})}
   for(const t of g.towers)if(t.level<(Rune.topOf&&!process.env.NOIV?Rune.topOf(t):3)){const b=g.blueprint(t.id),gain=[.9,1.3,+(process.env.IV||2.6)][t.level-1]/[1.1,1.9,4][t.level-1];let v=(smart?worth(g,b)*+(process.env.UP||1):.7)*gain*(g.towers.filter(a=>a.damage).length>9+g.wave*.35?1.5:.9);if(t.aura)v*=.4;opts.push({up:t,cost:g.upgradeCost(t),v})}
-  opts.sort((a,b)=>b.v-a.v);const o=opts[0];if(!o||o.cost>g.gold){const c=opts.find(o=>o.cost<=g.gold);if(!c||(o&&o.cost<g.gold*2.2&&g.wave>3&&c.v<o.v*.6))break;if(c.up){g.upgrade(c.up);used[c.up.name+'↑']=(used[c.up.name+'↑']||0)+1}else{const p=spot(g,c.t);if(!p||!g.build(c.t.id,p[0],p[1]))break;used[c.t.name]=(used[c.t.name]||0)+1}continue}
-  if(o.up){g.upgrade(o.up);used[o.up.name+'↑']=(used[o.up.name+'↑']||0)+1}else{const p=spot(g,o.t);if(!p||!g.build(o.t.id,p[0],p[1]))break;used[o.t.name]=(used[o.t.name]||0)+1}
+  opts.sort((a,b)=>b.v-a.v);const o=opts[0];if(!o||o.cost>g.gold){const c=opts.find(o=>o.cost<=g.gold);if(!c||(o&&o.cost<g.gold*2.2&&g.wave>3&&c.v<o.v*.6))break;if(c.up){g.upgrade(c.up,side78(g,c.up));used[c.up.name+'↑']=(used[c.up.name+'↑']||0)+1}else{const p=spot(g,c.t);if(!p||!g.build(c.t.id,p[0],p[1]))break;used[c.t.name]=(used[c.t.name]||0)+1}continue}
+  if(o.up){g.upgrade(o.up,side78(g,o.up));used[o.up.name+'↑']=(used[o.up.name+'↑']||0)+1}else{const p=spot(g,o.t);if(!p||!g.build(o.t.id,p[0],p[1]))break;used[o.t.name]=(used[o.t.name]||0)+1}
  }}
 const best=(g,r)=>{let b=null,n=0;for(const e of g.enemies){if(e.hp<=0)continue;let k=0;for(const a of g.enemies)if(a.hp>0&&Math.hypot(a.x-e.x,a.y-e.y)<=r)k+=a.hp;if(k>n){n=k;b=e}}return b}
 const runs=[],waves=[],used={},dmg={}

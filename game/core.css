@@ -87,6 +87,8 @@
 @media(max-width:560px){#choose .roster .governors{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:560px){#choose #stage43{height:auto;min-height:0;overflow:hidden}#choose .lore43{position:relative;inset:auto;padding-top:90px}}
 /* 5.9: upgrade many towers at once */
+#game #detail .fork78{display:grid;grid-template-columns:1fr 1fr;gap:6px}#game #detail .fork78 .commit19{align-items:center}
+#game #detail .pick78{margin:10px 0 6px}#game #detail p.or78{margin:-8px 0 -8px 12px!important;opacity:.7;font-size:14px}
 #game #detail .many58{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
 #game #detail .many58 button{display:grid;gap:1px;min-height:46px;padding:6px 8px;font:700 15px/1.2 var(--text)}
 #game #detail .many58 small{color:inherit;opacity:.85;font:500 14px/1.2 var(--text)}

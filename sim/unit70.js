@@ -9,7 +9,7 @@ for(const ids of [[3,4],[5,6]]){const g=make('Arcane');halls(g,'Arcane',ids.map(
  const t=put(g,b.id);for(let i=0;i<5;i++)g.upgrade(t);ok(t.level===4&&t.spent>=b.cost*7.9,b.name+': Stufe IV');const l3=g.shape({...t,level:3})
  ok(b.damage?t.damage>l3.damage*1.8:t.rate<l3.rate,b.name+': stärker');ok(t.mode==='cast'?t.rate<l3.rate*.65:t.carry===1&&t.ramp[1]>l3.ramp[1],b.name+': Fähigkeit')
  ok(g.layers(t).three.length,b.name+': Text');const q=R.revive(JSON.parse(JSON.stringify(R.plain(g)))).towers.at(-1);ok(q.level===4&&q.damage===t.damage&&q.rate===t.rate,b.name+': Spielstand')}}
-{const g=make('Arcane');put(g,'Arcane0',3);for(let i=0;i<9;i++)g.upgradeMany(g.towers);ok(g.towers.every(t=>t.level===3),'Sammel-Upgrade darf nicht auf IV gehen')
+{const g=make('Arcane');put(g,'Arcane0',3);for(let i=0;i<9;i++)g.upgradeMany(g.towers,0);ok(g.towers.every(t=>t.level===3),'Sammel-Upgrade darf nicht auf IV gehen')
  g.upgrade(g.towers[0]);ok(g.towers[0].level===4,"einzeln auf IV")}
 for(const el of Object.keys(R.elements))if(!R.tall[el]){const g=make(el),t=put(g,el+'0');for(let i=0;i<5;i++)g.upgrade(t);ok(t.level===3,el+': nur bis III')}
 for(const v of R.govs)for(const t of new R.Game(v,true).types)ok(!!t.crest===(!!R.tall[t.element]&&R.plainTower(t)&&(t.damage>0||t.mode==='cast')),v[0]+' '+t.name+': crest')
