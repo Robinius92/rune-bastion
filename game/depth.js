@@ -52,7 +52,7 @@ const depth44=(()=>{
   const offer=g.pactOffer(),vow=g.vow,live=vow||g.active&&g.pact,p=vow?Rune.vows[vow.id]:live?Rune.pacts[g.pact]:null
   chip.hidden=!offer.length&&!live
   if(live){const lost=g.active&&Object.keys(g.leaks||{}).length,left=vow?.left;set(chip,'<small>'+(lost?'Wager lost':vow?'Nothing may pass · '+left+(left>1?' waves':' wave'):'Nothing may pass')+'</small><b>'+p[0]+'</b>');chip.className=lost?'lost44':'live44'}
-  else if(offer.length){const c=offer.find(o=>o.id===g.next);set(chip,c?'<small>'+c.name+'</small><b>'+c.prize+'</b>':offer.some(o=>o.long)?'<small>Wager over 4 waves</small><b>+1 wood</b>':'<small>Optional</small><b>Take a wager</b>');chip.className=c?'live44':''}
+  else if(offer.length){const c=offer.find(o=>o.id===g.next);set(chip,c?'<small>'+c.name+'</small><b>'+c.prize+'</b>':'<small>Optional</small><b>Take a wager</b>');chip.className=c?'live44':''}
   chip.disabled=!!live
   set(box,offer.length?'<h3>Wager on wave '+(g.wave+1)+'</h3><p>Make the wave harder. You win the prize only if no enemy gets through.</p><div>'+offer.map(o=>'<button data-pact="'+o.id+'" aria-pressed="'+(g.next===o.id)+'"><strong>'+o.name+'</strong><span>'+o.risk+'</span><b>'+o.prize+'</b></button>').join('')+'</div>':'')
  }

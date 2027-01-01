@@ -1,4 +1,4 @@
-// 6.12: der Rivale und die Wetten über vier Wellen. Am Ende muss `bad []` stehen.
+// 6.12: der Rivale. Wetten über vier Wellen gibt es nicht mehr, begonnene laufen zu Ende. Am Ende muss `bad []` stehen.
 require('../game/game.js');const R=Rune,bad=[],check=(ok,t)=>{if(!ok)bad.push(t)},gov=n=>R.govs.find(v=>v[1]===n)
 const make=(el,wave,o={})=>{const g=new R.Game(gov(el),true);R.setupMap(g,0);g.seed=7;return Object.assign(g,{gold:1e6,wood:9,lives:900,wave:wave-1,way:''},o)}
 const until=(g,f,n=8000)=>{for(let k=0;k<n&&g.active&&!f();k++)g.tick(.05);return f()},rival=g=>g.enemies.find(e=>e.rival)
@@ -15,9 +15,9 @@ for(let w=1;w<=49;w++){const g=make('Steel',w);g.cross=[];g.start();let seen=0,k
 {const g=make('Steel',12),e=meet(g),h=R.revive(JSON.parse(JSON.stringify(R.plain(g))));check(rival(h)?.rival===1&&h.hunt,'Speichern')}
 // Lange Wetten
 const calm=g=>{g.enemies=[];g.spawnCount=g.total;g.rivalDue=false;g.tick(.01);g.cross=[];g.offer=[]}
-{const g=make('Steel',6);let o=g.pactOffer();check(o.length===2&&o[1].long&&!o[0].long,'Angebot');check(!make('Steel',7).pactOffer().some(o=>o.long),'nur nach Boss');g.takePact(o[1].id);const wood=g.wood
- g.start();check(g.vow?.left===4&&!g.canRush(),'läuft');calm(g);check(g.vow.left===3&&!g.pactOffer().length,'eine geschafft');for(let i=0;i<3;i++){g.start();calm(g)}check(!g.vow&&g.wood===wood+1&&g.wave===9,'Holz '+g.wood)}
-{const g=make('Steel',6);g.takePact(g.pactOffer()[1].id);const wood=g.wood;g.start();g.leaks={Raiders:1};calm(g);check(!g.vow&&g.wood===wood&&g.vowsTaken===1,'verloren')}
-{const g=make('Steel',11,{vowsTaken:3});check(!g.pactOffer().some(o=>o.long),'höchstens drei')}
+for(let w=4;w<50;w++){const g=make('Steel',w),o=g.pactOffer();check(!o.some(o=>o.long||/wood/.test(o.prize))&&o.length===(R.bossWave(g,w)?0:2),'Angebot '+w)}
+const old=()=>{let g=make('Steel',6);g.next='long:hide';return R.revive(JSON.parse(JSON.stringify(R.plain(g))))}
+{let g=old();const wood=g.wood;g.start();check(g.vow?.left===4&&!g.canRush(),'läuft');calm(g);g=R.revive(JSON.parse(JSON.stringify(R.plain(g))));check(g.vow?.left===3&&!g.pactOffer().length,'eine geschafft');for(let i=0;i<3;i++){g.start();calm(g)}check(!g.vow&&g.wood===wood+1&&g.wave===9,'Holz '+g.wood)}
+{const g=old(),wood=g.wood;g.start();g.leaks={Raiders:1};calm(g);check(!g.vow&&g.wood===wood,'verloren')}
 for(const id in R.vows){const a=make('Steel',6),b=make('Steel',6);a.next='long:'+id;a.start();b.start();a.tick(.2);b.tick(.2);const x=a.enemies[0],y=b.enemies[0];check(id==='horde'?a.total>b.total:id==='hide'?x.max/y.max>1.2:x.speed/y.speed>1.19,'Wirkung '+id)}
 console.log('bad',[...new Set(bad)])

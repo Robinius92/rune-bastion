@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 01.01.2027: die langen Wetten um 1 Holz sind „nicht interessant, kaum merkbar und Wood bekommt man genug“. Gewählt: „Ersatzlos streichen“ (statt eines Bosses, der die Seite wechselt, oder eines dunklen Turms). Holz von Bossen bleibt
 - 01.01.2027: Echo und 6.12 sind „ok“, aber „5000 auf einmal ausgeben ist besser“ als fünf Raten
 - 01.01.2027: „Classic waves kann eigentlich weg“. Die Auswahl ist ab 6.12 weg, neue Partien haben immer wechselnde Wellen. Die Regeln (`g.classic`) bleiben nur, damit begonnene Classic-Partien weiterlaufen
 - 01.01.2027: aus neun Ideen die Pakete 1 (Boss-Spuren, gefärbter Boden), 2 (Rivale, lange Wetten) und 4 (Legenden) bauen, Paket 3 (Titel für Türme) „nach tall“. Damit gilt die Ablehnung von „Türme mit Geschichte“ und „sich verändernde Karten“ nicht mehr, der Straßenverlauf bleibt aber gleich. Relikte nach Bossen findet er langweilig
@@ -76,6 +77,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.13.1, ohne lange Wetten (gebaut am 01.01.2027, NICHT live, Karte bei Robin): nach einem Boss gibt es wieder zwei kurze Wetten. `vows` und `g.vow` bleiben nur, damit begonnene lange Wetten samt Holz zu Ende laufen
+  - Holz, simuliert auf Veteran (je 96 Partien, gezielt, `FREE=1`): ohne lange Wetten ist meist erst vor Welle 46 alles gekauft, nach einem Sieg bleiben 1 bis 2 übrig. Mit allen langen Wetten war es meist schon vor Welle 31, mit 3 bis 5 übrig, rund 70 % der Wetten gewonnen. Die Balance-Werte zu 6.12 bleiben gültig, der Bot nahm dort keine langen Wetten
 - 6.13, Great Echo (gebaut am 01.01.2027, auf Robins Wunsch „Ja live“ seit 01.01.2027, 19:09 live). Robin wünschte sich etwas „game changing“ für 5000 Gold und wählte „Echo für alle Türme“
   - Kachel im Holz-Menü unter „Once per run“, ein Kauf für 5000 Gold (`echoCost`, `echo7`, `g.echo`, `buyEcho`). Jeder Treffer eines Turms kommt 0,22 s später noch einmal, mit vollem Schaden und im Hauptelement (`resound7`, `answer7`, `voice7`). Die Klassenregel gilt dann für alle Angriffstürme (`kin`, `echoNature`, `echoText`). Lichtstrahlen brauchen weiter einen Light-Turm an einem Ende. Gilt auch für laufende Partien, Unterstützungstürme haben kein Echo
   - Die erste Vorschau hatte fünf Teile zu je 1000 Gold. `revive` rechnet solche Spielstände um: fünf Teile ergeben das Echo, sonst kommt das Gold zurück
@@ -85,7 +88,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
   - Boss-Spuren: `scarKinds`, `scar` (beim Tod, je Bosswelle eine, die des zuletzt gefallenen), `scarred` (Wirkung), gespeichert in `g.scars`. Doppelt so stark, wenn im Umkreis `soilReach` mindestens `soilGold` Gold in Türmen der passenden Schulen steckt. Gilt auch für laufende Partien
   - Gefärbter Boden: `soilAt` nach investiertem Gold, gemalt in `paint` in `game/scene.mjs` als kleine Textur, die der Bodenshader nur auf der Wiese einmischt (der Alphakanal der Bodentextur sagt, wo Wiese ist). Nur Optik
   - Rivale: Wellen `rivalWaves`, `hunter`, `escape6` (Flucht unter 35 % Leben, auch bei Soforttod), Narben in `g.rival.scars`, Schutz in `hurt`. Nur in Partien, die ab 6.12 beginnen (`g.hunt`), nicht in Classic
-  - Lange Wetten: `vows`, `g.vow`, Angebot in der ersten Welle nach einem Boss, vier Wellen, 1 Holz, höchstens drei je Partie. Kein früher Ruf der nächsten Welle, solange sie läuft
+  - Lange Wetten (seit 6.13.1 nicht mehr angeboten): `vows`, `g.vow`, Angebot in der ersten Welle nach einem Boss, vier Wellen, 1 Holz, höchstens drei je Partie. Kein früher Ruf der nächsten Welle, solange sie läuft
   - Robin, 01.01.2027: Rivale und lange Wetten „sind nicht aufgetaucht“ (Ursache nicht gesichert). Seither nennt der Wettknopf das Holz („Wager over 4 waves, +1 wood“), und der Rivale wird zu Beginn der Welle und beim Auftritt angesagt, auch am Handy mit Text (`announce` in `game/depth.js`)
   - Legenden: `legends`, `arranged` (in `layout`), `legendary`. Hinweise und Gefundenes stehen in der Übersicht, gemerkt im Browser unter `bastion-v612-legends`. Der Bot baut keine Legenden, ihre Stärke ist nicht gemessen
   - Ausgleich: neue Partien auf Veteran haben bis Welle 26 auf 46 statt 33 % mehr Gegnerleben (`HUNT` statt `STERN[0]`). Simuliert, gezielt, `FREE=1`, je 192 Partien, rund ±7: 6.10.1 58 %, nur Boss-Spuren 67 %, mit Rivale 72 %, mit Ausgleich 62 %, zusammen mit der ersten Fassung von 6.11 65 %, mit der stärkeren Arcane-Fassung 64 % (mit `HUNT` .5 66 %, kein messbarer Unterschied, daher .46). Laufende Partien behalten ihr Gegnerleben, haben aber die Spuren, werden also leichter. Der Bot nimmt keine langen Wetten. Normal ist nicht gemessen
@@ -228,7 +231,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 
 ## Offen
 - 6.13: Robins Eindruck beim Spielen steht aus. Bildrate bei 5× auf echter Grafikkarte und Normal nicht geprüft
-- 6.12: Robins Eindruck beim Spielen steht aus, vor allem ob Rivale und lange Wetten jetzt auffallen. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
+- 6.12: Robins Eindruck: „Ok funktioniert gut“ (01.01.2027), ohne Einzelheiten zu Rivale und Legenden. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
 - Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
 - 6.11: Robins Eindruck beim Spielen steht aus. Die übrigen sechs Elemente (Shadow, Jade, Stone, Steel, Venom, Light) werden gebaut
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
