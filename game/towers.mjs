@@ -8,7 +8,7 @@ export const INK={
  Steel:['#3b424c','#6f7a88','#ffcf8a'],Fire:['#3a3338','#5b3a34','#ff5a14'],Frost:['#3c4c5a','#6f8ba0','#7fd4ff'],Storm:['#332f48','#4d4570','#a276ff'],
  Venom:['#33382a','#4c5a34','#a6ff3c'],Arcane:['#3a2e44','#6a4c7c','#e08cff'],Stone:['#453c34','#8a775f','#ffb14a'],Light:['#5a5040','#cfc2a4','#ffe89a'],
  Shadow:['#322840','#4a3860','#c46bff'],Wind:['#2f4644','#5f8f88','#9dfff0'],Water:['#2c4452','#5f7f8e','#5fd8ff'],Jade:['#33443a','#7f8f80','#6dffa8']}
-export const size=t=>[.86,1,1.14][(t.level||1)-1]*(t.big?1.16:1)*(t.ultimate?1.3:1)
+export const size=t=>[.86,1,1.14,1.24][(t.level||1)-1]*(t.big?1.16:1)*(t.ultimate?1.3:1)
 const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Stone:1.2,Light:1.66,Shadow:1.2,Wind:1.36,Water:1.2,Jade:1.2}
 /* Towers with a body of their own. y muzzle height, out its reach forward, aim: the body turns to its target,
    kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second],
@@ -159,7 +159,7 @@ export const OWN={
  'Kite Terrace':{m:'KiteTerrace',y:1.05,kick:.3,glow:'#8fffc8',at:[['gust',0,.8,0,.4,2]]}}
 // Shots of these schools, and of these two sites, move the body.
 const LIVELY=new Set(['Stone','Venom','Jade'])
-const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)*(t.maw?1+Math.min(.45,(t.eaten||0)*.0015):1)
+const own=t=>OWN[t.name],scale=t=>[.86,.94,1.02,1.1][(t.level||1)-1]*(t.ultimate?1.14:t.triple?1.05:.97)*(t.maw?1+Math.min(.45,(t.eaten||0)*.0015):1)
 export const raised=t=>t?.boost?.uplift?.5:0
 export const muzzle=t=>raised(t)+low(t)
 const low=t=>!t?1:own(t)?own(t).y*scale(t)+.1:t.site?.9:t.damage?(HIGH[t.element]||1.1)*size(t):1
@@ -328,6 +328,8 @@ export function createTowers(G){
  function pulse(t,dt){G.lift=raised(t);live(t,dt);G.lift=0}
  function live(t,dt){
   const {x,y:z,level:l=1}=t,q=G.quiet,k=G.clock,ph=x*1.7+z*2.3,s=size(t)
+  // Level IV: a crown of shards circles the head.
+  if(l>3&&!(t.blocked>0)){const c=INK[t.element][2],h=muzzle(t)+.42;ringOf(6,a=>put('glow','shard',x+Math.cos(a)*.36,h+.05*Math.sin(k*2+a*2),z+Math.sin(a)*.36,.08,.26,.08,c,{k:2.6}),k*.8+ph);put('glow','ring',x,h-.06,z,.78,.78,.2,'#ffd27a',{rx:PI/2,k:1.6})}
   if(LIVELY.has(t.element)||own(t)){
    const m=mark(t),since=G.clock-m.at,yaw=yawOf(t,dt);body(t,yaw,since)
    if(t.blocked>0){put('ice','crystal',x,.02,z,1.05,1.7,1.05,'#a8dcff',{k:.8});return}
