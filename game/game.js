@@ -495,7 +495,7 @@ const tall={
 }
 // From level III on the fighting towers of a tall school share one bonus: [the whole, the most a single tower can take].
 // Half of it at level III, all of it at level IV, so a few great towers beat many small ones.
-const undivided={Arcane:[10,2],Shadow:[11,2.2],Jade:[11,2.2],Stone:[14,2.8]}
+const undivided={Arcane:[10,2],Shadow:[11,2.2],Jade:[11,2.2],Stone:[11,2.2]}
 const shared6=el=>' <b>Undivided.</b> '+el+' towers that deal damage share one bonus of '+Math.round(undivided[el][0]*100)+'%, at most '+Math.round(undivided[el][1]*100)+'% each, so the fewer you build, the stronger each one is. At level III a tower gets half its share, at level IV all of it. Hybrids take no share.'
 const wide={
  Steel:{at:[6,12],text:['whoever is caught in crossfire is shot at once by every Steel tower that reaches them','a right angle is enough for crossfire']},
