@@ -14,7 +14,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 ## Starten und prüfen (alles aus dem Projektordner)
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
-- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente), `node sim/unit69.js` (Dreier), `node sim/save8.js` (Speichern mitten in der Welle und Rechenzeit mit jedem Dreier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente), `node sim/unit69.js` (Dreier), `node sim/unit70.js` (Stufe IV und viele Wind-Türme), `node sim/save8.js` (Speichern mitten in der Welle und Rechenzeit mit jedem Dreier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen, `FREE=1 PAIR="Old Dam"` lässt ihn einen bestimmten Zweier bauen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 01.01.2027: manche Elemente sollen tall (wenige, stark ausgebaute Türme), manche wide (viele günstige) gespielt werden. Belohnen statt erzwingen („Ok“). Vorschlag: tall Arcane, Shadow, Jade, Stone, wide Steel, Wind, Venom, Light, neutral Fire, Frost, Storm, Water. Gewählt: „Zuerst Arcane und Wind“, die übrigen sechs nach seinem Ansehen
 - 31.12.2026: Schließen im Holz-Menü führt einen Schritt zurück, nicht ganz hinaus. Ein Klick auf einen gesperrten Turm öffnet gleich die passende Stelle. Fachwörter wie „burns ground“ müssen anklickbar sein und Schaden und Dauer nennen
 - 31.12.2026: Texte sollen kürzer sein und weniger nach KI aussehen, Upgrades sagen, was sie bewirken, das Turmmenü trennt Schaden und Support und zeigt weiter, was der Turm trifft. Gift samt Schaden grün, andere Effekte in der Elementfarbe. Vorschlag für Holz-Menü, Startbildschirm und Übersicht: https://claude.ai/artifact/4SHVmCPKvCcwCSH9SVJJVS. Er hat gewählt: Turmmenü live, danach den Rest bauen und zeigen
 - 30.12.2026: jedes Element braucht eine deutliche eigene Identität (Fire durchdringt mit kurzer Reichweite, Storm springt und würfelt, Wind schnell und gut gegen Flieger, Stone langsam mit Fläche und Betäubung), Venom, Frost und Light sollen selbst töten können. 3er sind ihm zu ähnlich zu den 2ern. Vorschlag für alle 12 Elemente und 16 neue 3er-Fähigkeiten freigegeben („ja mach das so wie im vorschlag“): https://claude.ai/artifact/CghGpio1u8CDWh611BiBD6. Zuerst die Elemente, dann die 3er
@@ -71,6 +72,14 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.11, Arcane tall und Wind wide (gebaut, NICHT live, Robin muss es zuerst sehen). Würde auch für laufende Partien gelten
+  - Arcane (`tall`, `crest`, `topOf`): die sieben Grundtürme haben eine Stufe IV. Sie kostet so viel wie alles davor (`raise[3]`), der Schaden steigt auf das 5-fache statt 2,6-fache (`calm[3]`). „Perfect recall“: der Bonus bleibt beim Zielwechsel ganz und wächst um die Hälfte höher. Türme, die zaubern (Hexing Prism, Void Prism, Time Gate), haben keinen solchen Bonus und zaubern stattdessen 40 % schneller („Quick return“). „All towers“ kauft nie Stufe IV
+  - Wind (`wide`): eigene Türme zahlen keinen Aufschlag und zählen dafür nicht mit (`crowd`). Ab 6 Türmen mit Wind, Hybride zählen mit (`throng`), reißt der Auftrieb bis zu drei Nachbarn mit, und der Aufprall rechnet mit allen Wind-Türmen (`crowdForce` mal Zahl der Türme). Ab 12 genügt ein Turm weniger zum Hochheben, Headwind senkt es um einen weiteren
+  - Balance auf Veteran, simuliert, `FREE=1`. `UP=.35` lässt den Bot viele Türme bauen, `UP=3` wenige ausbauen, `NOIV=1` verbietet Stufe IV, `OWN=3` bevorzugt die eigene Schule. Je 32 Partien rund ±17, je 64 rund ±12 Punkte
+    - Zephyra: viele Türme 78 % (32, vorher 28), wenige 59 % (32), üblich 52 % (64, vorher 41)
+    - Selyra: wenige Türme mit Stufe IV 61 % (64, vorher 44 mit 32), viele 58 % (64, vorher 47 mit 32), viele ohne Stufe IV 56 % (32), üblich 59 % (32, vorher 38 mit 64). Tall ist bei Arcane also nicht messbar besser als wide, nur gleich gut. Ein Bonus je Turm unter 30 änderte daran nichts und ist wieder weg
+    - Wahllos gemischt (je 32): Selyra 31, Zephyra 41 %
+  - Normal, andere Klassen mit Arcane oder Wind und die Bildrate auf echter Grafikkarte sind nicht gemessen
 - 6.10.1, Turmtexte (auf Robins Wunsch „Ja, live stellen“ seit 31.12.2026 live, gilt auch für laufende Partien): nach dem ersten Schuss stand bei 173 von 196 Türmen „sends a boulder 1 tiles up the road“, weil der Würfelwurf des Turms (`t.roll`) so hieß wie die Eigenschaft der Avalanche. Der Wurf heißt jetzt `dice6`. Ebenso überschrieb der Schusszähler `t.n` die Zahl der Ziele, sie heißt jetzt `prey6`. Namen in `lasting` dürfen nie Eigenschaften im Bauplan sein, `sim/unit68.js` prüft das und dass Texte nach dem Kampf gleich bleiben
   - Damit ändert sich auch das Spiel, wie es die Texte immer sagten: Avalanche rollt 8 Felder statt 1. Sun Beacon, Hexing Prism, Time Gate und Scales of Fate treffen immer ihre feste Zahl, vorher 1 beim ersten Mal und mit jedem Einsatz der Welle einen mehr
   - Kleiner: leerer Satz beim Mine Layer, Wyrm Nest III (Gift je Ziel ein Drittel), Deathfrost Maw (zählt nur Bodentruppen), „Eight arms“ statt „Ten arms“
@@ -195,6 +204,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.11: Robin muss die Vorschau ansehen, dann live stellen und die übrigen sechs Elemente (Shadow, Jade, Stone, Steel, Venom, Light) bauen
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
 - 6.10: Robins Eindruck beim Spielen steht aus, auch das Antippen der Fachwörter auf dem echten iPhone
 - 6.9 und 6.9.1: Robins Eindruck beim Spielen steht aus
