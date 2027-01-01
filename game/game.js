@@ -495,8 +495,8 @@ const tall={
 }
 // From level III on the fighting towers of a tall school share one bonus: [the whole, the most a single tower can take].
 // Half of it at level III, all of it at level IV, so a few great towers beat many small ones.
-const undivided=[10,2]
-const shared6=el=>' <b>Undivided.</b> '+el+' towers that deal damage share one bonus of '+undivided[0]*100+'%, at most '+undivided[1]*100+'% each, so the fewer you build, the stronger each one is. At level III a tower gets half its share, at level IV all of it. Hybrids take no share.'
+const undivided={Arcane:[10,2],Shadow:[11,2.2],Jade:[11,2.2],Stone:[14,2.8]}
+const shared6=el=>' <b>Undivided.</b> '+el+' towers that deal damage share one bonus of '+Math.round(undivided[el][0]*100)+'%, at most '+Math.round(undivided[el][1]*100)+'% each, so the fewer you build, the stronger each one is. At level III a tower gets half its share, at level IV all of it. Hybrids take no share.'
 const wide={
  Steel:{at:[6,12],text:['whoever is caught in crossfire is shot at once by every Steel tower that reaches them','a right angle is enough for crossfire']},
  Venom:{at:[6,12],text:['every reaction also poisons with the force of all your Venom towers','poison grows up to triple instead of double']},
@@ -1547,7 +1547,7 @@ aged(t){
  return k
 }
 power(t){return t.damage*this.aged(t)*(1+(t.boost?.damage||0)+(t.boost?.pack||0)+(t.feed||0))*(1+.03*this.trophies)*(t.force||1)*this.zeal()*(1+this.share6(t))}
-share6(t){return tall[t.element]&&plainTower(t)?[0,0,.5,1][(t.level||1)-1]*Math.min(undivided[1],undivided[0]/Math.max(1,this.soles?.[t.element]||0)):0}
+share6(t){return tall[t.element]&&plainTower(t)?[0,0,.5,1][(t.level||1)-1]*Math.min(undivided[t.element][1],undivided[t.element][0]/Math.max(1,this.soles?.[t.element]||0)):0}
 // What the way adds to every tower right now.
 zeal(){
  if(this.way==='')return 1

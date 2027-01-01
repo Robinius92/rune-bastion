@@ -10,7 +10,7 @@ for(const el of ['Shadow','Jade','Stone'])for(const ids of [[3,4],[5,6]]){const 
  if(b.damage&&el==='Shadow')ok(near(t.exec,l3.exec*2)&&t.mourn>=3,b.name+': Todesurteil')
  if(b.damage&&el==='Jade')ok(t.awake===2&&t.patina[1]===1.6,b.name+': Ageless')
  if(b.damage&&el==='Stone')ok(!!t.tremor,b.name+': Aftershock')
- if(b.damage){const p=g.share6(t);ok(p>0&&p<=2,b.name+': Anteil '+p)}
+ if(b.damage){const p=g.share6(t);ok(p>0&&p<=R.undivided[el][1],b.name+': Anteil '+p)}
  ok(!/NaN|undefined/.test(JSON.stringify(g.layers(t))+t.text),b.name+': Text')
  const q=R.revive(JSON.parse(JSON.stringify(R.plain(g)))).towers.at(-1);ok(q.level===4&&q.damage===t.damage&&q.rate===t.rate&&q.exec===t.exec,b.name+': Spielstand')}}
 // Ein Kampf mit Stufe IV: Nachbeben, Gräber, keine ungültigen Werte, Speichern mittendrin
