@@ -77,6 +77,14 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.14, tall und wide für die übrigen sechs Elemente (gebaut am 01.01.2027, NICHT live und nicht in `main`, Vorschau bei Robin). Würde auch für laufende Partien gelten
+  - Tall Shadow, Jade, Stone: dieselbe Regel wie Arcane (`tall`, `undivided` jetzt je Element, 1100 % geteilt, höchstens 220 % je Turm). Stufe IV: Shadow „Death sentence“ (`mourn`, doppelte Todesgrenze, mehr Tode für den verfluchten Boden), Jade „Ageless“ (sofort ganz wach, 8 % je Welle bis 160 %), Stone „Aftershock“ (`tremor`, `tremble`: Nachbeben nach 0,7 s mit halbem Schaden und Betäubung). Scales of Fate und The Old Master bekommen „Quick return“. Reine Helfer (Gold Mine, Rampart, Great Wall, Bonsai Garden, Toll Gate) haben keine Stufe IV
+  - Grundschaden dafür rund ein Drittel niedriger: Shadow .72 statt 1.08, Jade mal .7, Stone .9 statt 1.35. Das trifft Stufe I und II
+  - Wide Steel, Venom, Light: kein Aufschlag wie Wind, Regeln ab 6 und 12 Türmen (`wide`, `packs`). Steel: Salve aller Türme auf Gegner im Kreuzfeuer (`volley`), ab 12 genügt ein rechter Winkel. Venom: Reaktionen vergiften mit der Kraft aller Venom-Türme (`brewForce`), ab 12 wächst Gift aufs Dreifache. Light: Strahlen 8 % heißer je Turm, ab 12 nehmen Markierte 1 % mehr je Turm
+  - Balance auf Veteran, simuliert, `FREE=1`. Wenige (`UP=3 FEW=6`) gegen viele Türme (`UP=.35`): Shadow 71 zu 56, Jade 60 zu 50, Stone 60 zu 60 % (je 48, rund ±14). Aldren 56 zu 81, Neressa 81 zu 94, Aurelia 69 zu 81 % (je 16, sehr grob). Bei Stone macht ein Turm auf Stufe IV je Gold rund 35 % mehr Schaden, in den Siegen zeigt sich das nicht, weil dort drei Viertel des Goldes in anderen Schulen stecken. Ein größerer Bonus für Stone (1400 %) half beiden Spielweisen gleich (69 zu 73 %)
+  - Übliche Spielweise des Bots, alle sechs Klassen zusammen: 63 %, 6.13 68 % (je 192, rund ±7). Je Klasse neu/alt (je 32, rund ±17): Aldren 75/56, Neressa 72/69, Aurelia 78/88, Morvane 50/66, Bramm 50/69, Jinhai 50/59. Wer Shadow, Stone und Jade breit und niedrig baut, ist also eher schwächer dran
+  - Der Bot baut Jade selten. Normal, Kombination mit dem Great Echo und die Bildrate auf echter Grafikkarte sind nicht gemessen
+  - Prüfung: `node sim/unit76.js`, Bilder (Server muss laufen): `node sim/s76.cjs <Ausgabe> <Element> …`, am Ende `bad []`
 - 6.13.1, ohne lange Wetten (auf Robins Wunsch „Ja, live stellen“ seit 01.01.2027, 19:36 live): nach einem Boss gibt es wieder zwei kurze Wetten. `vows` und `g.vow` bleiben nur, damit begonnene lange Wetten samt Holz zu Ende laufen
   - Holz, simuliert auf Veteran (je 96 Partien, gezielt, `FREE=1`): ohne lange Wetten ist meist erst vor Welle 46 alles gekauft, nach einem Sieg bleiben 1 bis 2 übrig. Mit allen langen Wetten war es meist schon vor Welle 31, mit 3 bis 5 übrig, rund 70 % der Wetten gewonnen. Die Balance-Werte zu 6.12 bleiben gültig, der Bot nahm dort keine langen Wetten
 - 6.13, Great Echo (gebaut am 01.01.2027, auf Robins Wunsch „Ja live“ seit 01.01.2027, 19:09 live). Robin wünschte sich etwas „game changing“ für 5000 Gold und wählte „Echo für alle Türme“
@@ -230,10 +238,11 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.14: wartet auf Robins Ansehen, private Vorschau https://claude.ai/artifact/5vEowen4psAVU4a8JGen8n . Danach zusammenführen und live, zu ersetzen sind nur control.js, game.js, index.html und ui.js
 - 6.13: Robins Eindruck beim Spielen steht aus. Bildrate bei 5× auf echter Grafikkarte und Normal nicht geprüft
 - 6.12: Robins Eindruck: „Ok funktioniert gut“ (01.01.2027), ohne Einzelheiten zu Rivale und Legenden. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
 - Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
-- 6.11: Robins Eindruck beim Spielen steht aus. Die übrigen sechs Elemente (Shadow, Jade, Stone, Steel, Venom, Light) werden gebaut
+- 6.11: Robins Eindruck beim Spielen steht aus. Die übrigen sechs Elemente sind als 6.14 gebaut
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
 - 6.10: Robins Eindruck beim Spielen steht aus, auch das Antippen der Fachwörter auf dem echten iPhone
 - 6.9 und 6.9.1: Robins Eindruck beim Spielen steht aus
