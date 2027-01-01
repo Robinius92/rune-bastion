@@ -220,7 +220,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.13: liegt auf `claude/project-thread-fjf873`, enthält 6.11 und 6.12 und geht erst nach ihnen nach `main`. Robins Ja steht aus. Bildrate bei 5× auf echter Grafikkarte nicht geprüft
+- 6.13: private Vorschau https://claude.ai/artifact/5bEEWqy68epnLttwDHk6Ma (Version `1798822367-d481`), liegt auf `claude/project-thread-fjf873`, enthält 6.11 und 6.12 und geht erst nach ihnen nach `main`. Robins Ja steht aus. Bildrate bei 5× auf echter Grafikkarte nicht geprüft
 - 6.12: private Vorschau https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu (eigene Spielstände) bei Robin, live erst nach seinem Ja. 6.11 ist im Branch `claude/project-thread-vsdspo` schon enthalten, geprüft und gemessen. Nach `main` erst, wenn 6.11 live ist, damit 6.11 allein live gehen kann. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
 - Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
 - 6.11: Robin muss die Vorschau ansehen, dann live stellen und die übrigen sechs Elemente (Shadow, Jade, Stone, Steel, Venom, Light) bauen
