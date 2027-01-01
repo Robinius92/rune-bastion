@@ -270,8 +270,13 @@ $('wishes').onclick=e=>{const o=e.target.closest('[data-open]')
  note(w.name+' is yours.');checkpoint();if(!backWood()){showPanel('shop');deck.close()}update()}
 $('wishes').onkeydown=e=>{const p=e.target.closest('[data-pick]');if(p&&e.target===p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.click()}}
 
+let scarsSeen=0,scarRun=null
 function update(){
  if(!g)return
+ if(g!==scarRun||g.scars.length!==scarsSeen){
+  const s=g===scarRun&&g.scars.length>scarsSeen&&g.scars.at(-1);scarRun=g;scarsSeen=g.scars.length;paintRoutes()
+  if(s)note(Rune.bosses[s.no]+' defeated. '+Rune.scarKinds[s.no].name+': '+g.scarText(s))
+ }
  syncControls();render()
  for(const k of ['gold','wood','lives'])$(k).textContent=g[k]
  $('wave').textContent=(g.training?g.wave+(g.active?0:1):g.wave)+(g.endless?' / ∞':' / '+Rune.lastWave(g))

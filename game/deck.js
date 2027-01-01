@@ -141,7 +141,7 @@ const deck=(()=>{
   if(g.pathSet.has(x+','+y)){
    const e=g.enemies.filter(a=>a.hp>0&&!a.escaped).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]
    if(e&&Math.hypot(e.x-x,e.y-y)<1.15){enemyId=e.id;open('enemy');enemy()}
-   else open('wave')
+   else{const s=g.scarAt(x,y);if(s)note(Rune.scarKinds[s.no].name+': '+g.scarText(s));else open('wave')}
   }else{
    pending={x,y};showPanel('shop');const f=g.fieldAt(x,y);note(f?Rune.fieldKinds[f.kind].name+' · '+g.fieldText(f):'Choose a tower for this tile.')
   }

@@ -447,6 +447,18 @@ const roster={
 }
 // What a school is good at, all of its towers are good at, and all of them pay for it.
 // Hybrids, triples and ultimates are free of both: they are the reward for combining.
+// 6.12: what each boss leaves where it falls. els: schools whose ground makes it twice as strong. k is 1 or 2.
+const soilReach=2.6,soilGold=600
+const scarKinds={
+ 1:{name:'Rubble hill',el:'Stone',mark:'▲',els:['Stone','Steel'],text:k=>k>1?'The two nearest building tiles are now high ground.':'The nearest building tile is now high ground.'},
+ 2:{name:'Brood nest',el:'Venom',mark:'☣',els:['Venom','Jade'],text:k=>'Poisons ground troops that walk over it.'},
+ 3:{name:'Lasting ice',el:'Frost',mark:'❄',els:['Frost','Water'],text:k=>'Ground troops walk '+25*k+'% slower here.'},
+ 4:{name:'Soul rift',el:'Shadow',mark:'◉',els:['Shadow','Light'],text:k=>'Enemies that die within 2 tiles give '+50*k+'% more gold.'},
+ 5:{name:'Storm cloud',el:'Storm',mark:'ϟ',els:['Storm','Wind'],text:k=>'Lightning strikes an enemy below it every '+4/k+' s, flyers too.'},
+ 6:{name:'Crater',el:'Fire',mark:'◍',els:['Fire','Arcane'],text:k=>'Every ground enemy stumbles here once and stops for '+(k>1?'1.4':'0.7')+' s.'},
+ 7:{name:'Broken banners',el:'Light',mark:'⚑',els:[],text:k=>'Towers within 2 tiles attack '+10*k+'% faster.'}
+}
+const scarHint=no=>{const s=scarKinds[no];return s?s.name+'. '+s.text(1)+(s.els.length?' Twice as strong on '+s.els.join(' or ')+' ground.':' Twice as strong where the ground of two schools meets.'):''}
 // Cursed ground: deaths on one road tile until it slows, grasps, and sends a ghost.
 const curseAt=[12,42,85]
 // Fire: the road remembers heat.  Frost: cold adds up on the enemy.  Water: overlapping ranges make a current.
@@ -1231,7 +1243,7 @@ function special(g,e,dt){
 
 class Game{
 constructor(gov,veteran=false){
- Object.assign(this,{gov,veteran,stern:!!veteran,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],elapsed:0,endless:false,
+ Object.assign(this,{gov,veteran,stern:!!veteran,seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],scars:[],elapsed:0,endless:false,
   gold:260,wood:1,unlocked:[gov[1]],halls:[],picks:{},mines:[],wishes:[],lives:25,cols:COLS,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
  this.types=catalogFor(gov);setupMap(this)
 }
@@ -1239,7 +1251,9 @@ constructor(gov,veteran=false){
 // Which elements the two runestones favour is drawn per run, always from the Governor's own four.
 get fields(){
  const own=this.gov.slice(1,5),a=Math.floor(roll(this.seed,7001)*4),b=(a+1+Math.floor(roll(this.seed,7002)*3))%4;let n=0
- return fieldsOf(this.map,this.land).map(f=>f.kind==='rune'?{...f,el:own[n++%2?b:a]}:f)
+ const list=fieldsOf(this.map,this.land).map(f=>f.kind==='rune'?{...f,el:own[n++%2?b:a]}:f)
+ for(const s of this.scars||[])for(const [x,y] of s.hills||[])list.push({x,y,kind:'high'})
+ return list
 }
 fieldAt(x,y){return this.fields.find(f=>f.x===x&&f.y===y)}
 fieldText(f){return f.kind==='rune'?f.el+' '+fieldKinds.rune.text:fieldKinds[f.kind].text}
@@ -1449,6 +1463,7 @@ layout(){
   const bloom=this.towers.filter(b=>b!==t&&b.bloom&&distance(b,t)<=b.range).map(b=>b.bloom);if(bloom.length&&t.damage)t.boost.bloom=Math.min(...bloom)
   t.boost.ore=t.element==='Stone'?Math.max(0,...this.towers.filter(b=>b!==t&&b.ore&&distance(b,t)<1.6).map(b=>b.ore)):0
   if(t.damage&&this.trait('battlements')&&this.towers.some(b=>(b.mode==='hold'||b.mode==='wall')&&distance(b,t)<=1.6))t.boost.damage+=this.trait('battlements')
+  if(t.damage)for(const s of this.scars)if(s.no===7&&distance(s,t)<=2)t.boost.rate+=.1*s.k
   const f=t.damage?this.fieldAt(t.x,t.y):null
   if(f){
    if(f.kind==='high')t.boost.range+=.25
@@ -1556,6 +1571,44 @@ burn6(dt){
   }
  }
  if(this.halos.length){for(const h of this.halos){h.left-=dt;for(const e of this.enemies)if(alive(e)&&distance(e,h)<=h.r){e.revealed=true;e.mark=Math.max(e.mark||0,1)}}this.halos=this.halos.filter(h=>h.left>0)}
+}
+/* ---------- 6.12: the map remembers. Fallen bosses leave a scar for the rest of the run ---------- */
+// Gold in towers of the scar's schools around a spot.
+richness(at,els){return this.towers.reduce((n,t)=>{const c=t.chain||[t.element];return distance(t,at)<=soilReach?n+t.spent*c.filter(el=>els.includes(el)).length/c.length:n},0)}
+// What share of a tile's ground belongs to which school, for the picture and for the scars.
+soilAt(x,y){
+ const own={};for(const t of this.towers){const d=Math.hypot(t.x-x,t.y-y);if(d>soilReach)continue;const c=t.chain||[t.element];for(const el of c)own[el]=(own[el]||0)+t.spent*(1-d/(soilReach+.6))/c.length}
+ return own
+}
+fertile(no,at){const els=scarKinds[no].els;return els.length?this.richness(at,els)>=soilGold:Object.keys(elements).filter(el=>this.richness(at,[el])>=soilGold).length>1}
+// One scar per boss wave, left by the last boss to fall. Nothing for a boss that got through.
+scar(e){
+ const no=bossNo(this,e);if(!scarKinds[no]||this.training||this.wave>=lastWave(this)||this.scars.some(s=>s.w===this.wave)||this.enemies.some(a=>a!==e&&a.kind==='boss'&&alive(a)))return
+ const i=Math.max(1,Math.min(e.route.length-2,Math.round(e.p))),[x,y]=e.route[i],near=j=>!jumps(e.route[i],e.route[j])
+ const s={no,w:this.wave,x,y,tiles:[i-1,i,i+1].filter(near).map(j=>e.route[j].join()),k:this.fertile(no,{x,y})?2:1,next:0}
+ if(no===1){
+  const spots=[];for(let b=0;b<ROWS;b++)for(let a=0;a<COLS;a++)if(!this.pathSet.has(a+','+b)&&!this.barred.has(a+','+b)&&!this.fieldAt(a,b))spots.push([Math.hypot(a-x,b-y),a,b])
+  s.hills=spots.sort((a,b)=>a[0]-b[0]||a[2]-b[2]||a[1]-b[1]).slice(0,s.k).map(q=>[q[1],q[2]])
+ }
+ this.scars.push(s);this.casts.push({fx6:'scar',el:scarKinds[no].el,x,y,r:1.4,age:0});this.layout()
+}
+scarAt(x,y){return this.scars.filter(s=>s.tiles.includes(x+','+y)).at(-1)}
+scarText(s){return scarKinds[s.no].text(s.k)+(s.k>1?' Twice as strong, thanks to the ground.':'')}
+scarred(dt){
+ for(const s of this.scars){
+  const {no,k}=s
+  if(no===2||no===3||no===6)for(const e of this.enemies){
+   if(!alive(e)||e.kind==='air'||!s.tiles.includes(Math.round(e.x)+','+Math.round(e.y)))continue
+   if(no===2)infect(e,soldier(this,this.wave)*.05*k*dt)
+   else if(e.steady)continue
+   else if(no===3){e.wade=Math.max(e.wading>0?e.wade||0:0,.25*k);e.wading=.12}
+   else if(!e.tripped?.includes(s.w)&&distance(e,s)<.5){e.tripped=[...(e.tripped||[]),s.w];stun(e,.7*k)}
+  }
+  else if(no===5&&this.clock>=(s.next||0)){
+   const e=this.enemies.filter(a=>alive(a)&&distance(a,s)<=1.5).sort((a,b)=>b.p-a.p)[0];if(!e)continue
+   s.next=this.clock+4/k;this.hurt(e,soldier(this,this.wave)*.5);this.casts.push({fx6:'scarbolt',el:'Storm',x:e.x,y:e.y,tx:s.x,ty:s.y,r:.6,age:0})
+  }
+ }
 }
 // Shadow: how far a road tile is cursed, 0 to 3.
 curse(x,y){const n=this.graves[Math.round(x)+','+Math.round(y)]||0;return n<curseAt[0]?0:n<curseAt[1]?1:n<curseAt[2]?2:3}
@@ -2402,6 +2455,7 @@ start(){
  for(const t of this.towers){t.waveDamage=0;t.fresh=false;t.n=0;t.lock=0;t.ramped=0;t.blocked=0;t.cd=t.mode==='hold'||t.stand?0:t.cd;t.risen=false;t.full=false;t.cheer2=0;t.oath=0;if(!t.discharge)t.loaded=0;t.beat=0;t.hot=0;t.pulse2=0;if(t.frozen)t.frozen/=2;if(t.vines)t.grown=t.grown?Math.min(99,t.grown+t.vines+t.level-1):4;t.alarm=0;t.tempered=0;this.deploy(t)}
  this.blocks=this.blocks.filter(b=>!b.ice)
  for(const t of this.towers)if(jadeRule(t)&&this.wakeOf(t)>(t.awake||0)){this.shape(t);this.casts.push({fx6:'awaken',el:'Jade',x:t.x,y:t.y,r:1,age:0})}
+ for(const s of this.scars)s.next=0
  this.caps=[];this.halos=[];this.wisps=[];this.later=[];this.ghosts={};this.grabs={}
  for(const t of this.towers){t.zeroed=0;t.spot=null}
  for(const t of this.towers){t.salvo=0;t.rampart=0;t.gilt=0;t.payers=0;t.rushed=0;t.toned=false;t.due=0;t.beat2=0;t.flock=null}
@@ -2858,6 +2912,8 @@ wake(e){
 }
 fell(e){
  const regular=e.kind!=='boss',from=this.source
+ if(!regular)this.scar(e)
+ else for(const s of this.scars)if(s.no===4&&distance(s,e)<=2){if(e.reward)this.gain=(this.gain||0)+e.reward*.5*s.k}
  if(e.plague&&!e.minion){
   const t=this.towers.find(t=>1+t.x+COLS*t.y===e.plague)
   if(t)for(const a of this.enemies.filter(a=>alive(a)&&!a.mech&&distance(a,e)<=t.plague[1]).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,t.plague[0])){
@@ -3031,7 +3087,7 @@ tick(dt){
   this.source=t;if(this.fire(t)){if(t.boost?.ghost||t.boost?.kite)this.echo64(t);if(t.bolts)this.thunder(t);if(this.heart)this.stoke8(t);for(const m of this.towers)if(m.image?.includes(1+t.x+COLS*t.y)&&!(m.blocked>0)){const f=t.force||1,n=t.n,w=t.wet;if(m.dew)t.wet=Math.max(w||0,m.dew);t.force=f*(m.mirror+.1*(m.level-1));this.source=m;const ran=this.fire(t);t.force=f;t.n=n;if(w===undefined)delete t.wet;else t.wet=w;this.source=t;if(ran)this.casts.push({leap:true,el:'Water',x:t.x,y:t.y,tx:m.x,ty:m.y,r:.3,age:0})}
    {const rep=Math.min(t.repeat||99,t.boost?.bloom||99);t.cd=t.mode!=='cast'&&rep<99&&t.n%rep===0?.12:this.rateOf(t)*(t.full?2:1)*(t.glut&&t.hits6+1>=t.glut?.5:1)}t.full=false;if(this.oaths)for(const a of this.towers)if((a.rally||a.pressure)&&a!==t&&distance(a,t)<=2.2)a.oath=(a.oath||0)+1}this.source=null
  }
- this.habits(dt);this.elements6(dt);if(this.bends)this.triples8(dt)
+ this.habits(dt);this.elements6(dt);if(this.scars.length)this.scarred(dt);if(this.bends)this.triples8(dt)
  if(this.allies.length)this.pets(dt)
  // A death can kill others: keep going until nobody new has fallen.
  for(let more=true;more;){more=false;for(const e of this.enemies.slice())if(!e.escaped&&e.hp<=0&&!e.fallen){e.fallen=true;more=true;this.fell(e)}}
@@ -3112,5 +3168,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)

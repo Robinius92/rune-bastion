@@ -295,6 +295,8 @@ export function createFx(G,towers){
   crossfire(c){flash(c.x,.6,c.y,'#ffc060',10,.2);const a=c.a||0,u=Math.cos(a),v=Math.sin(a);for(const d of [-1,1])beams.push({a:[c.x+d*u*1.1,.7,c.y+d*v*1.1],b:[c.x,.5,c.y],w:.08,c:'#ffb040',life:.26,born:G.clock,p:1.6});wave(c.x,c.y,.6,.3,'#ffb040',1.6);burst(c.x,.6,c.y,n(8,3),2,2.4,.6,.2,.14,'#a7afba',1,3,1,-9)},
   ring(c){flash(c.x,.8,c.y,'#ffd070',20,.35);wave(c.x,c.y,1.2,.45,'#ffd070',2.2);prop('cage',c.x,c.y,1);dust(c.x,c.y,.8,'#6a5a46',8);burst(c.x,.6,c.y,n(12,4),2.4,2.8,.7,.2,.14,'#a7afba',1,3,1,-9)},
   shotdown(c){flash(c.x,.6,c.y,'#ffb060',16,.3);wave(c.x,c.y,(c.r||1.3)*1.1,.5,'#d8b088',1.6);debris(c.x,c.y,1.1,'#5a5048',12);dust(c.x,c.y,1.4);prop('chips',c.x,c.y,1.2,{k:1})},
+  scar(c){const q=Rune.elements[c.el].color;flash(c.x,1,c.y,q,30,.9);for(let i=0;i<3;i++)wave(c.x,c.y,1+.7*i,.6+.25*i,q,2);debris(c.x,c.y,1.6,'#6d6258',20);burst(c.x,.3,c.y,18,1.6,2.2,1.1,.2,.05,q,3,0,1.4,.4)},
+  scarbolt(c){beams.push({a:[c.tx,1.5,c.ty],b:[c.x,.3,c.y],w:.16,c:'#b9a4ff',life:.28,born:G.clock,p:1,jag:1});flash(c.x,.6,c.y,'#a890ff',22,.25);wave(c.x,c.y,.7,.3,'#b9a4ff',1.8);burst(c.x,.3,c.y,n(8,3),1.4,1.4,.5,.12,.03,'#d8ccff',3.5,0,2)},
   curse(c){const h=c.r>.9?3:c.r>.7?2:1;flash(c.x,.5,c.y,'#8a20e0',6+4*h,.6);wave(c.x,c.y,.5+.2*h,.6,'#a040ff',1.6);burst(c.x,.1,c.y,n(10,3),.5,1.5,1.2,.2,.04,'#b050ff',2.4,0,1.1,.3);burst(c.x,.1,c.y,n(5,2),.7,.6,1.4,.45,1,'#140a1c',1,2,1.2)},
   hands(c){prop('hands',c.x,c.y,1);wave(c.x,c.y,.5,.35,'#a040ff',1.4);burst(c.x,.08,c.y,n(8,3),1,1.9,.6,.16,.12,'#3a3038',.9,3,1,-7)},
   ghost(c){flash(c.x,.8,c.y,'#a060ff',14,.6);wave(c.x,c.y,.8,.5,'#a060ff',1.6);beams.push({a:[c.x,2.4,c.y],b:[c.x,.05,c.y],w:.2,c:'#8a40f0',life:.6,born:G.clock,p:1});if(!G.quiet)for(let i=0;i<14;i++){const a=i*.9;spark(c.x+Math.cos(a)*.35,.05+i*.05,c.y+Math.sin(a)*.35,-Math.sin(a)*.8,.9,Math.cos(a)*.8,1.1,.15,.03,'#d0a0ff',3,0,1)}},
@@ -365,6 +367,20 @@ export function createFx(G,towers){
    if(c>1)for(let i=0;i<c-1;i++)palm(x,z,s*2+i*2.6,.3,.7+.14*Math.sin(k*1.3+i*2+s),.85)
    if(c>2){const y=.5+.06*Math.sin(k*2+s);put('glow','orb',x+.12*Math.cos(k+s),y,z+.12*Math.sin(k+s),.1,.16,.1,'#d0a0ff',{k:2});if(!G.quiet&&Math.random()<dt*2.4)spark(x+R(.35),.1,z+R(.35),R(.1),R(.6,.25),R(.1),1.2,.15,.03,'#b060ff',2.2,0,.6)}
    if(!G.quiet&&Math.random()<dt*.5*c)spark(x+R(.4),.1,z+R(.4),R(.1),R(.12),R(.1),R(2,1.2),.4,.8,'#1c1028',.7,2,.8)
+  }
+ }
+ // What fallen bosses left on the road. Twice as strong scars glow brighter.
+ function scarred(g,dt){
+  const c=G.clock
+  for(const s of g.scars||[]){
+   const {x,y:z,no,k}=s,q=x*3.7+z*5.3,b=(.7+.35*k)*(1+.15*Math.sin(c*1.6+q)),road=s.tiles.map(t=>t.split(',').map(Number)),odd=!G.quiet&&Math.random()
+   if(no===1){for(let i=0;i<11;i++){const a=q+i*2.4,v=.16+.34*h3(q+i);G.model('rock'+i%3,x+Math.cos(a)*v,-.03,z+Math.sin(a)*v,.1+.13*h3(q+i*3),{ry:a,ink:'#8d7f6a'})}}
+   else if(no===2)for(const [u,v] of road){G.shade(u,v,.6,.45);pooled(u,v,.7,'#7fc020',.32*b);for(let i=0;i<4;i++){const a=q+u*2+v+i*1.7,r=.16+.2*h3(a),p=1+.12*Math.sin(c*2.3+a);put('hide','orb',u+Math.cos(a)*r,.05,v+Math.sin(a)*r,.17*p,.2*p,.17*p,'#5d6b2c');put('glow','orb',u+Math.cos(a)*r,.11,v+Math.sin(a)*r,.07*p,.08*p,.07*p,'#b8ff50',{k:1.3*b})}if(odd&&Math.random()<dt*1.5)spark(u+R(.3),.15,v+R(.3),R(.1),R(.3,.1),R(.1),1.6,.3,.5,'#8fb83a',.7,2,.8)}
+   else if(no===3)for(const [u,v] of road){put('ice','tube',u,.025,v,.94,.03,.94,'#6fb4d8');for(let i=0;i<5;i++){const a=q+u+v*2+i*1.3,r=.36+.08*h3(a);put('ice','crystal',u+Math.cos(a)*r,-.02,v+Math.sin(a)*r,.11,.2+.16*k*h3(a+1),.11,'#c8ecff',{rz:.3*Math.sin(a*3),rx:.3*Math.cos(a*2),k:.6})}pooled(u,v,.7,'#7fd0ff',.22*b)}
+   else if(no===4){G.shade(x,z,.8,.6);pooled(x,z,1.1,'#8a4cff',.4*b);put('glow','hair',x,.05,z,4,4,1,'#8a5cd0',{rx:PI/2,k:.5*b});for(let i=0;i<3;i++){const a=c*.9+i*2.094;put('glow','orb',x+Math.cos(a)*.34,.42+.1*Math.sin(c*2+i),z+Math.sin(a)*.34,.09,.15,.09,'#d0b0ff',{k:1.7*b})}for(let i=0;i<4;i++){const a=q+i*1.6;put('glow','box',x+.18*Math.cos(a),.03,z+.18*Math.sin(a),.035,.012,.5,'#b070ff',{ry:a,k:1.2*b})}}
+   else if(no===5){for(let i=0;i<7;i++){const a=q+i*.9+c*.12,r=.16+.42*h3(q+i);put('hide','orb',x+Math.cos(a)*r,1.5+.08*Math.sin(c+i),z+Math.sin(a)*r,.55,.28,.5,i%2?'#16151f':'#24222f')}pooled(x,z,1.2,'#9a84ff',.3*b);if(odd&&Math.random()<dt*2.5*k)ribbon([x+R(.3),1.45,z+R(.3)],[x+R(.4),.9,z+R(.4)],.04,2.4,.2,1,'#c8b8ff')}
+   else if(no===6){G.shade(x,z,.95,.75);for(let i=0;i<10;i++){const a=q+i*.628;G.model('rock'+i%3,x+Math.cos(a)*.44,-.03,z+Math.sin(a)*.44,.13+.07*h3(q+i),{ry:a*3,ink:'#5b4a42'})}for(let i=0;i<4;i++){const a=q+i*1.571;put('glow','box',x+.16*Math.cos(a),.03,z+.16*Math.sin(a),.03,.012,.34,'#ff6a24',{ry:PI/2-a,k:1.3*b})}pooled(x,z,.6,'#ff5a1a',.3*b)}
+   else if(no===7){for(let i=0;i<2;i++){const d=i?-.3:.3,t=(i?-1:1)*.28;put('metal','tube',x+d,.45,z+.1,.035,.95,.035,'#8a7a58',{rz:t});put('hide','box',x+d-t*.55,.66+.015*Math.sin(c*3+i),z+.1,.3,.36,.025,i?'#8c2f2a':'#b08a34',{rz:t+.1*Math.sin(c*2+i),ry:.3*Math.sin(c*1.3+i)})}put('glow','hair',x,.05,z,4,4,1,'#ffe08a',{rx:PI/2,k:.6*b});pooled(x,z,.8,'#ffd060',.25*b)}
   }
  }
  // Rays between Light towers, the bright knot where two of them cross, and circles of daylight.
@@ -810,7 +826,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
     else if(c.el==='Steel')beams.push({a:[x-.7,4.5,z-.4],b:[x,.1,z],w:.045,c:'#ffe0a8',life:R(.4,.18),born:G.clock,p:1.3})
     else HIT[c.el](x,z,.5,ink)}
   }
-  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
+  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
   if(g.casted&&!cast){ // Governor spell: the element strikes everywhere
    const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(8,5,12,1,INK[el][2],1.6);flash(8,3,5,INK[el][2],60,.7)
   }

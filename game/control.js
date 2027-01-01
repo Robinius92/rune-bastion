@@ -69,7 +69,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=714')
+ const lib=await import('./world.mjs?v=720')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -203,11 +203,13 @@ function atlas(){
 $('mapPick').onchange=atlas
 for(const [id,d] of [['prevMap',-1],['nextMap',1]])$(id).onclick=()=>{$('mapPick').selectedIndex=(($('mapPick').selectedIndex??3)+d+8)%8;atlas()}
 atlas()
+// What the boss leaves on the road if it falls. With two bosses the last one counts.
+const scarLine=(g,w)=>w>=Rune.lastWave(g)||g.training?'':[...new Set(Rune.bossesAt(g,w))].map((n,i,l)=>'<span class="scar72">'+(l.length>1?'If '+Rune.bosses[n]+' falls last: ':'Leaves: ')+Rune.scarHint(n)+'</span>').join('')
 function scout(w){
  const list=[]
  for(let i=w;i<w+3&&(i<=Rune.lastWave(g)||g.endless);i++){
  const boss=Rune.bossWave(g,i),role=Rune.roleFor(i),th=Rune.themeFor(g,i),title=boss?Rune.bossName(g,i):th.name
- list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>':'<span>'+th.tip+'</span>')+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
+ list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>'+scarLine(g,i):'<span>'+th.tip+'</span>')+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
  }
  const html=list.join('')
  const waveNote=$('formation20')
@@ -248,6 +250,7 @@ function paintRoutes(){
  c.setAttribute('aria-label',(on?'Path':shut?{hedge:'Thorn hedge',lava:'Lava',water:'Water'}[shut]:'Build tile')+' '+(x+1)+', '+(y+1))
  delete c.dataset.stamp
  const f=g.fieldAt(x,y);if(f){const k=Rune.fieldKinds[f.kind];c.dataset.field=k.mark;c.style.setProperty('--mark',f.el?Rune.elements[f.el].color:k.color);c.setAttribute('aria-label',k.name+' '+(x+1)+', '+(y+1))}else delete c.dataset.field
+ const mark=on&&g.scarAt(x,y);if(mark){const k=Rune.scarKinds[mark.no];c.dataset.field=k.mark;c.style.setProperty('--mark',Rune.elements[k.el].color);c.setAttribute('aria-label',k.name+' '+(x+1)+', '+(y+1))}
  c.innerHTML=on?(x===(g.map===1?Rune.cols-1:0)&&[1,5,9].includes(y)?(y===5?keepInsignia:gateInsignia):dir[key]||''):''
  })
 }
