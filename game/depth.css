@@ -44,7 +44,7 @@
  #wager44{justify-self:end;min-width:0;max-width:100%;min-height:48px;padding:4px 12px}#wager44 b{font-size:15px;line-height:1.1}
  #game #go43 #next.rush44{font-size:16px}#scouts{grid-template-columns:1fr}
  /* Phones: only the name, the tip stands in the wave panel. */
- #banner44 strong{font-size:15px}#banner44 span{display:none}#banner44 svg{width:20px;height:20px}#banner44{top:calc(var(--msg,70px) + 6px);padding:5px 12px 5px 9px;gap:8px;border-radius:10px}
+ #banner44 strong{font-size:15px}#banner44:not(.rival72) span{display:none}#banner44.rival72 span{font-size:13px;line-height:1.25}#banner44 svg{width:20px;height:20px}#banner44{top:calc(var(--msg,70px) + 6px);padding:5px 12px 5px 9px;gap:8px;border-radius:10px}
 }
 @media(max-height:540px) and (orientation:landscape){
  #dock43{grid-template-areas:"hero spells shop wager" "hero spells shop go";grid-template-columns:auto auto minmax(0,1fr) auto;row-gap:4px}

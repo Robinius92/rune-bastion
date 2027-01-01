@@ -16,6 +16,15 @@ function checkpoint(){
  return ok
 }
 function award(a){const earned=read(medalKey)||[];if(!earned.includes(a)){earned.push(a);write(medalKey,earned)}$('medals').textContent=earned.map(t=>'✦ '+t).join('   ')}
+const legendKey='bastion-v612-legends',foundLegends=()=>read(legendKey)||[]
+// A legend that stands for the first time is announced and stays known for every later run.
+function findLegends(){
+ for(const l of g.legends){
+  const known=foundLegends();if(known.includes(l.id)||g.training)continue
+  write(legendKey,[...known,l.id]);const q=Rune.legends[l.id];g.casts.push({fx6:'legend',el:q.el,x:l.x,y:l.y,r:2,age:0});note('Legend found: '+q.name+'. '+q.text)
+ }
+}
+const legendBook=()=>{const known=foundLegends();return '<h3>Legends</h3>'+Object.entries(Rune.legends).map(([id,l])=>known.includes(id)?'<p><b>'+l.name+'</b>'+(g.legends.some(a=>a.id===id)?' · awake':'')+' · '+l.how+' '+l.text+'</p>':'<p><b>Not found yet</b> · <i>'+l.hint+'</i></p>').join('')}
 const climbKey='bastion-v54-ascent'
 const climbed=name=>Math.min(Rune.ascents.length,(read(climbKey)||{})[name]||0)
 function unlockAscent(){
@@ -55,7 +64,7 @@ function prepare(saved){
  setMotion(motionPreference())
  if(!saved?.gov){
   g.challenge=$('trial').value;if(g.challenge==='one')g.lives=1
-  g.classic=classic;g.adventure=$('adventure').checked;g.endless=$('infinite').checked;Rune.setupMap(g,$('mapPick').selectedIndex)
+  g.classic=false;g.adventure=$('adventure').checked;g.endless=$('infinite').checked;Rune.setupMap(g,$('mapPick').selectedIndex)
   if(!g.training){g.climb(climbPick);if(g.challenge==='one')g.lives=1}
  }
  $('mapTitle').textContent=maps[g.map]+(g.classic?' · Classic':'')+(g.veteran?' · Veteran':'')+(g.ascent?' · Ascension '+g.ascent:'')
@@ -69,7 +78,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=718')
+ const lib=await import('./world.mjs?v=725')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -154,10 +163,6 @@ function syncControls(){
 }
 
 mode(false);climbView()
-let classic=false
-function waveMode(v){classic=v;$('surpriseMode').classList.toggle('active',!v);$('classicMode').classList.toggle('active',v);$('waveText').textContent=v?'The same 40 waves every time, one boss at the end.':''}
-$('surpriseMode').onclick=()=>waveMode(false);$('classicMode').onclick=()=>waveMode(true);waveMode(read('bastion-classic')===true)
-$('play').addEventListener('click',()=>write('bastion-classic',classic))
 
 function atlas(){
  const i=Math.max(0,$('mapPick').selectedIndex??3),[name,desc,grass,road,tree]=Rune.regions[i],level=Rune.mapLevel(i)
@@ -203,11 +208,13 @@ function atlas(){
 $('mapPick').onchange=atlas
 for(const [id,d] of [['prevMap',-1],['nextMap',1]])$(id).onclick=()=>{$('mapPick').selectedIndex=(($('mapPick').selectedIndex??3)+d+8)%8;atlas()}
 atlas()
+// What the boss leaves on the road if it falls. With two bosses the last one counts.
+const scarLine=(g,w)=>w>=Rune.lastWave(g)||g.training?'':[...new Set(Rune.bossesAt(g,w))].map((n,i,l)=>'<span class="scar72">'+(l.length>1?'If '+Rune.bosses[n]+' falls last: ':'Leaves: ')+Rune.scarHint(n)+'</span>').join('')
 function scout(w){
  const list=[]
  for(let i=w;i<w+3&&(i<=Rune.lastWave(g)||g.endless);i++){
  const boss=Rune.bossWave(g,i),role=Rune.roleFor(i),th=Rune.themeFor(g,i),title=boss?Rune.bossName(g,i):th.name
- list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>':'<span>'+th.tip+'</span>')+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
+ list.push('<div class="'+(boss?'danger':'')+'"><small>'+(i===w?(g.active?'ACTIVE':'NEXT'):'WAVE')+' '+i+'</small><b>'+title+'</b>'+(boss?'<span>'+bossSkill(g,i)+'</span>'+scarLine(g,i):'<span>'+th.tip+'</span>'+(Rune.rivalText(g,i)?'<span class="scar72">'+Rune.rivalText(g,i)+'</span>':''))+(typeof depth44!=='undefined'?depth44.answers(th):'')+'<small>'+Rune.waveInfo(i,g).split(' · ')[0]+'</small></div>')
  }
  const html=list.join('')
  const waveNote=$('formation20')
@@ -220,7 +227,7 @@ function scout(w){
 function council(){
  const [name,desc]=Rune.spells[g.gov[1]],ready=g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length
  $('invoke').textContent=name;$('invoke').disabled=!ready
- const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')
+ const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+legendBook()
  if($('spell').dataset.key!==about){$('spell').dataset.key=about;$('spell').innerHTML=about}
  $('loot').classList.toggle('hidden',!g.waiting)
  const cross=!g.offer.length&&g.cross.length,first=g.way===''
@@ -248,6 +255,7 @@ function paintRoutes(){
  c.setAttribute('aria-label',(on?'Path':shut?{hedge:'Thorn hedge',lava:'Lava',water:'Water'}[shut]:'Build tile')+' '+(x+1)+', '+(y+1))
  delete c.dataset.stamp
  const f=g.fieldAt(x,y);if(f){const k=Rune.fieldKinds[f.kind];c.dataset.field=k.mark;c.style.setProperty('--mark',f.el?Rune.elements[f.el].color:k.color);c.setAttribute('aria-label',k.name+' '+(x+1)+', '+(y+1))}else delete c.dataset.field
+ const mark=on&&g.scarAt(x,y);if(mark){const k=Rune.scarKinds[mark.no];c.dataset.field=k.mark;c.style.setProperty('--mark',Rune.elements[k.el].color);c.setAttribute('aria-label',k.name+' '+(x+1)+', '+(y+1))}
  c.innerHTML=on?(x===(g.map===1?Rune.cols-1:0)&&[1,5,9].includes(y)?(y===5?keepInsignia:gateInsignia):dir[key]||''):''
  })
 }
@@ -256,7 +264,7 @@ function resetAttempts(){attempts=[];livePlan=null;attemptIndex=0;$('comparison'
 function launchTraining(wave=10){
  if(!selectedGov)return
  const plan=Rune.practice(selectedGov,veteran,$('mapPick').selectedIndex,wave)
- plan.classic=classic;newGame(plan);note('Training · 20 wood and plenty of gold. Your save is safe.')
+ newGame(plan);note('Training · 20 wood and plenty of gold. Your save is safe.')
 }
 $('train').onclick=()=>launchTraining()
 $('trialWave').innerHTML=Array.from({length:Rune.last},(_,i)=>'<option>Wave '+(i+1)+' · '+Rune.waveInfo(i+1)+'</option>').join('')

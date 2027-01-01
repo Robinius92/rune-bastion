@@ -295,6 +295,13 @@ export function createFx(G,towers){
   crossfire(c){flash(c.x,.6,c.y,'#ffc060',10,.2);const a=c.a||0,u=Math.cos(a),v=Math.sin(a);for(const d of [-1,1])beams.push({a:[c.x+d*u*1.1,.7,c.y+d*v*1.1],b:[c.x,.5,c.y],w:.08,c:'#ffb040',life:.26,born:G.clock,p:1.6});wave(c.x,c.y,.6,.3,'#ffb040',1.6);burst(c.x,.6,c.y,n(8,3),2,2.4,.6,.2,.14,'#a7afba',1,3,1,-9)},
   ring(c){flash(c.x,.8,c.y,'#ffd070',20,.35);wave(c.x,c.y,1.2,.45,'#ffd070',2.2);prop('cage',c.x,c.y,1);dust(c.x,c.y,.8,'#6a5a46',8);burst(c.x,.6,c.y,n(12,4),2.4,2.8,.7,.2,.14,'#a7afba',1,3,1,-9)},
   shotdown(c){flash(c.x,.6,c.y,'#ffb060',16,.3);wave(c.x,c.y,(c.r||1.3)*1.1,.5,'#d8b088',1.6);debris(c.x,c.y,1.1,'#5a5048',12);dust(c.x,c.y,1.4);prop('chips',c.x,c.y,1.2,{k:1})},
+  menhir(c){wave(c.x,c.y,c.r,.6,'#e8c48a',2.2);wave(c.x,c.y,c.r*.6,.45,'#ffe0b0',1.6);flash(c.x,1.4,c.y,'#ffc878',26,.5);debris(c.x,c.y,1.2,'#8b7d68',12)},
+  stararrow(c){const m=Math.hypot(c.tx,c.ty),u=c.tx/m,v=c.ty/m;beams.push({a:[c.x-u*17,.8,c.y-v*17],b:[c.x+u*17,.8,c.y+v*17],w:.13,c:'#7fb8e8',life:.45,born:G.clock,p:.9},{a:[c.x-u*17,.8,c.y-v*17],b:[c.x+u*17,.8,c.y+v*17],w:.04,c:'#e8f6ff',life:.6,born:G.clock,p:1.1});for(let i=-8;i<9;i++)burst(c.x+u*i,.7,c.y+v*i,n(3,1),.8,.9,.7,.1,.02,'#dff2ff',4,0,1.5)},
+  eclipse(c){for(let i=0;i<5;i++)wave(c.x,c.y,3+3*i,.7+.25*i,i%2?'#ffd870':'#5a2aa0',1.7);flash(8,4,5,'#b090ff',60,1);burst(c.x,2,c.y,n(30,10),2.6,1.4,1.2,.2,.04,'#ffd870',3.4,0,1)},
+  legend(c){const q=Rune.elements[c.el].color;for(let i=0;i<5;i++)wave(c.x,c.y,1.2+1.1*i,.6+.25*i,i%2?'#ffe6a8':q,2);flash(c.x,2,c.y,q,50,1.2);beams.push({a:[c.x,7,c.y],b:[c.x,.05,c.y],w:.4,c:q,life:1.1,born:G.clock,p:1.1});burst(c.x,.5,c.y,n(40,14),1.8,3.6,1.4,.16,.03,'#ffe6a8',4,0,1)},
+  flight(c){const q=Rune.elements[c.el].color;flash(c.x,1,c.y,q,26,.7);wave(c.x,c.y,1.8,.6,q,2);burst(c.x,.5,c.y,n(26,10),1.3,1.1,1.5,.5,1.3,'#2a2430',.9,2,1.6);burst(c.x,.8,c.y,n(18,8),1.8,3.2,1,.14,.08,'#ffd25a',3,3,.8,-7)},
+  scar(c){const q=Rune.elements[c.el].color;flash(c.x,1,c.y,q,30,.9);for(let i=0;i<3;i++)wave(c.x,c.y,1+.7*i,.6+.25*i,q,2);debris(c.x,c.y,1.6,'#6d6258',20);burst(c.x,.3,c.y,18,1.6,2.2,1.1,.2,.05,q,3,0,1.4,.4)},
+  scarbolt(c){beams.push({a:[c.tx,1.5,c.ty],b:[c.x,.3,c.y],w:.16,c:'#b9a4ff',life:.28,born:G.clock,p:1,jag:1});flash(c.x,.6,c.y,'#a890ff',22,.25);wave(c.x,c.y,.7,.3,'#b9a4ff',1.8);burst(c.x,.3,c.y,n(8,3),1.4,1.4,.5,.12,.03,'#d8ccff',3.5,0,2)},
   curse(c){const h=c.r>.9?3:c.r>.7?2:1;flash(c.x,.5,c.y,'#8a20e0',6+4*h,.6);wave(c.x,c.y,.5+.2*h,.6,'#a040ff',1.6);burst(c.x,.1,c.y,n(10,3),.5,1.5,1.2,.2,.04,'#b050ff',2.4,0,1.1,.3);burst(c.x,.1,c.y,n(5,2),.7,.6,1.4,.45,1,'#140a1c',1,2,1.2)},
   hands(c){prop('hands',c.x,c.y,1);wave(c.x,c.y,.5,.35,'#a040ff',1.4);burst(c.x,.08,c.y,n(8,3),1,1.9,.6,.16,.12,'#3a3038',.9,3,1,-7)},
   ghost(c){flash(c.x,.8,c.y,'#a060ff',14,.6);wave(c.x,c.y,.8,.5,'#a060ff',1.6);beams.push({a:[c.x,2.4,c.y],b:[c.x,.05,c.y],w:.2,c:'#8a40f0',life:.6,born:G.clock,p:1});if(!G.quiet)for(let i=0;i<14;i++){const a=i*.9;spark(c.x+Math.cos(a)*.35,.05+i*.05,c.y+Math.sin(a)*.35,-Math.sin(a)*.8,.9,Math.cos(a)*.8,1.1,.15,.03,'#d0a0ff',3,0,1)}},
@@ -365,6 +372,45 @@ export function createFx(G,towers){
    if(c>1)for(let i=0;i<c-1;i++)palm(x,z,s*2+i*2.6,.3,.7+.14*Math.sin(k*1.3+i*2+s),.85)
    if(c>2){const y=.5+.06*Math.sin(k*2+s);put('glow','orb',x+.12*Math.cos(k+s),y,z+.12*Math.sin(k+s),.1,.16,.1,'#d0a0ff',{k:2});if(!G.quiet&&Math.random()<dt*2.4)spark(x+R(.35),.1,z+R(.35),R(.1),R(.6,.25),R(.1),1.2,.15,.03,'#b060ff',2.2,0,.6)}
    if(!G.quiet&&Math.random()<dt*.5*c)spark(x+R(.4),.1,z+R(.4),R(.1),R(.12),R(.1),R(2,1.2),.4,.8,'#1c1028',.7,2,.8)
+  }
+ }
+ // Legends: a menhir between four towers, a line of stars, a black sun, a nest around its runestone.
+ function legendary(g,dt){
+  const c=G.clock,R1=()=>Math.random()
+  for(const l of g.legends||[]){
+   const {x,y:z}=l,b=1+.15*Math.sin(c*1.8),busy=(g.legendAt?.[l.id]??0)>g.clock
+   if(l.id==='circle'){
+    put('stone','tower',x,.62,z,.42,1.5,.34,'#8b8272',{ry:.4,rz:.05});put('stone','rock',x,.06,z,.7,.3,.66,'#6f675a');G.shade(x,z,.7,.6)
+    for(let i=0;i<4;i++){const a=.4+i*PI/2;for(let j=0;j<3;j++)put('glow','box',x+Math.sin(a)*.19,.35+.3*j,z+Math.cos(a)*.19,.07,.07,.02,'#ffc46a',{ry:a,rz:.78,k:(busy?.6:1.8)*b})}
+    for(let i=0;i<5;i++){const a=c*.7+i*1.257;G.model('rock'+i%3,x+Math.cos(a)*.5,1.05+.12*Math.sin(c*1.4+i*2),z+Math.sin(a)*.5,.13,{ry:a*2,ink:'#a59a86'})}
+    pooled(x,z,1,'#ffb860',.4*b)
+   }else if(l.id==='arrow'){
+    const m=Math.hypot(l.a,l.b),pts=l.keys.map(k=>[(k-1)%17,Math.floor((k-1)/17)]);ribbon([pts[0][0],1.5,pts[0][1]],[pts[4][0],1.5,pts[4][1]],.06,(busy?.6:1.5)*b,0,0,'#a8d8ff')
+    for(const [i,[u,v]] of pts.entries()){const s=.2+.03*Math.sin(c*3+i);put('glow','shard',u,1.5,v,s*.6,s*1.5,s*.6,'#d8f0ff',{ry:c*1.2+i,k:(busy?1:2.6)*b});put('glow','shard',u,1.5,v,s*1.5,s*.5,s*.5,'#d8f0ff',{ry:c*1.2+i,k:(busy?1:2.6)*b})}
+    if(!G.quiet&&R1()<dt*6){const f=R(2);spark(x+l.a*f,1.5,z+l.b*f,R(.1),-.2,R(.1),1.2,.08,.02,'#e0f4ff',4)}
+   }else if(l.id==='sun'){
+    const y=2.25+.06*Math.sin(c*1.2);put('hide','orb',x,y,z,.56,.56,.56,'#050308');for(let i=0;i<12;i++){const a=i*PI/6+c*.25,s=.3+.1*Math.sin(c*3+i*2);put('glow','spike',x+Math.cos(a)*.4,y+Math.sin(a)*.4,z,.07,s,.05,i%2?'#ffd870':'#b070ff',{rz:a-PI/2,k:(busy?1:2.4)})}
+    put('glow','ring',x,y,z,.72,.72,.5,'#ffd870',{k:(busy?1:2.6)*b});for(const k of l.keys.slice(1))ribbon([(k-1)%17,1.5,Math.floor((k-1)/17)],[x,y,z],.05,.9*b,.05,1,'#ffd870');pooled(x,z,1.2,'#8a4cff',.5*b)
+   }else{
+    const free=!g.towers.some(t=>t.x===x&&t.y===z),y=free?.18:.1,r=free?.4:.62
+    for(let i=0;i<14;i++){const a=i*.449;put('hide','claw',x+Math.cos(a)*r,y-.08,z+Math.sin(a)*r,.3,.34,.3,i%2?'#3a2418':'#5a3822',{ord:'YXZ',ry:-a+PI/2,rx:.5})}
+    for(let i=0;i<(free?3:5);i++){const a=i*(free?2.094:1.257)+.5,q=free?.17:.66,p=1+.05*Math.sin(c*2.4+i*2);put('stone','orb',x+Math.cos(a)*q,y+.1,z+Math.sin(a)*q,.2*p,.29*p,.2*p,['#a83a20','#c8642a','#7a2018'][i%3]);put('glow','orb',x+Math.cos(a)*q,y+.06,z+Math.sin(a)*q,.16,.1,.16,'#ff7a2a',{k:1.6*b})}
+    pooled(x,z,1.1,'#ff6a20',.6*b);if(!G.quiet&&R1()<dt*8)spark(x+R(r),y+.1,z+R(r),R(.1),R(.8,.3),R(.1),1.1,.09,.02,'#ffae50',4)
+   }
+  }
+ }
+ // What fallen bosses left on the road. Twice as strong scars glow brighter.
+ function scarred(g,dt){
+  const c=G.clock
+  for(const s of g.scars||[]){
+   const {x,y:z,no,k}=s,q=x*3.7+z*5.3,b=(.7+.35*k)*(1+.15*Math.sin(c*1.6+q)),road=s.tiles.map(t=>t.split(',').map(Number)),odd=!G.quiet&&Math.random()
+   if(no===1){for(let i=0;i<11;i++){const a=q+i*2.4,v=.16+.34*h3(q+i);G.model('rock'+i%3,x+Math.cos(a)*v,-.03,z+Math.sin(a)*v,.1+.13*h3(q+i*3),{ry:a,ink:'#8d7f6a'})}}
+   else if(no===2)for(const [u,v] of road){G.shade(u,v,.6,.45);pooled(u,v,.7,'#7fc020',.32*b);for(let i=0;i<4;i++){const a=q+u*2+v+i*1.7,r=.16+.2*h3(a),p=1+.12*Math.sin(c*2.3+a);put('hide','orb',u+Math.cos(a)*r,.05,v+Math.sin(a)*r,.17*p,.2*p,.17*p,'#5d6b2c');put('glow','orb',u+Math.cos(a)*r,.11,v+Math.sin(a)*r,.07*p,.08*p,.07*p,'#b8ff50',{k:1.3*b})}if(odd&&Math.random()<dt*1.5)spark(u+R(.3),.15,v+R(.3),R(.1),R(.3,.1),R(.1),1.6,.3,.5,'#8fb83a',.7,2,.8)}
+   else if(no===3)for(const [u,v] of road){put('ice','tube',u,.025,v,.94,.03,.94,'#6fb4d8');for(let i=0;i<5;i++){const a=q+u+v*2+i*1.3,r=.36+.08*h3(a);put('ice','crystal',u+Math.cos(a)*r,-.02,v+Math.sin(a)*r,.11,.2+.16*k*h3(a+1),.11,'#c8ecff',{rz:.3*Math.sin(a*3),rx:.3*Math.cos(a*2),k:.6})}pooled(u,v,.7,'#7fd0ff',.22*b)}
+   else if(no===4){G.shade(x,z,.8,.6);pooled(x,z,1.1,'#8a4cff',.4*b);put('glow','hair',x,.05,z,4,4,1,'#8a5cd0',{rx:PI/2,k:.5*b});for(let i=0;i<3;i++){const a=c*.9+i*2.094;put('glow','orb',x+Math.cos(a)*.34,.42+.1*Math.sin(c*2+i),z+Math.sin(a)*.34,.09,.15,.09,'#d0b0ff',{k:1.7*b})}for(let i=0;i<4;i++){const a=q+i*1.6;put('glow','box',x+.18*Math.cos(a),.03,z+.18*Math.sin(a),.035,.012,.5,'#b070ff',{ry:a,k:1.2*b})}}
+   else if(no===5){for(let i=0;i<7;i++){const a=q+i*.9+c*.12,r=.16+.42*h3(q+i);put('hide','orb',x+Math.cos(a)*r,1.5+.08*Math.sin(c+i),z+Math.sin(a)*r,.55,.28,.5,i%2?'#16151f':'#24222f')}pooled(x,z,1.2,'#9a84ff',.3*b);if(odd&&Math.random()<dt*2.5*k)ribbon([x+R(.3),1.45,z+R(.3)],[x+R(.4),.9,z+R(.4)],.04,2.4,.2,1,'#c8b8ff')}
+   else if(no===6){G.shade(x,z,.95,.75);for(let i=0;i<10;i++){const a=q+i*.628;G.model('rock'+i%3,x+Math.cos(a)*.44,-.03,z+Math.sin(a)*.44,.13+.07*h3(q+i),{ry:a*3,ink:'#5b4a42'})}for(let i=0;i<4;i++){const a=q+i*1.571;put('glow','box',x+.16*Math.cos(a),.03,z+.16*Math.sin(a),.03,.012,.34,'#ff6a24',{ry:PI/2-a,k:1.3*b})}pooled(x,z,.6,'#ff5a1a',.3*b)}
+   else if(no===7){for(let i=0;i<2;i++){const d=i?-.3:.3,t=(i?-1:1)*.28;put('metal','tube',x+d,.45,z+.1,.035,.95,.035,'#8a7a58',{rz:t});put('hide','box',x+d-t*.55,.66+.015*Math.sin(c*3+i),z+.1,.3,.36,.025,i?'#8c2f2a':'#b08a34',{rz:t+.1*Math.sin(c*2+i),ry:.3*Math.sin(c*1.3+i)})}put('glow','hair',x,.05,z,4,4,1,'#ffe08a',{rx:PI/2,k:.6*b});pooled(x,z,.8,'#ffd060',.25*b)}
   }
  }
  // Rays between Light towers, the bright knot where two of them cross, and circles of daylight.
@@ -549,6 +595,7 @@ export function createFx(G,towers){
  }
  // A long body that follows pt(i) from the neck back, head first. Colours: belly, back, head, snout, jaw, glow, spark.
  const JADE=['#46a874','#55bd84','#5cc88c','#4fb07c','#3f9468','#3fe08a','#d0ffb0'],SEA=['#2f6f8c','#3f8aa6','#3f8fae','#357e9c','#235a74','#5fd8ff','#d8f8ff']
+ const EMBER8=['#6e1c12','#a8341a','#b8401e','#d86a30','#4a120c','#ff6a20','#ffc860']
  function wyrm(pt,yaw,s,long,dt,glow=.8,c=JADE,fire=true){
 for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;put('metal','orb',u,h,v,.33*f,.31*f,.36*f,i%2?c[0]:c[1]);put('metal','cone',u,h+.19*f,v,.07*f,.2*f,.16*f,'#e0b050');if(i&&i%7===5)for(const d of [-1,1])put('metal','claw',u+d*.14*f,h-.16*f,v,.16*f,-.24*f,.16*f,'#e0b050',{})}
    const [hx,hy,hz]=pt(-1.6),B=(mat,sh,a,b,c,ww,hh,dd,col,o={})=>put(mat,sh,hx+(a*Math.cos(yaw)+c*Math.sin(yaw))*s,hy+b*s,hz+(c*Math.cos(yaw)-a*Math.sin(yaw))*s,ww*s,hh*s,dd*s,col,{ord:'YXZ',...o,ry:yaw+(o.ry||0)})
@@ -625,9 +672,9 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
    for(let i=0;i<(quiet?2:6);i++)if(Math.random()<dt*55){const u=R(.55);spark(x+fz*u+fx*.35,.55*a,z-fx*u+fz*.35,fx*R(2.4,1.2)+R(.4),R(1.6,.4),fz*R(2.4,1.2)+R(.4),R(.6,.3),i?.13:.45,i?.05:.8,i?'#e8fbff':'#bfe4f0',i?1.8:.5,i?0:2,1.2,i?-7:0)}
    if(Math.random()<dt*12)stain(x-fx*.3,z-fz*.3,.7,1.8,'#2f9fd0',.5)
   }else if(q.kind==='dragon'){
-   const long=q.court?16:24,s=q.court?.7:1.05,at=p=>{const m=Math.max(0,Math.min(q.route.length-1.01,p)),i=Math.floor(m),f=m-i,A=q.route[i],B=Rune.jumps(A,q.route[i+1])?A:q.route[i+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]}
+   const long=q.court?16:q.young?15:24,s=q.court?.7:q.young?.72:1.05,at=p=>{const m=Math.max(0,Math.min(q.route.length-1.01,p)),i=Math.floor(m),f=m-i,A=q.route[i],B=Rune.jumps(A,q.route[i+1])?A:q.route[i+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]}
    const pt=i=>{const [u,v]=at(q.p+i*.12*s),sw=.16*Math.sin(k*7-i*.33)*Math.min(1,i/5);return [u+Math.cos(w.yaw)*sw,.95+.22*Math.sin(k*5-i*.3),v+Math.sin(w.yaw)*sw]}
-   wyrm(pt,w.yaw,s,long,dt,.8)
+   wyrm(pt,w.yaw,s,long,dt,.8,q.young?EMBER8:undefined)
    G.shade(x,z,.5,.35)
   }else if(q.kind==='downpour'){
    const a=Math.min(1,q.age/.5,q.left/.5)
@@ -810,7 +857,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
     else if(c.el==='Steel')beams.push({a:[x-.7,4.5,z-.4],b:[x,.1,z],w:.045,c:'#ffe0a8',life:R(.4,.18),born:G.clock,p:1.3})
     else HIT[c.el](x,z,.5,ink)}
   }
-  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
+  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
   if(g.casted&&!cast){ // Governor spell: the element strikes everywhere
    const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(8,5,12,1,INK[el][2],1.6);flash(8,3,5,INK[el][2],60,.7)
   }

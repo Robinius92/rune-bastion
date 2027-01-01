@@ -40,20 +40,26 @@ export function createFoes(G){
   const sort=e.ground||e.kind,boss=sort==='boss',fly=sort==='air',ghost=sort==='shadow',up=e.lift>0?Math.sin(Math.min(1,Math.min(e.lift,Math.max(0,e.high-e.lift))/.45)*PI/2):0
   const j=Math.min(e.route.length-2,Math.max(0,Math.floor(e.p))),[x0,z0]=e.route[j],[x1,z1]=Rune.jumps(e.route[j],e.route[j+1])&&j?[2*x0-e.route[j-1][0],2*z0-e.route[j-1][1]]:e.route[j+1],want=Math.atan2(x1-x0,z1-z0)
   let yaw=yaws.get(e)??want,d=((want-yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;yaw+=d*Math.min(1,dt*9);yaws.set(e,yaw)
-  const l=boss?1.3:e.minion?.68:e.champion?1.42:1.14,st=e.stun>0?0:Math.sin(k*9*Math.min(2,e.speed||1)+e.id),h=(e.sunk>0&&e.sinkAt?-.75*Math.min(1,e.sunk/e.sinkAt):0)+(up?.85*up+.08*Math.sin(k*6+e.id):0)+(fly?(e.flew>0?.12:.62)+.07*Math.sin(k*3+e.id):ghost?.1+.05*Math.sin(k*3+e.id):Math.abs(st)*.03)
+  const l=boss?1.3:e.minion?.68:e.rival?1.85:e.champion?1.42:1.14,st=e.stun>0?0:Math.sin(k*9*Math.min(2,e.speed||1)+e.id),h=(e.sunk>0&&e.sinkAt?-.75*Math.min(1,e.sunk/e.sinkAt):0)+(up?.85*up+.08*Math.sin(k*6+e.id):0)+(fly?(e.flew>0?.12:.62)+.07*Math.sin(k*3+e.id):ghost?.1+.05*Math.sin(k*3+e.id):Math.abs(st)*.03)
   if(up)yaw+=k*7+e.id
   if(e.fear>0)yaw+=PI
   const tint=e.stone?'#b9b2a4':e.jade?'#4fd08a':e.fear>0?'#c68cff':e.ice?'#7fd0ff':e.stun>0?'#ffe070':e.slow>0?'#7fdcff':e.poisonTime>0?'#8fe030':null,B=rig(x,z,yaw,l,h,tint)
   if(e.veiled&&!(e.revealed||e.seen>0)){pooled(x,z,.5,'#a88cff',.5);put('glow','hair',x,h+.4,z,.7,.7,4,'#a88cff',{rx:PI/2+.3*Math.sin(k*2),ry:k,k:.8});return}
   const [name,big]=(boss?BOSS[Rune.bossNo(g,e)]:KIND[sort])||KIND.normal,s=big*l,soar=name==='storm'
-  const ink=name==='twinlord'?e.id%2?'#ff6a48':'#58b8ff':name==='nameless'?['#c46bff','#c46bff','#7ae4ff','#ff5a44'][e.phase||1]:'#ffffff'
+  const ink=e.rival?'#a86a5c':name==='twinlord'?e.id%2?'#ff6a48':'#58b8ff':name==='nameless'?['#c46bff','#c46bff','#7ae4ff','#ff5a44'][e.phase||1]:'#ffffff'
   G.model(name,x,h+(soar?.42:0),z,s,{ry:yaw,phase:k*9*Math.min(2,e.speed||1)+e.id,swing:e.stun>0?0:1,idle:e.stun>0?.15:1,ink,tint,by:.3,rx:fly||soar?.08*Math.sin(k*3+e.id):0,rz:fly||ghost||soar?0:st*.035})
   G.shade(x,z,(boss?.85:fly?.42:.4)*Math.sqrt(l),fly||soar?.3:.55)
   if(name==='reaper')for(let i=0;i<4;i++){const a=k*1.5+i*PI/2;B('glow','orb',Math.sin(a)*.68,.7+.14*Math.sin(a*2),Math.cos(a)*.68,.11,.15,.11,'#7affd0',{k:2})}
   if(name==='nameless')for(let i=0;i<8;i++){const a=i*PI/4+k*.5;B('glow','shard',.86*Math.sin(a),1.25+.86*Math.cos(a),-.34,.08,.3,.07,ink,{rz:-a,k:1.8})}
   if(boss){pooled(x,z,1.4,'#ff3a28',.45);if(!G.quiet&&Math.random()<dt*8)spark(x+R(.5),R(1.2,.1),z+R(.5),R(.1),R(.6,.2),R(.1),R(1.2,.6),.12,.02,'#ff6a40',3)}
   if(ghost&&!G.quiet&&Math.random()<dt*5)spark(x+R(.12),.2,z+R(.12),R(.1),R(.15),R(.1),.9,.36,.6,'#5a30a8',.35,0,1)
-  if(e.champion&&!boss){put('metal','ring',x,.05,z,.95,.95,.5,'#ffbf45',{rx:PI/2});B('metal','cone',0,fly?.72:1.08,.02,.2,.16,.2,'#ffcf5a');pooled(x,z,.8,'#ffb030',.4)}
+  if(e.rival){ // a crown of horns, a torn cape, and one glowing scar for every flight
+   two(d=>{B('hide','claw',d*.16,.98,0,.16,.34,.14,'#e8dcc0',{rz:-d*.5});B('metal','orb',d*.3,.76,0,.26,.2,.28,'#4a4650')})
+   for(let i=0;i<5;i++)B('hide','box',(i-2)*.1,.44,-.24-.05*Math.sin(k*4+i),.11,.62-.08*(i%2),.025,i%2?'#6e1420':'#8a1c28',{rx:.16+.08*Math.sin(k*4+i),lay:5})
+   e.scars.forEach((el,i)=>{const c=Rune.elements[el].color;B('glow','box',(i-1)*.13,.62-.05*i,.25,.035,.34,.02,c,{rz:.5-.2*i,k:3});put('glow','ring',x,.07+.02*i,z,1.1+.18*i,1.1+.18*i,.3,c,{rx:PI/2,k:1.8})})
+   pooled(x,z,1.3,'#ff4030',.5)
+  }
+  else if(e.champion&&!boss){put('metal','ring',x,.05,z,.95,.95,.5,'#ffbf45',{rx:PI/2});B('metal','cone',0,fly?.72:1.08,.02,.2,.16,.2,'#ffcf5a');pooled(x,z,.8,'#ffb030',.4)}
   if(e.steady&&!boss)put('metal','ring',x,.06,z,.8,.8,.4,'#e8c070',{rx:PI/2})
   if(e.warded&&!boss)put('glow','hair',x,h+.45,z,.95,.95,4,'#c08cff',{rx:PI/2+.3,ry:k,k:1.2})
   if(e.mech&&!G.quiet&&Math.random()<dt*3)spark(x+R(.1),h+.8,z+R(.1),0,.5,0,1,.25,.6,'#4a4650',.6,2,1)
@@ -85,7 +91,7 @@ export function createFoes(G){
   if(e.regen&&e.hp<e.max&&!G.quiet&&!(e.poisonTime>0||e.blight>0||e.mark>0)&&Math.random()<dt*5)spark(x+R(.2),R(.6,.2),z+R(.2),0,.7,0,.7,.14,.03,'#7dff70',2.6)
   if(e.drum>0&&!G.quiet&&Math.random()<dt*6)spark(x,R(.5,.1),z,R(.1),.1,R(.1),.4,.16,.02,'#ffb03a',2.6)
   if(e.mark>0)put('glow','hair',x,h+.02,z,.9,.9,5,'#ffe86a',{rx:PI/2,k:2})
-  bar(e,x,h+(boss?1.62:fly?.78:1.06)*l+.12,z,boss?1.1:e.champion?.74:.56,ang)
+  bar(e,x,h+(boss?1.62:fly?.78:1.06)*l+.12,z,boss||e.rival?1.1:e.champion?.74:.56,ang)
  }
  const paths=new WeakMap()
  function bones(a,dt){

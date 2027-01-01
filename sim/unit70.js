@@ -12,7 +12,7 @@ for(const ids of [[3,4],[5,6]]){const g=make('Arcane');halls(g,'Arcane',ids.map(
 {const g=make('Arcane');put(g,'Arcane0',3);for(let i=0;i<9;i++)g.upgradeMany(g.towers);ok(g.towers.every(t=>t.level===3),'Sammel-Upgrade darf nicht auf IV gehen')
  g.upgrade(g.towers[0]);ok(g.towers[0].level===4,"einzeln auf IV")}
 for(const el of Object.keys(R.elements))if(!R.tall[el]){const g=make(el),t=put(g,el+'0');for(let i=0;i<5;i++)g.upgrade(t);ok(t.level===3,el+': nur bis III')}
-for(const v of R.govs)for(const t of new R.Game(v,true).types)ok(!!t.crest===(t.element==='Arcane'&&R.plainTower(t)),v[0]+' '+t.name+': crest')
+for(const v of R.govs)for(const t of new R.Game(v,true).types)ok(!!t.crest===(!!R.tall[t.element]&&R.plainTower(t)&&(t.damage>0||t.mode==='cast')),v[0]+' '+t.name+': crest')
 // Der Bonus bleibt beim Zielwechsel, auch bei mehreren Zielen
 for(const [id,pick] of [['Arcane0',null],['Arcane5',['Arcane5','Arcane6']]])for(const lv of [1,4]){const g=make('Arcane');if(pick)halls(g,'Arcane',pick);g.wave=6;const c=spots(g).sort((a,b)=>Math.min(...g.routes[0].slice(-9,-4).map(p=>Math.hypot(p[0]-a[0],p[1]-a[1])))-Math.min(...g.routes[0].slice(-9,-4).map(p=>Math.hypot(p[0]-b[0],p[1]-b[1]))))[0];g.build(id,...c);const t=g.towers[0];for(let i=1;i<lv;i++)g.upgrade(t)
  g.start();let low=0,top=0,lim=pick?.2:.5,ids=new Set();for(let k=0;k<2400&&g.active;k++){for(const e of g.enemies)if(!e.fat){e.fat=1;e.hp=e.max*=800}g.tick(.05);if(t.lock)ids.add(t.lock);const v=t.multi>1?Math.min(...Object.values(t.locks||{x:0})):t.ramped||0;if(top>lim&&v<top*.5)low++;top=Math.max(top,v)}
