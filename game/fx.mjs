@@ -300,6 +300,9 @@ export function createFx(G,towers){
   eclipse(c){for(let i=0;i<5;i++)wave(c.x,c.y,3+3*i,.7+.25*i,i%2?'#ffd870':'#5a2aa0',1.7);flash(8,4,5,'#b090ff',60,1);burst(c.x,2,c.y,n(30,10),2.6,1.4,1.2,.2,.04,'#ffd870',3.4,0,1)},
   legend(c){const q=Rune.elements[c.el].color;for(let i=0;i<5;i++)wave(c.x,c.y,1.2+1.1*i,.6+.25*i,i%2?'#ffe6a8':q,2);flash(c.x,2,c.y,q,50,1.2);beams.push({a:[c.x,7,c.y],b:[c.x,.05,c.y],w:.4,c:q,life:1.1,born:G.clock,p:1.1});burst(c.x,.5,c.y,n(40,14),1.8,3.6,1.4,.16,.03,'#ffe6a8',4,0,1)},
   flight(c){const q=Rune.elements[c.el].color;flash(c.x,1,c.y,q,26,.7);wave(c.x,c.y,1.8,.6,q,2);burst(c.x,.5,c.y,n(26,10),1.3,1.1,1.5,.5,1.3,'#2a2430',.9,2,1.6);burst(c.x,.8,c.y,n(18,8),1.8,3.2,1,.14,.08,'#ffd25a',3,3,.8,-7)},
+  title(c){const q=c.color;for(let i=0;i<4;i++)wave(c.x,c.y,.9+.8*i,.5+.2*i,i%2?'#ffe6a8':q,2);flash(c.x,2,c.y,q,40,1);beams.push({a:[c.x,6.5,c.y],b:[c.x,.05,c.y],w:.3,c:q,life:1,born:G.clock,p:1.1});burst(c.x,1.2,c.y,n(34,12),1.6,3.2,1.3,.15,.03,'#ffe6a8',4,0,1)},
+  skyfall(c){beams.push({a:[c.x,1.5,c.y],b:[c.x,.05,c.y],w:.07,c:'#9fdcff',life:.3,born:G.clock,p:1});wave(c.x,c.y,c.r,.35,'#9fdcff',1.7);dust(c.x,c.y,.6)},
+  gatehold(c){for(let i=0;i<3;i++)wave(c.x,c.y,c.r*(.5+.35*i),.5+.5*i,'#ffd870',2);flash(c.x,.8,c.y,'#ffd870',26,.8);for(let i=0;i<8;i++){const a=i*.785;beams.push({a:[c.x+Math.cos(a)*c.r*.8,1.1,c.y+Math.sin(a)*c.r*.8],b:[c.x+Math.cos(a)*c.r*.8,.05,c.y+Math.sin(a)*c.r*.8],w:.07,c:'#ffe6a0',life:2,born:G.clock,p:.5})}},
   scar(c){const q=Rune.elements[c.el].color;flash(c.x,1,c.y,q,30,.9);for(let i=0;i<3;i++)wave(c.x,c.y,1+.7*i,.6+.25*i,q,2);debris(c.x,c.y,1.6,'#6d6258',20);burst(c.x,.3,c.y,18,1.6,2.2,1.1,.2,.05,q,3,0,1.4,.4)},
   scarbolt(c){beams.push({a:[c.tx,1.5,c.ty],b:[c.x,.3,c.y],w:.16,c:'#b9a4ff',life:.28,born:G.clock,p:1,jag:1});flash(c.x,.6,c.y,'#a890ff',22,.25);wave(c.x,c.y,.7,.3,'#b9a4ff',1.8);burst(c.x,.3,c.y,n(8,3),1.4,1.4,.5,.12,.03,'#d8ccff',3.5,0,2)},
   curse(c){const h=c.r>.9?3:c.r>.7?2:1;flash(c.x,.5,c.y,'#8a20e0',6+4*h,.6);wave(c.x,c.y,.5+.2*h,.6,'#a040ff',1.6);burst(c.x,.1,c.y,n(10,3),.5,1.5,1.2,.2,.04,'#b050ff',2.4,0,1.1,.3);burst(c.x,.1,c.y,n(5,2),.7,.6,1.4,.45,1,'#140a1c',1,2,1.2)},
@@ -407,6 +410,22 @@ export function createFx(G,towers){
   {const b=1+.2*Math.sin(c*3);put('glow','orb',x,y,z,.3*b,.3*b,.3*b,q,{k:1.5});pooled(x,z,1.4,q,.6*b)}
  }
  // What fallen bosses left on the road. Twice as strong scars glow brighter.
+ // The emblem a named tower carries above its head.
+ function titled(g){
+  const c=G.clock
+  for(const t of g.towers){
+   const q=Rune.titles[t.title6];if(!q)continue
+   // It faces the viewer and only sways, so that its shape stays readable.
+   const S=1.45,lean=.6,cl=Math.cos(lean),sl=Math.sin(lean),m=G.camera.matrixWorld.elements,a=Math.atan2(m[8],m[10])-(G.turned?PI:0)+.3*Math.sin(c*1.1+t.x),u=Math.cos(a),v=Math.sin(a),x=t.x,z=t.y,y=Math.max(1.5,muzzle(t)+.8)+.05*Math.sin(c*2+x)
+   const o=(mat,shape,du,dy,w,h,d,ink,rz=0,k=1.6)=>put(mat,shape,x+S*(u*du-v*sl*dy),y+S*dy*cl,z-S*(v*du+u*sl*dy),w*S,h*S,d*S,ink,{ry:a,rx:-lean,rz,k,ord:'YXZ'})
+   put('glow','ring',x,y-.5,z,.5,.5,.3,q.color,{rx:PI/2,k:1.5});pooled(x,z,.7,q.color,.35)
+   if(t.title6==='slayer'){o('glow','spike',0,-.05,.11,.42,.05,q.color,PI,2);o('metal','box',0,.14,.26,.05,.06,'#d8b078');o('metal','box',0,.23,.05,.14,.05,'#5a3826')}
+   else if(t.title6==='reaper'){o('metal','box',-.1,0,.035,.5,.035,'#6e4a30');for(let i=0;i<4;i++)o('glow','box',-.06+.08*i,.24-.03*i*i*.6,.11,.05,.03,q.color,-.25*i,2)}
+   else if(t.title6==='sky')for(const s of [-1,1])for(let i=0;i<3;i++)o('glow','shard',s*(.1+.08*i),.06+.05*i,.09,.3-.05*i,.04,q.color,-s*(.5+.3*i),2)
+   else if(t.title6==='gate'){o('glow','box',0,.06,.3,.2,.05,q.color,0,1.6);o('glow','spike',0,-.12,.3,.2,.05,q.color,PI,1.6);o('metal','box',0,.04,.05,.3,.07,'#8a5a20')}
+   else{o('metal','box',-.14,.02,.035,.56,.035,'#d8b078');for(let i=0;i<4;i++)o('glow','box',-.07+.085*i,.16+.02*Math.sin(c*5-i),.09,.2-.02*i,.03,q.color,0,1.7)}
+  }
+ }
  function scarred(g,dt){
   const c=G.clock
   for(const s of g.scars||[]){
@@ -864,7 +883,7 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
     else if(c.el==='Steel')beams.push({a:[x-.7,4.5,z-.4],b:[x,.1,z],w:.045,c:'#ffe0a8',life:R(.4,.18),born:G.clock,p:1.3})
     else HIT[c.el](x,z,.5,ink)}
   }
-  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);echoed(g);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
+  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);titled(g);echoed(g);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
   if(g.casted&&!cast){ // Governor spell: the element strikes everywhere
    const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(8,5,12,1,INK[el][2],1.6);flash(8,3,5,INK[el][2],60,.7)
   }

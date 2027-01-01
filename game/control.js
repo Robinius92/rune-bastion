@@ -25,6 +25,9 @@ function findLegends(){
  }
 }
 const legendBook=()=>{const known=foundLegends();return '<h3>Legends</h3>'+Object.entries(Rune.legends).map(([id,l])=>known.includes(id)?'<p><b>'+l.name+'</b>'+(g.legends.some(a=>a.id===id)?' · awake':'')+' · '+l.how+' '+l.text+'</p>':'<p><b>Not found yet</b> · <i>'+l.hint+'</i></p>').join('')}
+const titleBook=()=>'<h3>Titles</h3><p>Each title goes to one tower per run, and a tower carries one. Selling the tower loses it.</p>'+Object.entries(Rune.titles).map(([id,q])=>{
+ const had=g.titles[id],t=had&&g.towers.find(t=>t.title6===id),next=!had&&g.rivals6(id)
+ return '<p><b style="color:'+q.color+'">'+q.name+'</b> · '+(had?(t?t.name+' ('+(t.x+1)+'/'+(t.y+1)+')':'was the '+had.tower+', now gone')+' · ':q.deed+(next?' Closest: '+next.name+', '+next.feats6[q.count]+' of '+q.need+'.':'')+' ')+q.text+'</p>'}).join('')
 const climbKey='bastion-v54-ascent'
 const climbed=name=>Math.min(Rune.ascents.length,(read(climbKey)||{})[name]||0)
 function unlockAscent(){
@@ -78,7 +81,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=738')
+ const lib=await import('./world.mjs?v=739')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -227,7 +230,7 @@ function scout(w){
 function council(){
  const [name,desc]=Rune.spells[g.gov[1]],ready=g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length
  $('invoke').textContent=name;$('invoke').disabled=!ready
- const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.echo?'<p><b>Great Echo</b> · every hit strikes twice, '+Rune.echo7.text[g.gov[1]]+'.</p>':'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+legendBook()
+ const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.echo?'<p><b>Great Echo</b> · every hit strikes twice, '+Rune.echo7.text[g.gov[1]]+'.</p>':'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+titleBook()+legendBook()
  if($('spell').dataset.key!==about){$('spell').dataset.key=about;$('spell').innerHTML=about}
  $('loot').classList.toggle('hidden',!g.waiting)
  const cross=!g.offer.length&&g.cross.length,first=g.way===''

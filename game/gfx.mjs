@@ -18,7 +18,7 @@ export function createGfx(renderer,scene,camera){
  const root=new T.Group();scene.add(root)
  const col=new T.Color(),tcol=new T.Color(),mtx=new T.Object3D(),dirv=new T.Vector3(),side=new T.Vector3()
  const uTime={value:0}
- const G={clock:0,quiet:false,turned:false,lift:0,eye:new T.Vector3(),root,gpu,uTime,shapes:null}
+ const G={clock:0,quiet:false,turned:false,lift:0,eye:new T.Vector3(),root,gpu,camera,uTime,shapes:null}
  /* ---------- materials ---------- */
  const solid=o=>new T.MeshStandardMaterial(o)
  const mats={

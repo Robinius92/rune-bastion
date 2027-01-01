@@ -3,6 +3,7 @@ const depth44=(()=>{
  const q=(s,r=document)=>r.querySelector(s),dock=$('dock43'),keys=['Q','W','E','T']
  const make=(tag,id,parent,html='')=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;parent.append(e);return e}
  const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+ const star61='M12 3l2.6 6 6.4.5-5 4.2 1.6 6.3L12 16.6 6.4 20 8 13.7l-5-4.2 6.4-.5Z'
  const themeIcon={
   riders:'M4 18c2-8 6-11 12-10l4 3-3 2 1 6M8 18l1-5M4 6h5M3 10h4',hunters:'M12 3v18M5 8l14 8M19 8 5 16M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0',
   raid:'M4 4l12 12M20 4 8 16M4 20l4-4M20 20l-4-4',swarm:'M6 8v0M12 6v0M18 8v0M8 13v0M15 13v0M5 18v0M11 19v0M18 18v0',iron:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z',
@@ -71,10 +72,10 @@ const depth44=(()=>{
  /* ---------- announcement and damage flash ---------- */
  const banner=make('div','banner44',$('game')),hurt=make('div','hurt44',$('game'));banner.setAttribute('role','status')
  let wave=-1,lives=0,game=null,hide=0
- let rivalIn=false
+ let rivalIn=false,named=0,titleAt=0
  const show=ms=>{banner.classList.remove('on44');void banner.offsetWidth;banner.classList.add('on44');clearTimeout(hide);hide=setTimeout(()=>banner.classList.remove('on44'),matchMedia('(max-width:760px) and (orientation:portrait)').matches?ms:3600)}
  function announce(){
-  if(game!==g){game=g;wave=g.active?g.wave:-1;lives=g.lives;aiming='';shown='';$('game').classList.remove('aiming44')}
+  if(game!==g){game=g;named=Object.keys(g.titles).length;wave=g.active?g.wave:-1;lives=g.lives;aiming='';shown='';$('game').classList.remove('aiming44')}
   if(g.active&&wave!==g.wave){
    wave=g.wave;const th=Rune.themeFor(g,wave),boss=Rune.bossWave(g,wave)
    banner.innerHTML=svg(themeIcon[th.icon||th.id])+'<div><strong>'+(boss?Rune.bossName(g,wave):Rune.rivalText(g,wave)?'Your rival: '+Rune.rivalName(g):th.name)+'</strong><span>'+(boss?bossSkill(g,wave):Rune.rivalText(g,wave)||th.tip)+'</span></div>'
@@ -83,6 +84,8 @@ const depth44=(()=>{
   }
   // He enters in the middle of the wave, so he is announced once more.
   const foe=g.enemies.find(e=>e.rival);if(foe&&!rivalIn){rivalIn=true;banner.innerHTML=svg(themeIcon.boss)+'<div><strong>'+Rune.rivalName(g)+' is here</strong><span>'+(foe.scars.length?'35% less damage from '+foe.scars.join(', '):g.wave===Rune.rivalWaves.at(-1)?'This time he fights to the death':'Below 35% health he flees and drops gold')+'</span></div>';banner.classList.add('rival72');show(2500)}
+  // A tower has earned a title.
+  const won=Object.keys(g.titles);if(won.length>named&&performance.now()>titleAt){titleAt=performance.now()+2500;const id=won[named++],q=Rune.titles[id];banner.innerHTML=svg(star61)+'<div><strong>'+g.titles[id].tower+': '+q.name+'</strong><span>'+q.text+'</span></div>';banner.classList.add('rival72');show(2500)}
   if(g.lives<lives){hurt.classList.remove('on44');void hurt.offsetWidth;hurt.classList.add('on44')}
   lives=g.lives
  }

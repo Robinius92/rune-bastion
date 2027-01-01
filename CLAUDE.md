@@ -77,6 +77,13 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.15, fünf Titel für Türme (gebaut am 01.01.2027, noch nicht live, private Vorschau: https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu). Gilt auch für laufende Partien, die Zählung beginnt dort bei null
+  - `titles` (Name, Tat, Eigenschaft, wer ihn tragen kann), `deed` zählt je Kill (letzter Treffer) in `t.feats6`, `ennoble` verleiht, Titel am Turm in `t.title6`, vergebene in `g.titles`. Jeder Titel einmal je Partie, jeder Turm höchstens einer, mit dem Verkauf ist er weg
+  - Giant Slayer (2 Bosse): 25 % mehr Schaden an Bossen, Champions und am Rivalen. Reaper (60 Kills): jeder Kill halbiert die Wartezeit bis zum nächsten Angriff. Sky Hunter (25 Flieger): Treffer holen Flieger 2 s auf den Boden (`e.pulled`, alle Türme treffen sie, Boni gegen Flieger gelten weiter). Gatekeeper (10 Kills im letzten Drittel der Straße): einmal je Welle hält er den vordersten Gegner 2 Felder vor der Burg samt Nachbarn 2 s fest, auch Bosse (`gatekeep`). Standard Bearer (150 Kills unter der Aura): Aura 1 Feld weiter, nur War Banner, Guardian Shrine, Slipstream und Bonsai Garden
+  - Abweichung vom Vorschlag: „kurz vor der Burg“ ist das letzte Drittel der Straße. Auf den letzten 5 Feldern gab es in 96 simulierten Partien nie zehn Kills eines Turms. Und der Gatekeeper hält auch die Gegner daneben fest
+  - Anzeige: Emblem über dem Turm (`titled` in `game/fx.mjs`), Ansage (`announce` in `game/depth.js`), Turmfenster (`title61`), Übersicht mit dem nächsten Anwärter (`titleBook`), Stern in der 2D-Ansicht
+  - Balance auf Veteran, simuliert, gezielt, `FREE=1`, je 192 Partien, rund ±7: 69 % mit Titeln, 66 % mit 6.14, kein messbarer Unterschied. Vergeben werden sie (Median): Gatekeeper Welle 12 (in 72 von 192 Partien), Reaper 15 (181), Giant Slayer 15 (155), Sky Hunter 32 (109), Standard Bearer 33 (99). Normal, das Zusammenspiel mit dem Great Echo und die Bildrate auf echter Grafikkarte sind nicht gemessen
+  - Prüfung: `node sim/unit77.js`, Bilder (Server muss laufen): `node sim/s77.cjs <Ausgabe>`, am Ende `bad []`
 - 6.14, tall und wide für die übrigen sechs Elemente (auf Robins Wunsch „Ja, live stellen“ seit 01.01.2027, 20:05 live). Gilt auch für laufende Partien
   - Tall Shadow, Jade, Stone: dieselbe Regel wie Arcane (`tall`, `undivided` jetzt je Element, 1100 % geteilt, höchstens 220 % je Turm). Stufe IV: Shadow „Death sentence“ (`mourn`, doppelte Todesgrenze, mehr Tode für den verfluchten Boden), Jade „Ageless“ (sofort ganz wach, 8 % je Welle bis 160 %), Stone „Aftershock“ (`tremor`, `tremble`: Nachbeben nach 0,7 s mit halbem Schaden und Betäubung). Scales of Fate und The Old Master bekommen „Quick return“. Reine Helfer (Gold Mine, Rampart, Great Wall, Bonsai Garden, Toll Gate) haben keine Stufe IV
   - Grundschaden dafür rund ein Drittel niedriger: Shadow .72 statt 1.08, Jade mal .7, Stone .9 statt 1.35. Das trifft Stufe I und II
@@ -238,10 +245,10 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.15: Robin muss die Titel in der Vorschau ansehen, live erst nach seinem Ja
 - 6.14: Robins Eindruck beim Spielen steht aus, vor allem ob Shadow, Jade und Stone am Anfang zu schwach sind und ob sich Stone mit wenigen Türmen lohnt
 - 6.13: Robins Eindruck beim Spielen steht aus. Bildrate bei 5× auf echter Grafikkarte und Normal nicht geprüft
 - 6.12: Robins Eindruck: „Ok funktioniert gut“ (01.01.2027), ohne Einzelheiten zu Rivale und Legenden. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
-- Paket 3 (fünf Titel für Türme) ist jetzt an der Reihe, tall und wide sind für alle acht Elemente fertig
 - 6.11: Robins Eindruck beim Spielen steht aus. Die übrigen sechs Elemente sind als 6.14 gebaut
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
 - 6.10: Robins Eindruck beim Spielen steht aus, auch das Antippen der Fachwörter auf dem echten iPhone
