@@ -11,7 +11,7 @@ for(const gov of R.govs)for(const tri of new R.Game(gov,true).types.filter(t=>t.
   for(const el of tri.chain.slice(1)){const h=g.types.find(a=>a.hybrid===el&&!a.triple);ok(!!g.lockReason(h)===[gov[1],el].includes(skip),l+': Hybrid '+h.name)}
   const s=spots(g);for(let i=0;i<20;i++)g.build(gov[1]+'0',...s[i]);ok(g.towers.length===20,l+': Türme')
   ok(g.priceOf(t)===t.cost&&g.priceOf(g.blueprint('ultimate'))===1500&&g.types.filter(a=>a.hybrid).every(a=>g.priceOf(a)===a.cost),l+': Aufschlag auf große Türme')
-  const c=g.blueprint(gov[1]+'0');ok(g.priceOf(c)===Math.round(c.cost*1.64),l+': Aufschlag fehlt bei einfachen')
+  const c=g.blueprint(gov[1]+'0');ok(g.priceOf(c)===Math.round(c.cost*(Rune.wide[gov[1]]?1:1.64)),l+': Aufschlag fehlt bei einfachen')
   const gold=g.gold;ok(g.build(t.id,...s[20])&&gold-g.gold===1400&&g.towers.at(-1).spent===1400,l+': Bau');ok(g.lockReason(t)==='Already built',l+': zweites')}
 }
 console.log('bad',[...new Set(bad)])
