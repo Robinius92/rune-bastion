@@ -17,7 +17,7 @@ for(let seed=1;seed<=400;seed++){
  }
  check(new Set(pairs).size===pairs.length,'Paar doppelt '+seed);sets.add(pairs.join(' '))
  check(R.soldier(n,30)===R.soldier(game(false,seed,{stern:true}),30)&&R.soldier(old,40)===R.soldier(game(true,seed,{stern:false}),40),'Leben alt')
- for(const w of [1,12,34,50])check(Math.abs(R.soldier(v,w)/R.soldier(old,w)-R.sternness(w))<1e-9,'Leben neu '+w)
+ for(const w of [1,12,34,50])check(Math.abs(R.soldier(v,w)/R.soldier(old,w)-R.sternness(w,v.hunt))<1e-9,'Leben neu '+w)
 }
 check(sets.size>390,'zu wenig Auslosungen '+sets.size)
 // Jede Doppelwelle läuft durch und trägt beide Eigenschaften, zwei verschiedene Bosse kommen durch zwei Tore

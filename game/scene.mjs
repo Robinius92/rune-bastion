@@ -76,7 +76,7 @@ export function createScene(G,scene,lights){
    const g=(.62+fine*.6+blade*soft*.45)*(.55+.45*slab)*(.88+tone*.24*S)*(1-bank*.5)*(1+(patch-.5)*soft*1.1),r=(.55+fine*.6)*(.5+.5*cob)*(.82+id*.36)*(1-smooth(.2,.46,d)*.35)
    rgb[k]=Math.min(255,road*rr*r+(1-road)*gr*g*(1+(patch-.4)*soft*.7)+hot*30)
    rgb[k+1]=Math.min(255,road*rg*r+(1-road)*gg*g)
-   rgb[k+2]=Math.min(255,road*rb*r+(1-road)*gb*g);rgb[k+3]=255
+   rgb[k+2]=Math.min(255,road*rb*r+(1-road)*gb*g);rgb[k+3]=255*(1-road)*(1-smooth(.02,.1,depth(x,z)))
    if(bio.hot){const e=Math.min(1,hot*1.1);emi[k]=bio.hot[0]*e;emi[k+1]=bio.hot[1]*e*e;emi[k+2]=bio.hot[2]*e*e}
    emi[k+3]=255
    const deep=depth(x,z);if(deep>0){
@@ -102,11 +102,32 @@ export function createScene(G,scene,lights){
   const tex=(a,srgb)=>{const t=new T.DataTexture(a,W,H,T.RGBAFormat);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}
   if(!ground){
    ground=new T.Mesh(new T.PlaneGeometry(17,11),new T.MeshStandardMaterial({roughness:.88,emissive:'#ffffff'}))
+   // The ground takes on the look of the schools built on it. The map's alpha says where there is meadow, roads stay clean.
+   ground.material.onBeforeCompile=sh=>{sh.uniforms.soil={value:soil}
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D soil;').replace('#include <map_fragment>',`#include <map_fragment>
+     vec4 sl=texture2D(soil,vMapUv);float meadow=diffuseColor.a,lum=dot(diffuseColor.rgb,vec3(.3,.5,.2));
+     float grow=clamp(sl.a*1.5-.35+lum*2.2*sl.a,0.,1.)*meadow;diffuseColor.rgb=mix(diffuseColor.rgb,sl.rgb*(.25+lum*5.),grow*.85);diffuseColor.a=1.;`)}
    ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;root.add(ground)
   }
   const m=ground.material
   for(const t of [m.map,m.normalMap,m.emissiveMap])t?.dispose()
   m.map=tex(rgb,true);m.normalMap=tex(nor);m.emissiveMap=tex(emi,true);m.needsUpdate=true
+ }
+
+ // 6.12: color and strength of each school's ground, four samples per tile, smoothed by the texture filter.
+ const SW=68,SH=44,soilPx=new Uint8Array(SW*SH*4),soil=new T.DataTexture(soilPx,SW,SH,T.RGBAFormat)
+ soil.minFilter=soil.magFilter=T.LinearFilter;soil.colorSpace=T.SRGBColorSpace;soil.needsUpdate=true
+ const SOIL={Steel:[92,96,104],Fire:[38,20,12],Frost:[190,222,240],Venom:[74,104,18],Storm:[62,56,98],Arcane:[104,46,128],Light:[196,164,84],Shadow:[30,20,42],Stone:[122,104,82],Jade:[20,128,88],Wind:[128,168,150],Water:[22,72,96]}
+ let soilKey=''
+ function paint(g){
+  const key=g.towers.map(t=>[t.id,t.x,t.y,t.spent].join()).join('|');if(key===soilKey)return;soilKey=key
+  for(let j=0;j<SH;j++)for(let i=0;i<SW;i++){
+   const own=g.soilAt((i+.5)/4-.5,10.5-(j+.5)/4),k=(j*SW+i)*4;let sum=0,r=0,gr=0,b=0
+   for(const el in own){const v=own[el]**2,c=SOIL[el];sum+=v;r+=c[0]*v;gr+=c[1]*v;b+=c[2]*v}
+   const all=Object.values(own).reduce((a,v)=>a+v,0);if(sum){soilPx[k]=r/sum;soilPx[k+1]=gr/sum;soilPx[k+2]=b/sum}
+   soilPx[k+3]=255*Math.min(1,all/Rune.soilGold)**.8
+  }
+  soil.needsUpdate=true
  }
 
  const su={wet:{value:0},w0:{value:new T.Color()},w1:{value:new T.Color()},w2:{value:new T.Color()},w3:{value:new T.Color()},sun:{value:new T.Vector3(0,1,0)},ray:{value:new T.Color()},t:uTime,gain:{value:1},c0:{value:new T.Color()},c1:{value:new T.Color()},c2:{value:new T.Color()},c3:{value:new T.Color()}}
@@ -201,7 +222,7 @@ export function createScene(G,scene,lights){
    const cs=Math.cos(yaw),sn=Math.sin(yaw)
    G.model('gate',gx,.0,z,.86,{ry:yaw})})
   hearth.position.set(gx?7.3:-7.3,1.1,0)
-  G.turned=false;spots(g);hedges(g);G.turned=g.map===1;keep(g);G.turned=false
+  paint(g);G.turned=false;spots(g);hedges(g);G.turned=g.map===1;keep(g);G.turned=false
   for(const q of g.routes)for(let k=2;k<q.length-1;k+=4){
    const [x,z]=q[k],[u,v]=q[k+1],a=Math.atan2(u-x,v-z);if(Rune.jumps(q[k],q[k+1]))continue
    for(const d of [-1,1])put('glow','box',x+d*.09*Math.cos(a),.02,z-d*.09*Math.sin(a),.045,.02,.24,bio.arrow,{ry:a-d*.78,k:.7})
