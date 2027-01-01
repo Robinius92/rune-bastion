@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 01.01.2027: „Classic waves kann eigentlich weg“. Die Auswahl ist ab 6.12 weg, neue Partien haben immer wechselnde Wellen. Die Regeln (`g.classic`) bleiben nur, damit begonnene Classic-Partien weiterlaufen
 - 01.01.2027: aus neun Ideen die Pakete 1 (Boss-Spuren, gefärbter Boden), 2 (Rivale, lange Wetten) und 4 (Legenden) bauen, Paket 3 (Titel für Türme) „nach tall“. Damit gilt die Ablehnung von „Türme mit Geschichte“ und „sich verändernde Karten“ nicht mehr, der Straßenverlauf bleibt aber gleich. Relikte nach Bossen findet er langweilig
 - 01.01.2027: manche Elemente sollen tall (wenige, stark ausgebaute Türme), manche wide (viele günstige) gespielt werden. Belohnen statt erzwingen („Ok“). Vorschlag: tall Arcane, Shadow, Jade, Stone, wide Steel, Wind, Venom, Light, neutral Fire, Frost, Storm, Water. Gewählt: „Zuerst Arcane und Wind“, die übrigen sechs nach seinem Ansehen
 - 31.12.2026: Schließen im Holz-Menü führt einen Schritt zurück, nicht ganz hinaus. Ein Klick auf einen gesperrten Turm öffnet gleich die passende Stelle. Fachwörter wie „burns ground“ müssen anklickbar sein und Schaden und Dauer nennen
@@ -214,7 +215,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.12: private Vorschau https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu (eigene Spielstände, Version `1798821739-6fa5`) bei Robin, live erst nach seinem Ja. 6.11 ist im Branch `claude/project-thread-vsdspo` schon enthalten, geprüft und gemessen. Nach `main` erst, wenn 6.11 live ist, damit 6.11 allein live gehen kann. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
+- 6.12: private Vorschau https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu (eigene Spielstände, Version `siehe `get_artifact``) bei Robin, live erst nach seinem Ja. 6.11 ist im Branch `claude/project-thread-vsdspo` schon enthalten, geprüft und gemessen. Nach `main` erst, wenn 6.11 live ist, damit 6.11 allein live gehen kann. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
 - Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
 - 6.11: Robin muss die Vorschau ansehen, dann live stellen und die übrigen sechs Elemente (Shadow, Jade, Stone, Steel, Venom, Light) bauen
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)

@@ -64,7 +64,7 @@ function prepare(saved){
  setMotion(motionPreference())
  if(!saved?.gov){
   g.challenge=$('trial').value;if(g.challenge==='one')g.lives=1
-  g.classic=classic;g.adventure=$('adventure').checked;g.endless=$('infinite').checked;Rune.setupMap(g,$('mapPick').selectedIndex)
+  g.classic=false;g.adventure=$('adventure').checked;g.endless=$('infinite').checked;Rune.setupMap(g,$('mapPick').selectedIndex)
   if(!g.training){g.climb(climbPick);if(g.challenge==='one')g.lives=1}
  }
  $('mapTitle').textContent=maps[g.map]+(g.classic?' · Classic':'')+(g.veteran?' · Veteran':'')+(g.ascent?' · Ascension '+g.ascent:'')
@@ -78,7 +78,7 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=722')
+ const lib=await import('./world.mjs?v=723')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
@@ -163,10 +163,6 @@ function syncControls(){
 }
 
 mode(false);climbView()
-let classic=false
-function waveMode(v){classic=v;$('surpriseMode').classList.toggle('active',!v);$('classicMode').classList.toggle('active',v);$('waveText').textContent=v?'The same 40 waves every time, one boss at the end.':''}
-$('surpriseMode').onclick=()=>waveMode(false);$('classicMode').onclick=()=>waveMode(true);waveMode(read('bastion-classic')===true)
-$('play').addEventListener('click',()=>write('bastion-classic',classic))
 
 function atlas(){
  const i=Math.max(0,$('mapPick').selectedIndex??3),[name,desc,grass,road,tree]=Rune.regions[i],level=Rune.mapLevel(i)
@@ -268,7 +264,7 @@ function resetAttempts(){attempts=[];livePlan=null;attemptIndex=0;$('comparison'
 function launchTraining(wave=10){
  if(!selectedGov)return
  const plan=Rune.practice(selectedGov,veteran,$('mapPick').selectedIndex,wave)
- plan.classic=classic;newGame(plan);note('Training · 20 wood and plenty of gold. Your save is safe.')
+ newGame(plan);note('Training · 20 wood and plenty of gold. Your save is safe.')
 }
 $('train').onclick=()=>launchTraining()
 $('trialWave').innerHTML=Array.from({length:Rune.last},(_,i)=>'<option>Wave '+(i+1)+' · '+Rune.waveInfo(i+1)+'</option>').join('')
