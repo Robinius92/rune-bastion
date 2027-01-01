@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 01.01.2027: aus neun Ideen die Pakete 1 (Boss-Spuren, gefärbter Boden), 2 (Rivale, lange Wetten) und 4 (Legenden) bauen, Paket 3 (Titel für Türme) „nach tall“. Damit gilt die Ablehnung von „Türme mit Geschichte“ und „sich verändernde Karten“ nicht mehr, der Straßenverlauf bleibt aber gleich. Relikte nach Bossen findet er langweilig
 - 31.12.2026: Schließen im Holz-Menü führt einen Schritt zurück, nicht ganz hinaus. Ein Klick auf einen gesperrten Turm öffnet gleich die passende Stelle. Fachwörter wie „burns ground“ müssen anklickbar sein und Schaden und Dauer nennen
 - 31.12.2026: Texte sollen kürzer sein und weniger nach KI aussehen, Upgrades sagen, was sie bewirken, das Turmmenü trennt Schaden und Support und zeigt weiter, was der Turm trifft. Gift samt Schaden grün, andere Effekte in der Elementfarbe. Vorschlag für Holz-Menü, Startbildschirm und Übersicht: https://claude.ai/artifact/4SHVmCPKvCcwCSH9SVJJVS. Er hat gewählt: Turmmenü live, danach den Rest bauen und zeigen
 - 30.12.2026: jedes Element braucht eine deutliche eigene Identität (Fire durchdringt mit kurzer Reichweite, Storm springt und würfelt, Wind schnell und gut gegen Flieger, Stone langsam mit Fläche und Betäubung), Venom, Frost und Light sollen selbst töten können. 3er sind ihm zu ähnlich zu den 2ern. Vorschlag für alle 12 Elemente und 16 neue 3er-Fähigkeiten freigegeben („ja mach das so wie im vorschlag“): https://claude.ai/artifact/CghGpio1u8CDWh611BiBD6. Zuerst die Elemente, dann die 3er
@@ -56,7 +57,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Upgrades, die nur Schaden bringen, und teurere Türme, die nur stärkere Mischungen sind, findet er langweilig
 - Jede Schule hat eine Stärke und einen Preis. Fire und Stone treffen keine Flieger, Flieger kommen erst ab Welle 10, Hybride sind frei von diesen Schwächen
 - Den Dragon Shrine findet er besonders gelungen
-- Abgelehnt: steuerbarer Held, Koop als Schwerpunkt, gegnerischer Feldherr, Schwur oder Bund für ein oder zwei Schulen, Beutestücke für Türme, Türme mit Geschichte, sich verändernde Karten, tägliche Herausforderung, Weiterspielen nach dem Sieg, 60 Wellen
+- Abgelehnt: steuerbarer Held, Koop als Schwerpunkt, gegnerischer Feldherr, Schwur oder Bund für ein oder zwei Schulen, Beutestücke für Türme, tägliche Herausforderung, Weiterspielen nach dem Sieg, 60 Wellen
 
 - 6.0: mehr strategische Tiefe und unterschiedliche Spielweise je Klasse, aber keine neuen Knöpfe und kein Drücken im richtigen Moment. Die Türme tragen die Regeln selbst
 - 6.0: Klassenregeln geben nur Boni, keine Strafen, mit kleinen Schwellen
@@ -71,6 +72,14 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.12, die Karte erinnert sich, Rivale, lange Wetten, Legenden (gebaut am 01.01.2027, NICHT live, Vorschau bei Robin). Vorschlag: https://claude.ai/artifact/45tcMGHpYPr9BHSD2YSDDj
+  - Boss-Spuren: `scarKinds`, `scar` (beim Tod, je Bosswelle eine, die des zuletzt gefallenen), `scarred` (Wirkung), gespeichert in `g.scars`. Doppelt so stark, wenn im Umkreis `soilReach` mindestens `soilGold` Gold in Türmen der passenden Schulen steckt. Gilt auch für laufende Partien
+  - Gefärbter Boden: `soilAt` nach investiertem Gold, gemalt in `paint` in `game/scene.mjs` als kleine Textur, die der Bodenshader nur auf der Wiese einmischt (der Alphakanal der Bodentextur sagt, wo Wiese ist). Nur Optik
+  - Rivale: Wellen `rivalWaves`, `hunter`, `escape6` (Flucht unter 35 % Leben, auch bei Soforttod), Narben in `g.rival.scars`, Schutz in `hurt`. Nur in Partien, die ab 6.12 beginnen (`g.hunt`), nicht in Classic
+  - Lange Wetten: `vows`, `g.vow`, Angebot in der ersten Welle nach einem Boss, vier Wellen, 1 Holz, höchstens drei je Partie. Kein früher Ruf der nächsten Welle, solange sie läuft
+  - Legenden: `legends`, `arranged` (in `layout`), `legendary`. Hinweise und Gefundenes stehen in der Übersicht, gemerkt im Browser unter `bastion-v612-legends`. Der Bot baut keine Legenden, ihre Stärke ist nicht gemessen
+  - Ausgleich: neue Partien auf Veteran haben bis Welle 26 auf 46 statt 33 % mehr Gegnerleben (`HUNT` statt `STERN[0]`). Simuliert, gezielt, `FREE=1`, je 192 Partien, rund ±7: 6.10.1 58 %, nur Boss-Spuren 67 %, mit Rivale 72 %, mit Ausgleich 62 %. Laufende Partien behalten ihr Gegnerleben, haben aber die Spuren, werden also leichter. Der Bot nimmt keine langen Wetten. Normal ist nicht gemessen
+  - Prüfungen: `node sim/unit72.js` (Spuren), `unit73.js` (Rivale, Wetten), `unit74.js` (Legenden), am Ende `bad []`. Bilder: `node sim/s72.cjs <Ausgabe> [Karte] [Governor-Nummer]`, `node sim/s74.cjs <Ausgabe> <rival|circle|arrow|sun|nest>`
 - 6.10.1, Turmtexte (auf Robins Wunsch „Ja, live stellen“ seit 31.12.2026 live, gilt auch für laufende Partien): nach dem ersten Schuss stand bei 173 von 196 Türmen „sends a boulder 1 tiles up the road“, weil der Würfelwurf des Turms (`t.roll`) so hieß wie die Eigenschaft der Avalanche. Der Wurf heißt jetzt `dice6`. Ebenso überschrieb der Schusszähler `t.n` die Zahl der Ziele, sie heißt jetzt `prey6`. Namen in `lasting` dürfen nie Eigenschaften im Bauplan sein, `sim/unit68.js` prüft das und dass Texte nach dem Kampf gleich bleiben
   - Damit ändert sich auch das Spiel, wie es die Texte immer sagten: Avalanche rollt 8 Felder statt 1. Sun Beacon, Hexing Prism, Time Gate und Scales of Fate treffen immer ihre feste Zahl, vorher 1 beim ersten Mal und mit jedem Einsatz der Welle einen mehr
   - Kleiner: leerer Satz beim Mine Layer, Wyrm Nest III (Gift je Ziel ein Drittel), Deathfrost Maw (zählt nur Bodentruppen), „Eight arms“ statt „Ten arms“
@@ -195,6 +204,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.12: Vorschau bei Robin, live erst nach seinem Ja. Mit 6.11 (tall und wide) zusammenführen, dann Balance neu messen. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
+- Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
 - 6.10: Robins Eindruck beim Spielen steht aus, auch das Antippen der Fachwörter auf dem echten iPhone
 - 6.9 und 6.9.1: Robins Eindruck beim Spielen steht aus

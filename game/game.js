@@ -51,8 +51,9 @@ const relief=w=>1-.5*Math.min(1,Math.max(0,(w-8)/18))
 // 6.5: runs begun on Veteran since then (stern) meet tougher troops, a harder last stretch, double waves and drawn boss pairs.
 const isStern=g=>!!(g?.stern&&g.veteran&&!g.classic)
 const STERN=[.33,.35] // more health, growing until wave 26, and again on the way from wave 34 to 50
-const sternness=w=>(1+STERN[0]*Math.min(1,w/26))*(1+STERN[1]*Math.min(1,Math.max(0,(w-34)/16)))
-const mettle=(g,w)=>(g.veteran?1+.35*Math.min(1,w/20):1)*(isStern(g)?sternness(w):1)
+const HUNT=.46 // in place of STERN[0] in runs with the rival: scars make the road easier
+const sternness=(w,hunt)=>(1+(hunt?HUNT:STERN[0])*Math.min(1,w/26))*(1+STERN[1]*Math.min(1,Math.max(0,(w-34)/16)))
+const mettle=(g,w)=>(g.veteran?1+.35*Math.min(1,w/20):1)*(isStern(g)?sternness(w,g.hunt):1)
 function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)*mettle(g,w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
