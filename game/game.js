@@ -1206,8 +1206,8 @@ const pacts={
  captains:['Honor guard','Three more captains',()=>({trophy:1})],
  glass:['Glass gate','Each breach costs 2 extra lives',()=>({life:2})]
 }
-// 6.12: after a boss, one of the two wagers runs for four waves. The prize is wood.
-const vows={haste:['Long pursuit','Enemies move 20% faster'],hide:['Hardened host','+25% enemy health'],horde:['Endless column','+25% more troops']},vowMost=3
+// Wagers over four waves are no longer offered. Runs that already took one still finish it.
+const vows={haste:['Long pursuit','Enemies move 20% faster'],hide:['Hardened host','+25% enemy health'],horde:['Endless column','+25% more troops']}
 const prizeText=p=>[p.gold?'+'+p.gold+' gold':'',p.mana?'+'+p.mana+' mana':'',p.life?'+'+p.life+' lives':'',p.trophy?'+3% damage all run':''].filter(Boolean).join(' · ')
 
 /* ---------- control effects: each one wears off faster on the same enemy ---------- */
@@ -2490,7 +2490,6 @@ pactOffer(){
  if(this.active||this.done||this.vow||w<4||bossWave(this,w)||this.offer.length)return []
  const ids=Object.keys(pacts).filter(k=>k!=='glass'||this.challenge!=='one').map((id,i)=>[roll(this.seed,w*97+i+500),id]).sort((a,b)=>a[0]-b[0]).slice(0,2)
  const list=ids.map(([,id])=>({id,name:pacts[id][0],risk:pacts[id][1],prize:prizeText(pacts[id][2](w))}))
- if(w>5&&w%5===1&&w<lastWave(this)&&!this.classic&&this.vowsTaken<vowMost){const k=Object.keys(vows)[Math.floor(roll(this.seed,w*97+499)*3)];list[1]={id:'long:'+k,long:true,name:vows[k][0],risk:vows[k][1]+', waves '+w+' to '+(w+3),prize:'+1 wood'}}
  return list
 }
 takePact(id){if(id&&!this.pactOffer().some(p=>p.id===id))return false;this.next=id||'';return true}
