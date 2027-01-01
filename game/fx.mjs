@@ -399,12 +399,12 @@ export function createFx(G,towers){
    }
   }
  }
- // The Great Echo above the castle: one ring per part, a core once it is complete.
+ // The Great Echo above the castle: five rings around a core.
  function echoed(g){
-  if(!g.work)return
-  const c=G.clock,q=Rune.elements[g.gov[1]].color,full=g.work>4,x=-.98,z=5,y=2.9
-  for(let i=0;i<g.work;i++){const s=.5+.2*i,a=c*(.5+.12*i)*(i%2?-1:1)+i;put('glow','ring',x,y,z,s,s,.5,i%2?'#ffe6a8':q,{rx:PI/2+.5*Math.sin(a),ry:.5*Math.cos(a),k:full?1.3:.9})}
-  if(full){const b=1+.2*Math.sin(c*3);put('glow','orb',x,y,z,.3*b,.3*b,.3*b,q,{k:1.5});pooled(x,z,1.4,q,.6*b)}
+  if(!g.echo)return
+  const c=G.clock,q=Rune.elements[g.gov[1]].color,x=-.98,z=5,y=2.9
+  for(let i=0;i<5;i++){const s=.5+.2*i,a=c*(.5+.12*i)*(i%2?-1:1)+i;put('glow','ring',x,y,z,s,s,.5,i%2?'#ffe6a8':q,{rx:PI/2+.5*Math.sin(a),ry:.5*Math.cos(a),k:1.3})}
+  {const b=1+.2*Math.sin(c*3);put('glow','orb',x,y,z,.3*b,.3*b,.3*b,q,{k:1.5});pooled(x,z,1.4,q,.6*b)}
  }
  // What fallen bosses left on the road. Twice as strong scars glow brighter.
  function scarred(g,dt){
