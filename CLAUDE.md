@@ -204,7 +204,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
-- 6.12: Vorschau bei Robin, live erst nach seinem Ja. Mit 6.11 (tall und wide) zusammenführen, dann Balance neu messen. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
+- 6.12: private Vorschau https://claude.ai/artifact/7zu94ajoruexuc5apMqMwu (eigene Spielstände, Version `1798821081-9be5`) bei Robin, live erst nach seinem Ja. Mit 6.11 (tall und wide) zusammenführen, dann Balance neu messen. Nicht gemessen: Stärke der Legenden, Normal, Bildrate bei 5× auf echter Grafikkarte
 - Paket 3 (fünf Titel für Türme) erst nach tall und wide für alle acht Elemente
 - 6.10.1: Robins Eindruck beim Spielen steht aus, vor allem Avalanche (stärker) und Sun Beacon, Hexing Prism, Time Gate, Scales of Fate (in langen Wellen schwächer)
 - 6.10: Robins Eindruck beim Spielen steht aus, auch das Antippen der Fachwörter auf dem echten iPhone
