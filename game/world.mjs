@@ -6,8 +6,33 @@ import {createTowers,INK} from './towers.mjs'
 import {createFoes} from './foes.mjs'
 import {createFx} from './fx.mjs'
 const PI=Math.PI
+// Slow devices draw fewer pixels instead of stuttering, but never so few that the picture turns blocky.
+export const SHARP=[1.6,1.35,1.15]
+export function pacer(lighten,set){
+ const low=SHARP.length-1
+ let beat=0,slow=0,count=0,skip=0,at=0,trial=0,probe=false,calm=0,rest=4,wait=6e4,until=0
+ const go=n=>{at=n;calm=0;skip=8;set(SHARP[n])}
+ return now=>{
+  const gap=now-beat;beat=now
+  if(!now||gap<=0||gap>250||globalThis.keepSharp)return
+  if(skip){skip--;return}
+  slow+=gap;count++
+  if(count<70)return
+  const mean=slow/count;slow=count=0
+  // Fewer pixels only help if the graphics chip is the bottleneck. If not, go back to the sharp picture.
+  if(trial){const was=trial;trial=0;if(mean>was*.9){until=now+wait;wait=Math.min(wait*2,48e4);go(0);return}}
+  if(mean>27){
+   if(probe){probe=false;rest=Math.min(rest*2,64);go(at+1)}
+   else if(at<low){if(now>=until&&!lighten()){trial=mean;go(low)}}
+   calm=0;return
+  }
+  probe=false
+  // Once things run smoothly again, sharpen step by step.
+  if(at&&mean<20){if(++calm>=rest){go(at-1);probe=true}}else calm=0
+ }
+}
 export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'})){
- let ratio=1.6,fresh=!renderer.isWebGLRenderer;const thumbs={}
+ let ratio=SHARP[0],fresh=!renderer.isWebGLRenderer;const thumbs={}
  renderer.setPixelRatio(Math.min(ratio,globalThis.devicePixelRatio||1))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),FOV=24,camera=new T.PerspectiveCamera(FOV,1,4,140)
@@ -133,7 +158,7 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   if(W!==canvas.clientWidth||H!==canvas.clientHeight){const was=tall(),had=W;W=canvas.clientWidth;H=canvas.clientHeight;if(had&&tall()!==was){angle=rest();cache=''}frame()}
   if(!force&&!dirty&&time-last<(g.quiet&&!g.active&&!g.shots.length?120:15))return
   const held=typeof paused!=='undefined'&&paused,step=held?0:Math.min(.05,Math.max(0,(time-last)/1000)||0)
-  last=time;dirty=false;pace(held?0:time)
+  last=time;dirty=false;pace(held||g.quiet&&!g.active&&!g.shots.length?0:time)
   if(Math.abs(liftTo-lift)>.5){lift+=(liftTo-lift)*.22;frame()}else if(lift!==liftTo){lift=liftTo;frame()}
   G.quiet=!!g.quiet
   const yaw=T.MathUtils.clamp(angle,-1.15,1.15)*(tall()?1:0)+(tall()?0:.42)
@@ -178,16 +203,6 @@ export function createWorld(canvas,click,renderer=new T.WebGLRenderer({canvas,an
   const a=sun.intensity,b=hemi.intensity;sun.intensity=a*mood*(1+.35*warm);hemi.intensity=b*(.45+.55*mood);tone.copy(sun.color);if(warm)sun.color.lerp(ember,warm*.45);if(mood<.95)sun.color.lerp(night,(1-mood)*.8)
   G.upload();G.render();sun.intensity=a;hemi.intensity=b;sun.color.copy(tone)
  }
- // Slow devices drop to a lower internal resolution instead of stuttering.
- let beat=0,slow=0,count=0
- function pace(now){
-  const gap=now-beat;beat=now
-  if(!now||gap<=0||gap>250||globalThis.keepSharp)return
-  slow+=gap;count++
-  if(count<70)return
-  if(slow/count>27&&G.lighten()){cache='';dirty=true}
-  else if(slow/count>27&&ratio>.8){ratio-=.3;renderer.setPixelRatio(Math.min(ratio,globalThis.devicePixelRatio||1));frame()}
-  slow=count=0
- }
+ const pace=pacer(()=>{const did=G.lighten();if(did){cache='';dirty=true}return did},r=>{ratio=r;renderer.setPixelRatio(Math.min(ratio,globalThis.devicePixelRatio||1));frame()})
  return {draw,move,project,setInset,reveal,thumb,get tall(){return tall()},get cost(){return {...renderer.info.render}},get lens(){return camera.position.toArray()}}
 }
