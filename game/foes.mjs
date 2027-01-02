@@ -98,8 +98,8 @@ export function createFoes(G){
   const w=paths.get(a)||{x:a.x,z:a.y,yaw:0,born:G.clock},dx=a.x-w.x,dz=a.y-w.z,go=Math.hypot(dx,dz)
   if(a.look!=null)w.yaw=a.look;else if(go>.004)w.yaw=Math.atan2(dx,dz);w.x=a.x;w.z=a.y;paths.set(a,w)
   const up=Math.min(1,(a.age??1)/.5),down=Math.min(1,a.time/.5)
-  G.model('skeleton',a.x,-.75*(1-Math.min(up,down)),a.y,.98,{ry:w.yaw,phase:G.clock*11+w.born*7,swing:1})
-  G.shade(a.x,a.y,.36,.5*down);pooled(a.x,a.y,.55,'#b06bff',.45)
+  G.model('skeleton',a.x,-.75*(1-Math.min(up,down)),a.y,.98*(a.giant?1.25+.17*a.giant:1),{ry:w.yaw,phase:G.clock*11+w.born*7,swing:1})
+  G.shade(a.x,a.y,.36*(a.giant?2:1),.5*down);pooled(a.x,a.y,a.giant?1.3:.55,'#b06bff',.45)
   if(up<1&&!G.quiet&&Math.random()<dt*40)spark(a.x+R(.2),.08,a.y+R(.2),R(.4),R(1.1,.4),R(.4),.6,.12,.05,'#5a4a3c',.7,2,1,-2)
  }
  // The fallen fight on as pale copies of themselves.
@@ -127,7 +127,8 @@ export function createFoes(G){
    if(busy&&!G.quiet&&Math.random()<dt*16)spark(x+R(.4),R(.6,.2),z+R(.4),R(1),R(1.6,.6),R(1),.6,.16,.12,'#8a7a64',.9,3,1,-7)
   }else{
    const hit=b.hit!==undefined?b.age-b.hit:9,go=hit<.3?Math.sin(hit/.3*PI)*.16:0,face=b.look??yaw+PI
-   G.model('soldier',x+Math.sin(face)*go,-.9*(1-up),z+Math.cos(face)*go,.96,{ry:face,phase:hit<.3?hit*20:Math.sin(k*1.4+x)*.3,swing:hit<.3?.9:.12});if(!G.gpu)put('metal','box',x,.4,z,.3,.8,.3,'#a7afba');G.shade(x,z,.4,.5)
+   if(b.captain){put('glow','ring',x,.06,z,.95,.95,.5,'#ffcf5a',{rx:PI/2,k:1.8});put('metal','tube',x-.26*Math.cos(face),1,z+.26*Math.sin(face),.03,1.5,.03,'#6e4a30');put('hide','box',x-.26*Math.cos(face),1.55,z+.26*Math.sin(face)+.16,.02,.3,.34,'#a8281e',{rx:.15*Math.sin(k*5)})}
+   G.model('soldier',x+Math.sin(face)*go,-.9*(1-up),z+Math.cos(face)*go,b.captain?1.4:.96,{ry:face,phase:hit<.3?hit*20:Math.sin(k*1.4+x)*.3,swing:hit<.3?.9:.12});if(!G.gpu)put('metal','box',x,.4,z,.3,.8,.3,'#a7afba');G.shade(x,z,.4,.5)
    if(up<1&&!G.quiet&&Math.random()<dt*30)spark(x+R(.2),.1,z+R(.2),R(.3),R(1,.3),R(.3),.5,.12,.03,'#ffdc9a',3)
   }
   if(f<.985){const w=b.guard?.5:.9,y=b.guard?1.2:1.1,dx=w*(1-f)/2;put('glow','box',x,y,z,w+.05,.08,.05,'#080c12',{ry:ang});put('glow','box',x-dx*Math.cos(ang),y+.012,z+dx*Math.sin(ang),w*f,.05,.07,'#7cc0ff',{ry:ang,k:1.15})}
@@ -142,7 +143,7 @@ export function createFoes(G){
   if(a.ash&&G.gpu)return phoenix(a,dt)
   if(a.thrall&&G.gpu)return risen(a,dt)
   if(a.bones&&G.gpu)return bones(a,dt)
-  const x=a.x,z=a.y,k=G.clock,i=INK[a.kind]||INK.Fire,fly=['Wind','Fire','Storm','Light','Arcane','Water'].includes(a.kind),B=rig(x,z,k*.4,.82,fly?.62+.06*Math.sin(k*3+x):.02,null)
+  const x=a.x,z=a.y,k=G.clock,i=INK[a.kind]||INK.Fire,fly=['Wind','Fire','Storm','Light','Arcane','Water'].includes(a.kind),B=rig(x,z,k*.4,a.small?.5:a.golem9!==undefined&&a.standing?1.25:.82,fly?.62+.06*Math.sin(k*3+x):.02,null)
   pooled(x,z,.7,i[2],.5)
   if(fly){B('hide','orb',0,.3,0,.28,.3,.44,i[1]);B('hide','orb',0,.48,.24,.2,.2,.24,i[1]);for(const d of [-1,1]){B('hide','wing',d*.1,.36,0,.95*d,.9,.9,i[1],{rz:d*(.2+.5*Math.sin(k*8))});B('glow','orb',d*.05,.5,.36,.05,.05,.04,i[2],{k:3})}}
   else{const st=Math.sin(k*8);legs(B,st,.15,.24,i[0]);B('metal','rock',0,.46,0,.46,.42,.36,i[1]);B('stone','orb',0,.8,.04,.26,.28,.26,i[1]);eyes(B,.82,.16,i[2],.06);for(const d of [-1,1])B('metal','rock2',d*.3,.52,.08,.2,.34,.2,i[0]);B('glow','shard',.34,.6,.24,.08,.5,.08,i[2],{rx:.6,k:1.8})}
