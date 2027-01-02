@@ -79,6 +79,11 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.17.1, schärfere 3D-Ansicht am Handy (gebaut am 02.01.2027, noch nicht live, in der privaten Vorschau zu 6.18 enthalten). Am Spielablauf ändert sich nichts
+  - Ursache von Robins grob verpixeltem Bild (iPhone, Welle 45, 5×): die Automatik für langsame Geräte senkte die Auflösung in Schritten von 1,6 auf 0,7 und nie wieder hoch. In seinem Bild sind die Bildpunkte 4,29 Gerätepixel groß, das ist genau 3 / 0,7. Auf reduzierten Effekten („Effects −“) zählten auch die absichtlich seltenen Bilder der Pausen als Ruckeln
+  - Jetzt `pacer` und `SHARP` in `game/world.mjs`: bei Ruckeln (über 27 ms je Bild) gleich auf 1,15. Hilft das nicht mindestens 10 %, zurück auf 1,6 und erst nach 1 min (dann 2, 4, höchstens 8) neu versuchen. Läuft es wieder flüssig, steigt die Auflösung schrittweise
+  - Preis: wenn wirklich die Grafikleistung bremst, rechnet das Gerät auf der untersten Stufe rund 2,7-mal so viele Bildpunkte wie bisher, kann dort also mehr ruckeln. Bildrate auf echtem iPhone nicht gemessen
+  - Prüfung: `node sim/unit80.mjs`, am Ende `bad []`
 - 6.17, Veteran wieder schwerer (Robin: 70 % Bot-Siege seien „zu hoch“, auf seinen Wunsch „Passt kann live erstmal“ seit 02.01.2027, 12:00 live). Gilt nur für Partien, die ab 6.17 auf Veteran beginnen (`g.steep`). Normal und laufende Partien sind unverändert
   - Gegnerleben steigt von Welle 16 bis 42 zusätzlich an, am Ende auf das 2,2-fache (`STEEP` 1.2, `steepness`). Gegenüber Normal sind es jetzt das 2-fache in Welle 16, 3,5-fache in Welle 26 und 6,5-fache in Welle 50 (vorher 2, 2,4 und 2,9)
   - Warum ab der Mitte: in 6.16 verlor der Bot nach Welle 30 kaum noch Partien oder Leben (76 % erreichten Welle 30, 67 % gewannen)
@@ -264,6 +269,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.17.1: Robins Eindruck am iPhone steht aus (scharf und flüssig bei 5× in späten Wellen?), live erst nach seinem Ja
 - 6.17: Robins Eindruck beim Spielen steht aus, vor allem ob die Mitte und der Schluss zu schwer oder noch zu leicht sind
 - 6.16: Robins Eindruck beim Spielen steht aus, vor allem zu den neuen Fähigkeiten, die im Einzelvergleich eher schwach (Ice Shard, Cannon Battery, Capacitor) oder stark (Sky Harpoon, Dawn Lance, War Banner) waren
 - 6.15: Robins Eindruck beim Spielen steht aus. Das Zusammenspiel mit dem Great Echo und die Bildrate bei 5× sind nicht gemessen
