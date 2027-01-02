@@ -16,8 +16,9 @@ for(let seed=1;seed<=400;seed++){
   check(b.length===(w>=15?2:1),'Bosszahl '+w);if(w>=15){check(!b.some(x=>last.includes(x)),'Boss doppelt '+seed+' '+w);pairs.push(b.join())}last=b
  }
  check(new Set(pairs).size===pairs.length,'Paar doppelt '+seed);sets.add(pairs.join(' '))
+ {const before=R.revive(JSON.parse(JSON.stringify({...R.plain(v),steep:undefined}))),kept=R.revive(JSON.parse(JSON.stringify(R.plain(v))));for(const w of [10,30,50]){check(Math.abs(R.soldier(v,w)/R.soldier(before,w)-R.steepness(w))<1e-9,'Leben vor 6.17 '+w);check(R.soldier(kept,w)===R.soldier(v,w),'Leben geladen '+w)}check(R.steepness(16)===1&&R.steepness(42)>2,'Anstieg')}
  check(R.soldier(n,30)===R.soldier(game(false,seed,{stern:true}),30)&&R.soldier(old,40)===R.soldier(game(true,seed,{stern:false}),40),'Leben alt')
- for(const w of [1,12,34,50])check(Math.abs(R.soldier(v,w)/R.soldier(old,w)-R.sternness(w,v.hunt))<1e-9,'Leben neu '+w)
+ for(const w of [1,12,34,50])check(Math.abs(R.soldier(v,w)/R.soldier(old,w)-R.sternness(w,v.hunt)*R.steepness(w))<1e-9,'Leben neu '+w)
 }
 check(sets.size>390,'zu wenig Auslosungen '+sets.size)
 // Jede Doppelwelle läuft durch und trägt beide Eigenschaften, zwei verschiedene Bosse kommen durch zwei Tore
