@@ -15,6 +15,17 @@ Wind:{icon:'🌪️',color:'#7eb9b0',name:'Wind Harp',elite:'Sky Lance',damage:1
 Water:{icon:'🌊',color:'#3f9fc4',name:'Water Jet',elite:'Leviathan',damage:20,rate:.9,range:2.8,cost:60,kind:'water',desc:'Soaks enemies: Storm and Frost hit harder'},
 Jade:{icon:'🐉',color:'#4fae7c',name:'Jade Idol',elite:'Celestial Dragon',damage:22,rate:.85,range:2.7,cost:65,kind:'jade',desc:'Grows stronger with every wave it stands'}
 };
+// The Wanderer has no element. This stands in for one: every look-up finds it, no list of the twelve shows it.
+Object.defineProperty(elements,'Wander',{value:{icon:'✦',color:'#d9c39a',name:'Crossroads',elite:'Crossroads',damage:20,rate:1,range:3,cost:90,kind:'arcane',desc:'No element at first. Joins any four.'}})
+const wanders=gov=>gov[1]==='Wander'
+// 6.18: what he has learned decides which rule he follows.
+const darkSide=['Shadow','Venom','Arcane','Stone','Fire','Storm']
+const hueOf=list=>list.length<2?'':list.every(el=>darkSide.includes(el))?'dark':list.some(el=>darkSide.includes(el))?'colorful':'bright'
+const hueNames={dark:'Dark',bright:'Bright',colorful:'Colorful'}
+// By number of elements learned: share of health and number of souls, force of the second strike, traits taken on and their strength.
+const soulShare=[0,0,.2,.25,.25],soulCount=[0,0,1,2,2],soulReach=3,soulChain=3,soulBoss=6
+const sparkForce=[0,0,.5,.65,.8],sparkPer=4
+const tintCount=[0,0,1,2,2],tintForce=[0,0,1,1,1.3]
 const govs=[
 ['Aldren','Steel','Frost','Light','Stone','Affordable towers and sturdy defenses.'],
 ['Selyra','Arcane','Storm','Venom','Light','Pierces armor and controls crowds.'],
@@ -27,7 +38,8 @@ const govs=[
 ['Bramm','Stone','Steel','Venom','Fire','Heavy artillery and affordable basic towers.'],
 ['Zephyra','Wind','Arcane','Fire','Frost','Speed, anti-air and area damage.'],
 ['Maris','Water','Storm','Frost','Jade','Floods the road and turns the enemy around.'],
-['Jinhai','Jade','Water','Fire','Light','Patience, gold and towers that grow old well.']];
+['Jinhai','Jade','Water','Fire','Light','Patience, gold and towers that grow old well.'],
+['Vesper','Wander','','','','Any four elements, all of them joined.']];
 // Two approaches share the last eleven tiles leading back to the keep.
 const COLS=17,ROWS=11,MID=5 // the board; MID is the row of the castle
 const LAST=50 // waves in a run, classic runs have 40
@@ -340,7 +352,14 @@ const spells={
  Wind:['Wind Wall','Takes 65% of their full health from flyers and throws everyone else back two tiles.'],
  Shadow:['Soul Reaper','Kills regular enemies below 60% health. Bosses lose 12%.'],
  Water:['The Great Flood','Washes all ground troops back three tiles and soaks everyone for 10 s.'],
+ Wander:['Crossroads','Learn elements first: they decide what it does.'],
  Jade:['Mandate of Heaven','Takes 15% of its full health from every enemy, bosses 4%. Whoever dies within 8 s pays double.']
+}
+const hueSpells={
+ '':['Crossroads','Gives every enemy the touch of the element you know.'],
+ dark:['All Souls','Takes 25% of their full health from enemies hit by two of your elements, 10% from all others. Bosses lose a quarter of that.'],
+ bright:['High Noon','For 4 s every tower strikes as if it held a spark.'],
+ colorful:['Crossroads','Gives every enemy the touch of each of your elements, far stronger than from a tower.']
 }
 /* ---------- roster: three towers per school plus four behind its hall (choose two), ultimates, 21 hybrids ---------- */
 // Hall towers with a power of their own:
@@ -547,9 +566,10 @@ const ultimateStats={
  Bramm:{damage:380,rate:1.4,range:3.2,type:'Siege',splash:[1.6,.6],stun:[3,.6],rite:['chasm',16],chasm:4},
  Zephyra:{damage:95,rate:.7,range:4.3,type:'Pierce',multi:4,airX:2,rite:['hurricane',17],eye:6},
  Maris:{damage:85,rate:1,range:3.4,type:'Siege',mode:'pulse',wet:5,back:[5,1],rite:['leviathan',10],prey:6},
- Jinhai:{damage:115,rate:.8,range:3.8,type:'Holy',multi:3,patina:[.08,1.2],coin:2,circle:1.4}
+ Jinhai:{damage:115,rate:.8,range:3.8,type:'Holy',multi:3,patina:[.08,1.2],coin:2,circle:1.4},
+ Vesper:{damage:130,rate:.8,range:4,type:'Chaos',multi:3,crossing6:[10,5,2.2]}
 }
-const ultimateNames={Aldren:'Ironwatch',Selyra:'Astral Focus',Vaelkor:'Heart of the Sun',Ilyne:'Eternal Winter',Torvak:'Sky Judge',Neressa:'Sporeheart',Morvane:'Night Moon',Aurelia:'Morning Star',Bramm:'Quakeheart',Zephyra:'Hurricane Throne',Maris:'Leviathan',Jinhai:'Celestial Dragon'}
+const ultimateNames={Aldren:'Ironwatch',Selyra:'Astral Focus',Vaelkor:'Heart of the Sun',Ilyne:'Eternal Winter',Torvak:'Sky Judge',Neressa:'Sporeheart',Morvane:'Night Moon',Aurelia:'Morning Star',Bramm:'Quakeheart',Zephyra:'Hurricane Throne',Maris:'Leviathan',Jinhai:'Celestial Dragon',Vesper:'The Crossroads'}
 // Hybrids do not add up two schools. Each has one power that no other tower has:
 // icewall [every, s]  rally [shots, power]  creep [shells, radius]  link [enemies, share, s]  detonate [every, share]  echo share
 // erupt [bombs, radius]  roam [radius, s]  pyre [share of health per s, s]  hasten factor  orb [radius, s]  ground s  charged [jumps, power]
@@ -811,18 +831,33 @@ const worth={hall:1.7,hybrid:2.6,triple:3.8,ultimate:2.4}
 const traits=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<span class="plus56">+ '+n.plus+'.</span> <span class="minus56">− '+n.minus+'.</span>']))
 // The rule of a school counts for its hybrids, triples and ultimate as well.
 const schoolRules=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<b>'+n.rule[0]+'.</b> '+n.rule[1]]))
+traits.Wander='<span class="plus56">+ learns any four elements and may build every hybrid and triple between them, starts with 2 wood.</span> <span class="minus56">− no element at the start, and every hybrid still needs both halls.</span>'
+const hueRules={
+ dark:(n,k=1)=>'<b>Dark.</b> When an enemy hit by two of your elements dies, its soul leaps to '+(soulCount[n]>1?'the two nearest enemies':'the nearest enemy')+' within '+soulReach+' tiles: '+pc6(soulShare[n]*k)+' of its full health as damage, '+soulBoss+' times that on bosses, and half of its poison goes along. Whoever dies of that sends a soul as well, up to '+soulChain+' in a row.',
+ bright:(n,k=1)=>'<b>Bright.</b> Sparks wander between your attack towers, one for every '+sparkPer+'. A tower with a spark strikes a second time'+(sparkForce[n]*k!==1?' for '+pc6(sparkForce[n]*k)+' damage':'')+' and passes it on to a tower of another element. The closer that one stands, the sooner.',
+ colorful:n=>'<b>Colorful.</b> Towers take on a touch of the elements next to them, corners included: '+(tintCount[n]>1?'up to two each':'one each')+'. The neighbor that cost the most comes first.'
+}
+schoolRules.Wander='<b>Dark, bright or colorful.</b> Your elements decide the rule, from the second one on, and more elements make it stronger.<br><i class="dark18">Only '+darkSide.join(', ')+'</i> Dark: souls of the dead leap to the next enemy.<br><i class="bright18">Only '+Object.keys(elements).filter(el=>!darkSide.includes(el)).join(', ')+'</i> Bright: sparks wander from tower to tower and make them strike twice.<br><i class="mixed18">Both sides</i> Colorful: towers take on a touch of their neighbors.'
+// What a neighbor of each element lends, as numbers and as text. k is its strength.
+const tintText={Steel:k=>'its target takes '+pc6(.06*k)+' more from all towers',Fire:()=>'every third attack sets the road on fire',Frost:k=>'slows for '+k+' s',Storm:k=>'a spark jumps to one more enemy for '+pc6(.2*k)+' damage',Venom:k=>'poisons for '+pc6(.25*k)+' of its damage',Arcane:k=>'switches off abilities for '+(.7*k).toFixed(1)+' s',Stone:k=>'every sixth attack stuns for '+(.4*k).toFixed(1)+' s',Light:k=>'every third attack marks for '+k+' s',Shadow:k=>'finishes regular enemies below '+pc6(.05*k)+' health',Wind:k=>'attacks '+pc6(.08*k)+' faster and hits flyers '+pc6(.3*k)+' harder',Water:k=>'soaks for '+2*k+' s',Jade:()=>'its kills pay 1 gold more'}
 const catalogs={}
 // 6.2: a Governor may learn any three schools whose hybrid with the own school exists. The three of old come first, so old saves keep their towers.
 const mostSchools=4
-const schoolsOf=gov=>[gov[1],...[...new Set([gov[2],gov[3],gov[4],...Object.keys(elements)])].filter(el=>el!==gov[1]&&hybrids[hybridKey(gov[1],el)])]
+const schoolsOf=gov=>wanders(gov)?Object.keys(elements):[gov[1],...[...new Set([gov[2],gov[3],gov[4],...Object.keys(elements)])].filter(el=>el!==gov[1]&&hybrids[hybridKey(gov[1],el)])]
 function catalogFor(gov){
  if(catalogs[gov[0]])return catalogs[gov[0]]
  const list=[],add=(el,o)=>{const e=elements[el];list.push({hits:'b',mode:'shot',type:'',damage:0,rate:1,wood:0,kind:e.kind,icon:e.icon,color:e.color,element:el,chain:[el],...o,site:!!o.model})}
  const mine=schoolsOf(gov)
  for(const el of mine)roster[el].forEach((t,i)=>add(el,{...t,master:{name:masteries[el][i][0],set:masteries[el][i][1]},other:{name:others[el][i][0],set:others[el][i][1]},...(adepts[el]?{adept:{name:adepts[el][i][0],set:adepts[el][i][1]}}:{}),id:el+i,hall:i>2,slot:i,damage:Math.round((t.damage||0)*(i>2?worth.hall:1))}))
- add(mine[0],{...ultimateStats[gov[0]],damage:Math.round(ultimateStats[gov[0]].damage*worth.ultimate),name:ultimateNames[gov[0]],cost:1500,id:'ultimate',ultimate:true,max:1})
+ add(gov[1],{...ultimateStats[gov[0]],damage:Math.round(ultimateStats[gov[0]].damage*worth.ultimate),name:ultimateNames[gov[0]],cost:1500,id:'ultimate',ultimate:true,max:1})
+ const grand=(chain,o)=>({...o,damage:Math.round(o.damage*worth.triple),cost:1400,id:'triple-'+chain[1]+'-'+chain[2],triple:true,hybrid:chain[1],big:true,max:1,chain})
+ if(wanders(gov)){
+  for(const key in hybrids){const chain=key.split(' '),h=hybrids[key];add(chain[0],{...h,damage:Math.round(h.damage*worth.hybrid),cost:h.cost||880,id:'hybrid-'+chain.join('-'),hybrid:chain[1],big:true,chain})}
+  for(const key in triples){const chain=key.split(' ');add(chain[0],{...grand(chain,triples[key]),id:'triple-'+chain.join('-')})}
+ }else{
  for(const el of mine.slice(1))add(mine[0],{...hybrids[hybridKey(mine[0],el)],damage:Math.round(hybrids[hybridKey(mine[0],el)].damage*worth.hybrid),cost:hybrids[hybridKey(mine[0],el)].cost||880,id:'hybrid-'+el,hybrid:el,big:true,chain:[mine[0],el]})
- for(let a=1;a<mine.length;a++)for(let b=a+1;b<mine.length;b++){const chain=[mine[0],mine[a],mine[b]],o=triples[[...chain].sort().join(' ')];if(o)add(mine[0],{...o,damage:Math.round(o.damage*worth.triple),cost:1400,id:'triple-'+chain[1]+'-'+chain[2],triple:true,hybrid:chain[1],big:true,max:1,chain})}
+ for(let a=1;a<mine.length;a++)for(let b=a+1;b<mine.length;b++){const chain=[mine[0],mine[a],mine[b]],o=triples[[...chain].sort().join(' ')];if(o)add(mine[0],grand(chain,o))}
+ }
  for(const t of list){if(t.hall&&!t.model)t.big=true;if(t.element==='Venom'&&agents[t.name])t.agent=agents[t.name];t.tags=tagsOf(t);t.text=describe(t);if(tall[t.element]&&plainTower(t)){const c=tall[t.element](t);if(c)t.crest=c}if(t.adept)t.adept.text=learned(t,t.adept.set,2);if(t.master)t.master.text=learned(t,t.master.set,3);if(t.other)t.other.text=learned({...t,master:t.other},t.other.set,3)}
  return catalogs[gov[0]]=list
 }
@@ -937,6 +972,7 @@ function describe(t,now={slow:.45,mark:.25}){
  say('charged',v=>'If a victim dies within 3 s, it bursts into ball lightning: '+v[0]+' neighbors take '+pc(v[1])+' damage and are charged as well.')
  say('rail',v=>'Hits everyone on its line across the whole map, '+pc(v)+' harder with each victim.')
  say('fear',v=>'Regular enemies below '+pc(v[0])+' health run back toward the gate for '+v[1]+' s.')
+ say('crossing6',v=>'Follows your rule. Dark: after every '+v[0]+' deaths its souls strike the '+(v[1]+2*L)+' toughest enemies'+per('+2')+' for '+pc(v[2])+' damage. Bright: every third attack lights a spark in the '+(3+L)+' nearest towers'+per('+1')+'. Colorful: it has the touch of all your elements.')
  say('sink',v=>'Regular enemies sink after '+(v-L)+' hits'+per('−1')+', champions after twice as many.')
  say('verdict',v=>v[0]+' s after its hit the enemy takes '+pc(v[1]+.1*L)+per('+10 points')+' of all damage it suffered since then once more.')
  say('reap',v=>'Every '+nth(v[0])+' enemy that dies in its range becomes a bolt at the toughest enemy on the map for '+pc(v[1])+' damage.')
@@ -1303,6 +1339,11 @@ const ways={
   W('The Dragon Court','After every twelfth death a small jade dragon flies up the road and burns everyone on the way.','All towers deal 8% less.',t=>{t.force*=.92},{court:12},
    ['Clutch','A small dragon flies after every eighth death instead of every twelfth.',null,{court:-4}],['Hoard','Enemies hit by the small dragon pay double if they die within 5 s.',null,{hoard:5}],['Dragon fire','The small dragon sets the road on fire.',null,{dragonfire:1}])]
 }
+ways.Vesper=[
+ W('The Pilgrim','Your rule, dark, bright or colorful, works 50% stronger.','Hybrids and triples deal 10% less.',t=>{if(t.hybrid&&t.damage)t.force*=.9},{hue:.5},
+  ['Steady pace','All towers attack 12% faster.',null,{haste:.12}],['Milestones','All towers see 12% further.',t=>{t.range*=1.12}],['Devotion','Your rule works another 30% stronger.',null,{hue:.3}]),
+ W('The Bridge Builder','Hybrids and triples cost 25% less, upgrades included.','Towers of a single element deal 10% less.',t=>{if(!t.hybrid&&!t.ultimate&&t.damage)t.force*=.9},{bridge:.25},
+  ['Keystone','Hybrids and triples deal 15% more.',t=>{if(t.hybrid&&t.damage)t.force*=1.15}],['Bridge toll','Every hybrid and triple pays 8 gold after each wave.',null,{bridgeToll:8}],['Long arches','Hybrids and triples see 15% further.',t=>{if(t.hybrid)t.range*=1.15}])]
 // "chain" already means the schools of a tower, so lightning jumps live in chain2.
 for(const t of [...Object.values(roster).flat(),...Object.values(ultimateStats),...Object.values(hybrids),...Object.values(triples)])if(t.chain){t.chain2=t.chain;delete t.chain}
 
@@ -1396,24 +1437,26 @@ function special(g,e,dt){
 const echoCost=5000,echoDelay=.22
 const echoKeeps='x y name level range rate type hits mode near damage boost feed force since patina spent airX groundX bossX fade vsWet vsSlow vsTox vsMark'.split(' ')
 const echoNature={Stone:{stun:[4,.4]},Light:{mark:2},Water:{wet:3},Shadow:{exec:.08},Venom:{tox:.4}}
-const echoText={Steel:'echoes count for Crossfire',Fire:'echoes heat the road',Frost:'echoes chill until enemies freeze',Storm:'echoes charge enemies until they discharge',Wind:'echoes lift enemies',Arcane:'echoes leave runes that throw enemies back',Stone:'every 4th echo stuns, and all attack towers that touch form Bastions',Light:'echoes mark, and Light towers cast their beams to every attack tower',Water:'echoes soak, and all attack towers add to the current',Shadow:'echoes finish regular enemies below 8% health, and deaths near any attack tower curse the ground',Venom:'echoes poison and carry the agents for reactions',Jade:'echoes start at 80% and grow 3% with each wave a tower stands, up to 140%'}
+const echoText={Steel:'echoes count for Crossfire',Fire:'echoes heat the road',Frost:'echoes chill until enemies freeze',Storm:'echoes charge enemies until they discharge',Wind:'echoes lift enemies',Arcane:'echoes leave runes that throw enemies back',Stone:'every 4th echo stuns, and all attack towers that touch form Bastions',Light:'echoes mark, and Light towers cast their beams to every attack tower',Water:'echoes soak, and all attack towers add to the current',Shadow:'echoes finish regular enemies below 8% health, and deaths near any attack tower curse the ground',Venom:'echoes poison and carry the agents for reactions',Wander:'echoes carry the element of their tower',Jade:'echoes start at 80% and grow 3% with each wave a tower stands, up to 140%'}
 const echo7={cost:echoCost,text:echoText}
 class Game{
 constructor(gov,veteran=false){
  Object.assign(this,{gov,veteran,stern:!!veteran,hunt:true,steep:true,rival:{scars:[],fled:0},vow:null,vowsTaken:0,titles:{},sides:{},seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],scars:[],legends:[],elapsed:0,endless:false,echo:false,
-  gold:260,wood:1,unlocked:[gov[1]],halls:[],picks:{},mines:[],wishes:[],lives:25,cols:COLS,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
+  gold:260,wood:wanders(gov)?2:1,unlocked:wanders(gov)?[]:[gov[1]],hue:'',sparks:[],noon:0,halls:[],picks:{},mines:[],wishes:[],lives:25,cols:COLS,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
  this.types=catalogFor(gov);setupMap(this)
 }
 /* ---------- special tiles and ascension ---------- */
 // Which elements the two runestones favour is drawn per run, always from the Governor's own four.
 get fields(){
+ // The Wanderer's runestones take on the first two elements he learns.
+ if(wanders(this.gov)){let n=0;const u=this.unlocked,list=fieldsOf(this.map,this.land).map(f=>f.kind==='rune'?{...f,el:u.length?u[n++%Math.min(2,u.length)]:''}:f);for(const s of this.scars||[])for(const [x,y] of s.hills||[])list.push({x,y,kind:'high'});return list}
  const own=this.gov.slice(1,5),a=Math.floor(roll(this.seed,7001)*4),b=(a+1+Math.floor(roll(this.seed,7002)*3))%4;let n=0
  const list=fieldsOf(this.map,this.land).map(f=>f.kind==='rune'?{...f,el:own[n++%2?b:a]}:f)
  for(const s of this.scars||[])for(const [x,y] of s.hills||[])list.push({x,y,kind:'high'})
  return list
 }
 fieldAt(x,y){return this.fields.find(f=>f.x===x&&f.y===y)}
-fieldText(f){return f.kind==='rune'?f.el+' '+fieldKinds.rune.text:fieldKinds[f.kind].text}
+fieldText(f){return f.kind==='rune'?(f.el||'Your first elements:')+' '+fieldKinds.rune.text:fieldKinds[f.kind].text}
 /* ---------- ways ---------- */
 get perks(){const w=ways[this.gov[0]]?.[+this.way];return this.way===''||!w?[]:[w,...this.deeds.map(i=>w.deeds[i])]}
 trait(k){let n=0;for(const r of this.rules||(this.rules=this.perks.map(p=>p.rules).filter(Boolean)))if(r[k])n+=r[k];return n}
@@ -1494,6 +1537,14 @@ rule(n){return (this.ascent||0)>=n}
 
 /* ---------- wood: the big decisions ---------- */
 wishList(){
+ if(wanders(this.gov)){
+  const own=this.unlocked,list=Object.keys(elements).filter(el=>own.length<mostSchools||own.includes(el)).map(el=>({id:'school:'+el,kind:'school',el,name:el,got:own.includes(el)}))
+  for(const el of own)list.push({id:'hall:'+el,kind:'hall',el,name:halls[el],got:this.halls.includes(el)})
+  list.push({id:'ultimate',kind:'ultimate',el:'Wander',name:ultimateNames[this.gov[0]],got:this.wishes.includes('ultimate')})
+  if(own.length)list.push({id:'champion',kind:'champion',el:own[0],name:champions[own[0]],got:this.wishes.includes('champion')})
+  if(this.map>=3)list.push({id:'path',kind:'path',el:'Wander',name:'Longer paths',got:!!this.detour})
+  return list
+ }
  const [a,...rest]=schoolsOf(this.gov),own=this.unlocked,list=[],full=own.length>=mostSchools
  for(const el of rest)if(!full||own.includes(el))list.push({id:'school:'+el,kind:'school',el,name:el,got:own.includes(el)})
  for(const el of [a,...rest])if(own.includes(el))list.push({id:'hall:'+el,kind:'hall',el,name:halls[el],got:this.halls.includes(el)})
@@ -1504,7 +1555,7 @@ wishList(){
 }
 woodCost(id){return id==='ultimate'?2:1}
 // Every wish of this run, also those that open up later.
-wishTotal(){return (this.map>=3?11:10)-this.wishList().filter(w=>w.got).length}
+wishTotal(){return (this.map>=3?11:10)+(wanders(this.gov)?1:0)-this.wishList().filter(w=>w.got).length}
 // Triples a school would lead to: ready with what is known, or with one more school.
 triplesWith(el){return this.types.filter(t=>t.triple&&t.chain.includes(el)).map(t=>({t,missing:t.chain.filter(k=>k!==el&&!this.unlocked.includes(k))})).filter(q=>this.unlocked.length+1+q.missing.length<=mostSchools||this.unlocked.includes(el)&&this.unlocked.length+q.missing.length<=mostSchools)}
 wishError(id){
@@ -1512,7 +1563,8 @@ wishError(id){
  if(!w)return 'Unavailable'
  if(w.got)return 'Yours'
  if(this.done)return 'Game over'
- if(id==='ultimate'&&!this.halls.includes(this.gov[1]))return 'Needs the '+halls[this.gov[1]]
+ if(id==='ultimate'&&wanders(this.gov)){if(this.halls.length<2)return 'Needs two halls'}
+ else if(id==='ultimate'&&!this.halls.includes(this.gov[1]))return 'Needs the '+halls[this.gov[1]]
  if(id==='path'){
   if(this.active)return 'Between waves'
   const path=landscape(this.map,true).flat()
@@ -1536,14 +1588,17 @@ wish(id,choice){
  else if(kind==='path'){this.detour=true;setupMap(this,this.map,this.land);this.blocks=[];for(const t of this.towers)this.deploy(t)}
  else this.wishes.push(id)
  if(kind==='champion'&&this.active)this.callChampion()
+ if(kind==='school'&&wanders(this.gov)){const was=this.hue;this.layout();if(this.hue&&this.hue!==was)this.casts.push({fx6:'hue18',el:'Wander',hue:this.hue,x:this.routes[0].at(-1)[0],y:MID,r:2,age:0})}
  return true
 }
-callChampion(){if(this.wishes.includes('champion'))this.allies.push({owner:-1,kind:this.gov[1],x:this.routes[0].at(-1)[0],y:MID,cd:0,time:1e6,damage:soldier(this,this.wave)*.3*(1+.03*this.trophies)})}
+callChampion(){if(this.wishes.includes('champion'))this.allies.push({owner:-1,kind:wanders(this.gov)?this.unlocked[0]:this.gov[1],x:this.routes[0].at(-1)[0],y:MID,cd:0,time:1e6,damage:soldier(this,this.wave)*.3*(1+.03*this.trophies)})}
 
 /* ---------- building ---------- */
 catalog(el){
- if(el==='Triple')return this.types.filter(t=>t.triple)
+ const near=t=>this.unlocked.length+t.chain.filter(k=>!this.unlocked.includes(k)).length<=mostSchools
+ if(el==='Triple')return this.types.filter(t=>t.triple&&(!wanders(this.gov)||near(t)&&t.chain.filter(k=>this.unlocked.includes(k)).length>1))
  const own=this.types.filter(t=>t.element===el&&!t.hybrid&&!t.ultimate&&(!t.hall||this.picks[el]?.includes(t.id)))
+ if(wanders(this.gov))return [...own,...this.types.filter(t=>t.ultimate?el===this.unlocked[0]:t.hybrid&&!t.triple&&t.chain.includes(el)&&t.chain.every(k=>this.unlocked.includes(k)))]
  return [...own,...this.types.filter(t=>el===this.gov[1]?t.ultimate:t.hybrid===el&&!t.triple)]
 }
 blueprint(id){return this.types.find(t=>t.id===id)}
@@ -1553,7 +1608,7 @@ lockReason(t){
   const open=[...school.map(el=>el+' school'),...(raised<2?[raised?'one more hall':'two halls']:[])]
   if(open.length)return 'Needs '+open.join(' + ')
  }
- if(!this.unlocked.includes(t.element)||t.hybrid&&!this.unlocked.includes(t.hybrid))return 'School locked'
+ if(!t.ultimate&&!this.unlocked.includes(t.element)||t.hybrid&&!this.unlocked.includes(t.hybrid))return 'School locked'
  if(t.hall&&!this.halls.includes(t.element))return 'Needs '+halls[t.element]
  if(t.hall&&!this.picks[t.element]?.includes(t.id))return 'Not chosen'
  if(t.hybrid&&!t.triple)for(const el of t.chain)if(!this.halls.includes(el))return 'Needs '+halls[el]
@@ -1570,7 +1625,7 @@ surcharge(t){return t.hybrid||t.ultimate||wide[t.element]?0:this.crowding()}
 // How many towers carry a wide school, hybrids included, and how many of its two rules that unlocks.
 throng(el){return this.towers.filter(t=>t.chain.includes(el)).length}
 throngs(el){const n=this.throng(el);return wide[el].at.filter(k=>n>=k).length}
-priceOf(t){return Math.round(t.cost*(1+this.surcharge(t)))}
+priceOf(t){return Math.round(t.cost*(1+this.surcharge(t))*(t.hybrid?1-this.trait('bridge'):1))}
 purchaseError(t){const p=this.priceOf(t);return this.lockReason(t)||(this.gold<p?'Need '+(p-this.gold)+' Gold':'')}
 buildError(id,x,y){
  const t=this.blueprint(id)
@@ -1591,7 +1646,7 @@ build(id,x,y){
  this.shape(this.towers.at(-1))
  this.layout();if(!this.active)this.deploy(this.towers.at(-1));return true
 }
-upgradeCost(t){return t.level<topOf(t)?Math.round(t.cost*raise[t.level]*(this.rule(6)?1.12:1)*(1+this.trait('dear'))):0}
+upgradeCost(t){return t.level<topOf(t)?Math.round(t.cost*raise[t.level]*(this.rule(6)?1.12:1)*(1+this.trait('dear'))*(t.hybrid?1-this.trait('bridge'):1)):0}
 upgradeError(t){return t.level>=topOf(t)?'Fully upgraded':this.gold<this.upgradeCost(t)?'Need '+(this.upgradeCost(t)-this.gold)+' Gold':''}
 grown(t){const l=Math.min(topOf(t),t.level+1);return {damage:Math.round(t.base*growthOf(t)[l-1])}}
 // Level III asks which of two directions a tower takes: 0 masters what it does, 1 is the other job.
@@ -1633,7 +1688,7 @@ layout(){
  this.soles={};for(const t of this.towers)if(tall[t.element]&&plainTower(t)&&t.damage)this.soles[t.element]=(this.soles[t.element]||0)+1
  this.sided=this.towers.some(t=>t.side9&&t.level>2)
  {const old=this.sided?this.towers.filter(t=>t.elder9):[];for(const t of this.towers)t.elder=t.element==='Jade'&&old.some(b=>b!==t&&distance(b,t)<1.6)}
- this.shine()
+ this.shine();this.hue=wanders(this.gov)?hueOf(this.unlocked):'';this.kindle18()
  this.legends=this.arranged()
  this.chart()
  this.deja=this.towers.some(t=>this.kin(t,'Arcane')&&t.damage);this.reliving=this.towers.some(t=>t.relive)
@@ -1664,6 +1719,7 @@ layout(){
   if(t.damage&&this.trait('heirloom')&&this.age(t)>=10)t.boost.range+=this.trait('heirloom')
   const bloom=this.towers.filter(b=>b!==t&&b.bloom&&distance(b,t)<=b.range).map(b=>b.bloom);if(bloom.length&&t.damage)t.boost.bloom=Math.min(...bloom)
   t.boost.ore=t.element==='Stone'?Math.max(0,...this.towers.filter(b=>b!==t&&b.ore&&distance(b,t)<1.6).map(b=>b.ore)):0
+  if(this.hue==='colorful'&&t.damage){const l=this.tintsOf(t);if(l.length){t.boost.tint=l;if(l.includes('Wind'))t.boost.rate+=.08*this.tintK}}
   if(t.damage&&this.trait('battlements')&&this.towers.some(b=>(b.mode==='hold'||b.mode==='wall')&&distance(b,t)<=1.6))t.boost.damage+=this.trait('battlements')
   if(t.damage)for(const s of this.scars)if(s.no===7&&distance(s,t)<=2)t.boost.rate+=.1*s.k
   const f=t.damage?this.fieldAt(t.x,t.y):null
@@ -1797,6 +1853,101 @@ burn6(dt){
  }
  if(this.halos.length){for(const h of this.halos){h.left-=dt;for(const e of this.enemies)if(alive(e)&&distance(e,h)<=h.r){e.revealed=true;e.mark=Math.max(e.mark||0,1)}}this.halos=this.halos.filter(h=>h.left>0)}
 }
+/* ---------- 6.18: the Wanderer, dark, bright or colorful ---------- */
+// His rule in words, for a list of elements.
+hueText(list=this.unlocked){const h=hueOf(list);const n=Math.min(4,list.length);return h?hueRules[h](n,this.hueK)+(h==='colorful'?'<br>'+list.map(el=>'<b>'+el+'</b> '+tintText[el](+(tintForce[n]*this.hueK).toFixed(2))).join('<br>'):''):''}
+get magic(){return wanders(this.gov)?hueSpells[this.hue]:spells[this.gov[1]]}
+get hueK(){return 1+this.trait('hue')}
+get tintK(){return tintForce[Math.min(4,this.unlocked.length)]*this.hueK}
+// Dark: who was hit by which element, and where the soul goes.
+souls18(e){
+ const n=Math.min(4,this.unlocked.length),hop=e.soulHop||0
+ if(e.minion||e.kind==='boss'||hop>=soulChain||(e.haunts?.length||0)<2)return
+ const d=e.max*soulShare[n]*this.hueK,had=this.source;this.source=this.towerAt(e.last)||this.guardian
+ for(const a of this.enemies.filter(a=>a!==e&&alive(a)&&distance(a,e)<=soulReach).sort((a,b)=>distance(a,e)-distance(b,e)).slice(0,soulCount[n])){
+  this.casts.push({fx6:'soul18',el:'Shadow',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.5,age:0})
+  a.haunts=[...new Set([...(a.haunts||[]),...e.haunts])]
+  if(e.tox>0&&!a.mech)infect(a,Math.min(a.max*.3,e.tox*.5),e.toxBy)
+  this.hurt(a,d*(a.kind==='boss'?soulBoss:1));if(a.hp<=0)a.soulHop=hop+1
+ }
+ this.source=had
+}
+// Bright: sparks, one for every four attack towers.
+sparky(t){return t.damage>0&&['shot','pulse','cast'].includes(t.mode)}
+kindle18(){
+ if(this.hue!=='bright'){this.sparks=[];return}
+ const can=this.towers.filter(t=>this.sparky(t)),most=can.length>1&&new Set(can.map(t=>t.element)).size>1?Math.max(1,Math.floor(can.length/sparkPer)):0
+ this.sparks=this.sparks.filter(q=>can.some(t=>keyOf(t)===q.at)).slice(0,most)
+ for(const t of can){if(this.sparks.length>=most)break;if(!this.sparks.some(q=>q.at===keyOf(t)))this.sparks.push({at:keyOf(t),was:[],wait:0,time:0})}
+}
+// The tower has just struck. With a spark it strikes again and hands the spark on.
+flare18(t){
+ if(this.hue!=='bright'||!this.sparky(t))return
+ const key=keyOf(t),q=this.sparks.find(q=>q.at===key&&q.wait<=0);if(!q&&!(this.noon>0)&&!t.lit18)return
+ const f=t.force||1;t.force=f*sparkForce[Math.min(4,this.unlocked.length)]*this.hueK;this.fire(t);t.force=f;t.lit18=false
+ this.casts.push({fx6:'spark18',el:'Light',x:t.x,y:t.y,r:.5,age:0})
+ if(!q)return
+ const open=this.towers.filter(b=>b!==t&&this.sparky(b)&&b.element!==t.element&&!(b.blocked>0)&&!this.sparks.some(s=>s.at===keyOf(b)))
+ if(!open.length)return
+ const fresh=open.filter(b=>!q.was.includes(keyOf(b))),b=(fresh.length?fresh:open).sort((a,b)=>distance(a,t)-distance(b,t)||keyOf(a)-keyOf(b))[0]
+ q.was=[...q.was,key].slice(-3);q.from=key;q.at=keyOf(b);q.time=q.wait=.2+.25*distance(b,t)
+}
+// Colorful: the elements a tower takes on, the dearest neighbor first.
+tintsOf(t){
+ const own=t.chain||[t.element],out=[];if(t.crossing6)return this.unlocked.slice()
+ for(const b of this.towers.filter(b=>b!==t&&distance(b,t)<1.6).sort((a,b)=>b.spent-a.spent||keyOf(a)-keyOf(b)))for(const el of b.chain||[b.element])if(el!=='Wander'&&!own.includes(el)&&!out.includes(el)&&out.length<tintCount[Math.min(4,this.unlocked.length)])out.push(el)
+ return out
+}
+tint18(t,e,d,main){
+ const k=this.tintK,key=keyOf(t)
+ for(const el of t.boost.tint)switch(el){
+ case 'Steel':crack(e,[.06*k,2]);break
+ case 'Fire':if(main&&t.n%3===0&&e.kind!=='air'&&!t.echoing)this.fires.push({x:e.x,y:e.y,time:2,dps:d*.25*k,from:key-1});break
+ case 'Frost':chill(e,k);break
+ case 'Storm':if(main&&!this.jumping){const a=this.enemies.filter(a=>a!==e&&alive(a)&&reach(t,a)&&distance(a,e)<2).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(a){this.jumping=true;this.strike(t,a,d*.2*k,false);this.jumping=false;this.shots.push({x:e.x,y:e.y,tx:a.x,ty:a.y,age:0,color:elements.Storm.color,kind:'chain',hop:true})}}break
+ case 'Venom':infect(e,d*.25*k,key);break
+ case 'Arcane':if(e.role&&!e.morph){if(e.rage)e.speed/=1.8;e.morph=.7*k}break
+ case 'Stone':if(main&&t.n%6===0)stun(e,.4*k);break
+ case 'Light':if(main&&t.n%3===0)e.mark=Math.max(e.mark||0,k);break
+ case 'Shadow':if(e.kind!=='boss'&&e.hp>0&&e.hp<e.max*.05*k)this.hurt(e,e.hp*2);break
+ case 'Water':this.soak(e,2*k);break
+ }
+}
+// His spell: one of three, or the touch of every element.
+crossroads(){
+ if(this.hue==='bright'){this.noon=4;return}
+ const dark=this.hue==='dark'
+ for(const e of this.enemies.slice()){
+  const boss=e.kind==='boss',hit=n=>this.hurt(e,e.max*n*(boss?.25:1))
+  if(dark){hit((e.haunts?.length||0)>1?.25:.1);this.casts.push({fx6:'soul18',el:'Shadow',x:e.x,y:e.y,tx:e.x,ty:e.y,r:.5,age:0});continue}
+  for(const el of this.unlocked)switch(el){
+  case 'Steel':crack(e,[.2,5]);break
+  case 'Fire':this.fires.push({x:e.x,y:e.y,time:2,dps:e.max*(boss?.006:.025)});break
+  case 'Frost':chill(e,6);break
+  case 'Storm':hit(.1);break
+  case 'Venom':infect(e,e.max*(boss?.03:.12));break
+  case 'Arcane':back(e,1.5);break
+  case 'Stone':if(e.kind!=='air')stun(e,1.5);break
+  case 'Light':e.mark=Math.max(e.mark||0,5);e.revealed=true;break
+  case 'Shadow':if(!boss&&e.hp<e.max*.25)this.hurt(e,e.hp*2);break
+  case 'Wind':if(e.kind==='air')hit(.25);else back(e,.7);break
+  case 'Water':this.soak(e,8);break
+  case 'Jade':hit(.05);e.gilded=Math.max(e.gilded||0,6);break
+  }
+ }
+}
+// The Crossroads. Dark: it gathers souls and looses them on the toughest enemies.
+gather18(e){
+ for(const t of this.towers)if(t.crossing6&&!(t.blocked>0)&&!e.minion&&(t.loaded=(t.loaded||0)+1)>=t.crossing6[0]){
+  t.loaded=0;const had=this.source;this.source=t
+  for(const a of this.enemies.filter(a=>a!==e&&alive(a)).sort((a,b)=>b.hp-a.hp).slice(0,t.crossing6[1]+2*(t.level-1))){this.strike(t,a,this.power(t)*t.crossing6[2],false);this.casts.push({fx6:'soul18',el:'Shadow',x:a.x,y:a.y,tx:t.x,ty:t.y,r:.5,age:0})}
+  this.source=had}
+}
+// Bright: every third attack lights towers around it. The sparks go out once used.
+light18(t){
+ if(!t.crossing6||this.hue!=='bright'||t.n%3)return
+ for(const b of this.towers.filter(b=>b!==t&&this.sparky(b)&&!b.lit18).sort((a,b)=>distance(a,t)-distance(b,t)).slice(0,2+t.level)){b.lit18=true;this.casts.push({fx6:'spark18',el:'Light',x:b.x,y:b.y,tx:t.x,ty:t.y,r:.4,age:0})}
+}
 /* ---------- 6.13: the Great Echo, bought once for gold ---------- */
 // Towers that follow the rule of an element: its own, and with the echo every tower that attacks.
 kin(t,el){return t.element===el||this.echo&&this.gov[1]===el&&!!t.damage}
@@ -1810,7 +1961,7 @@ resound7(t,e,d,main){
  const k=keyOf(t),q=(e.after||(e.after={}))[k];if(q){q.d+=d;q.main=q.main||main}else e.after[k]={d,main,time:echoDelay}
 }
 answer7(dt){
- const el=this.gov[1],had=this.source
+ const wandering=wanders(this.gov),had=this.source
  for(const e of this.enemies.slice())if(e.after){
   const fallen=!alive(e)
   for(const k in e.after){
@@ -1818,7 +1969,7 @@ answer7(dt){
    delete e.after[k];const t=this.towerAt(+k);if(!t||e.escaped)continue
    // The echo of a blow that killed looks for someone close by.
    let a=e;if(fallen){let top=1.5;a=null;for(const b of this.enemies)if(b!==e&&alive(b)&&reach(t,b)){const n=distance(b,e);if(n<top){top=n;a=b}}if(!a)continue}
-   t.tolled=(t.tolled||0)+1;this.source=t
+   const el=wandering?t.element:this.gov[1];t.tolled=(t.tolled||0)+1;this.source=t
    if(q.main&&t.mode!=='pet')this.shots.push({x:t.x,y:t.y,tx:a.x,ty:a.y,age:0,color:elements[el].color,kind:elements[el].kind,echo:true})
    this.strike(this.voice7(t,el),a,q.d*(el==='Jade'?Math.min(1.4,.8+.03*this.age(t)):1),q.main)
   }
@@ -2829,6 +2980,7 @@ unleash(el,x,y,d,k){
 cast(){
  if(!this.active||this.done||this.mana<50||this.casted||this.pact==='silence'||!this.enemies.length)return false
  this.mana-=50;this.starlight(50);this.casted=true;if(this.sided)this.heard9();this.source=this.guardian
+ if(wanders(this.gov)){this.crossroads();this.source=null;return true}
  const key=this.gov[1],list=this.enemies.slice().sort((a,b)=>b.hp-a.hp)
  for(const [i,e] of list.entries()){
   const boss=e.kind==='boss',hit=n=>this.hurt(e,e.max*n*(boss?.25:1))
@@ -2869,6 +3021,7 @@ reward(){
  this.mana=Math.min(this.cap,this.mana+12+(has(4)?25:0))
  this.income=(has(1)?40:0)+this.towers.reduce((n,t)=>n+(t.gold&&t.since<this.wave?t.gold:0),0)
  this.gold+=this.income
+ if(this.trait('bridgeToll')){const n=this.trait('bridgeToll')*this.towers.filter(t=>t.hybrid&&t.since<this.wave).length;this.income+=n;this.gold+=n}
  if(this.trait('interest'))this.gold+=Math.min(90,Math.round(this.gold*this.trait('interest')))
  if(this.adventure||this.way!=='')this.meet()
  if(has(9)&&this.challenge!=='one')this.lives=Math.max(this.lives,Math.min(25,this.lives+1))
@@ -2889,6 +3042,7 @@ start(){
  this.caps=[];this.halos=[];this.wisps=[];this.later=[];this.ghosts={};this.grabs={}
  for(const t of this.towers){t.zeroed=0;t.spot=null}
  for(const t of this.towers){t.salvo=0;t.rampart=0;t.gilt=0;t.payers=0;t.rushed=0;t.toned=false;t.due=0;t.beat2=0;t.flock=null}
+ this.noon=0;for(const t of this.towers)t.lit18=false;for(const q of this.sparks)q.wait=0
  this.leaks={};this.dawnLeft=this.towers.some(t=>t.dawn)?1:0;this.stasis=0;this.tide=0;this.decree=0;this.returns=this.towers.reduce((n,t)=>n+(t.returns?t.returns+2*(t.level-1):0),0);this.wardLeft=this.trait('ward')+this.towers.reduce((n,t)=>n+(t.ward?t.level:0),0);this.blessing=this.trait('bless')+this.towers.reduce((n,t)=>n+(t.bless?t.level:0),0);this.echoes=[];this.embers={};this.whirlAt=0;this.deaths=0;this.clock=this.rushing&&this.trait('carryTempo')?this.clock:0;this.rushing=false;this.dice=0;this.storms=[];this.effects=[];this.casted=false;this.active=true
  const th=themeFor(this,this.wave);this.pact=bossWave(this,this.wave)?'':this.next;this.next=''
  if(this.pact.startsWith('long:')){this.vow={id:this.pact.slice(5),left:4};this.vowsTaken++;this.pact=''}
@@ -2939,12 +3093,12 @@ launch(w,i,th){
 child(e){
  if(this.enemies.length>=70)return
  const hp=Math.max(1,Math.round(e.max*(e.kind==='boss'?.065:e.rival?.1:.28)))
- this.enemies.push({...e,rival:0,scars:null,wounds:null,ship:false,crew:0,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,pulled:false,verdict:0,stone:false,torn:0,agents:null,cold:0,ice:false,lingered:0,gusts:null,gustRest:0,buoy:false,flung:0,runes:0,runeRest:0,again:0,thrown:0,tossed:0,deja2:0,recent:0,volts:0,voltTime:0,voltPool:0,voltRest:0,brewed:0,melted:0,plate:0,glaze:false,glazeRest:0,ripe:0,licked:null,notched:0,shoveLeft:.35,bait:0,panic:0,sides:null,crossed:0,ringed:0,anchor:0,leash:0,judged:0,offered:0,lit:0,focal:0,panicked:false,last:0,fallen:false,torch:0,fuel:0,cuts:null,seal:null,sealRest:0,bubble:0,pops:0,plates:0,kept:0,tarred:0,flaming:0,ferried:0,met:null,shade:0,light:0,met9:null,dueled9:false,keg9:0,date9:null,relapse9:null,glass9:0,net9:0,bare9:0,conc9:0,harps9:null,suck9:0,gianted9:0,clasp9:0,clasped9:null,weighed9:false,debt9:0,skew9:0,hexBy:0,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
+ this.enemies.push({...e,rival:0,scars:null,wounds:null,ship:false,crew:0,champion:false,id:++this.id,kind:'normal',armor:0,role:'',hp,max:hp,reward:0,minion:true,fracture:0,exposure:0,speed:1.7,lift:0,drag:0,caught:0,plague:0,charge:0,linked:0,quills:0,sunk:0,fear:0,mad:0,bare:0,still:0,mud:0,sent:false,wet:0,wading:0,gilded:0,crush:0,freed:0,haunts:null,soulHop:0,lantern:null,spared:false,onIce:0,jade:false,grim:false,flew:0,pulled:false,verdict:0,stone:false,torn:0,agents:null,cold:0,ice:false,lingered:0,gusts:null,gustRest:0,buoy:false,flung:0,runes:0,runeRest:0,again:0,thrown:0,tossed:0,deja2:0,recent:0,volts:0,voltTime:0,voltPool:0,voltRest:0,brewed:0,melted:0,plate:0,glaze:false,glazeRest:0,ripe:0,licked:null,notched:0,shoveLeft:.35,bait:0,panic:0,sides:null,crossed:0,ringed:0,anchor:0,leash:0,judged:0,offered:0,lit:0,focal:0,panicked:false,last:0,fallen:false,torch:0,fuel:0,cuts:null,seal:null,sealRest:0,bubble:0,pops:0,plates:0,kept:0,tarred:0,flaming:0,ferried:0,met:null,shade:0,light:0,met9:null,dueled9:false,keg9:0,date9:null,relapse9:null,glass9:0,net9:0,bare9:0,conc9:0,harps9:null,suck9:0,gianted9:0,clasp9:0,clasped9:null,weighed9:false,debt9:0,skew9:0,hexBy:0,ground:'',tox:0,poisonTime:0,slow:0,stun:0,mark:0,age:0,grit:0,pulse:0,p:Math.max(0,e.p-.35)})
 }
 hurt(e,d){
  if(e.veiled)e.seen=1.5
  const before=e.hp;let n=Math.max(0,d)*(e.mark>0?1.25+this.trait('markPower')+(this.packs?.Light>1?.01*this.throng('Light'):0):1)
- if(e.rival&&this.source?.element){const c=this.source.chain||[this.source.element];n*=1-scarGuard*c.filter(el=>e.scars.includes(el)).length/c.length;for(const el of c)e.wounds[el]=(e.wounds[el]||0)+Math.min(n,Math.max(0,before))/c.length}
+ if(e.rival&&this.source?.element){const c=(this.source.chain||[this.source.element]).filter(el=>el!=='Wander');if(c.length)n*=1-scarGuard*c.filter(el=>e.scars.includes(el)).length/c.length;for(const el of c)e.wounds[el]=(e.wounds[el]||0)+Math.min(n,Math.max(0,before))/c.length}
  e.hp-=n
  if(this.source?.x!==undefined&&this.source.level&&before>0&&e.hp<=0)e.last=1+this.source.x+COLS*this.source.y
  if(this.oracle&&before>0&&e.hp<0&&!e.minion&&!this.flushed)this.gather(Math.min(-e.hp,e.max*.5))
@@ -2995,6 +3149,10 @@ strike(t,e,d,main=true){
  if(!alive(e))return
  if(this.echo&&d>0&&t.x!==undefined&&!t.echoing)this.resound7(t,e,d,main)
  if(t.swoop&&e.lift>0)d*=t.swoop
+ if(this.hue&&t.x!==undefined&&d>0){
+  if(this.hue==='dark'){const h=e.haunts||(e.haunts=[]);for(const el of t.chain||[t.element])if(el!=='Wander'&&!h.includes(el))h.push(el);if(t.crossing6)for(const el of this.unlocked)if(!h.includes(el))h.push(el)}
+  else if(t.boost?.tint?.includes('Wind')&&(e.kind==='air'||e.pulled))d*=1+.3*this.tintK
+ }
  if(e.glaze&&t.x!==undefined&&d>0&&!t.mute){this.smash(t,e);if(!alive(e))return}
  const n=d*this.factor(t,e)*(t.opener&&(e.hp>e.max*t.opener[0]||t.last9&&e.hp<e.max*t.last9)?t.opener[1]:1)*(t.side9?this.might9(t,e,main):1)
  this.hurt(e,n)
@@ -3045,6 +3203,7 @@ strike(t,e,d,main=true){
  if(this.judge&&t.x!==undefined&&d>0){const b=this.towerAt(this.judge);if(b&&!(b.blocked>0)){if(!this.night(b))e.mark=Math.max(e.mark||0,2);else if(e.kind!=='boss'&&e.hp>0&&e.hp<e.max*(b.verge+.03*(b.level-1)))this.hurt(e,e.hp*2)}}
  if(this.bends&&t.x!==undefined&&d>0)this.bend(t,e,main)
  if(this.heaven&&t.element==='Storm'&&!this.verdict){const h=this.towerAt(this.heaven);if(h&&(h.loaded=(h.loaded||0)+1)>=h.sky-15*(h.level-1)){h.loaded=0;this.verdict=true;const had=this.source;this.source=h;for(const a of this.enemies)if(alive(a))this.hurt(a,this.power(h)*2.2*this.factor(h,a));this.source=had;this.verdict=false;this.casts.push({judge:true,el:'Storm',x:h.x,y:h.y,r:9,age:0})}}
+ if(t.boost?.tint&&t.x!==undefined&&d>0&&!t.mute)this.tint18(t,e,d,main)
  const key=1+t.x+COLS*t.y
  if(t.mad&&main&&e.kind!=='boss'&&!e.steady&&e.hp>0&&!(e.mad>0)){e.mad=(t.mad[0]+.5*(t.level-1))*grit(e);e.madBy=key;e.grit=(e.grit||0)+1}
  if(t.charged&&e.hp>0){e.charge=3;e.chargeBy=key}
@@ -3398,6 +3557,7 @@ fell(e){
  if(e.agents?.spore>0&&e.kind!=='air'&&!e.minion){const t=this.towers.find(t=>t.toadstool&&!(t.blocked>0)&&this.caps.filter(c=>c.from===1+t.x+COLS*t.y).length<t.toadstool);if(t)(this.caps??=[]).push({x:e.x,y:e.y,from:1+t.x+COLS*t.y,d:this.power(t)*t.tox})}
  if(e.volts>0){const t=this.fieldOf(e,'cling'),a=t&&this.enemies.filter(a=>a!==e&&alive(a)&&!(a.voltRest>0)).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(a){const n=e.volts;a.volts=(a.volts||0)+n;a.voltPool=(a.voltPool||0)+(e.voltPool||0);a.voltTime=4;e.volts=0;this.casts.push({leap:true,el:'Storm',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.4,age:0});if(a.volts>=this.sparkAt(a))this.discharge(t,a)}}
  if(this.sided)this.dead9(e)
+ if(this.hue==='dark'){this.souls18(e);this.gather18(e)}
  this.wake(e);if(this.duo)this.mourn(e);if(this.bends)this.dead8(e)
  for(const t of this.towers){
   if(t.blocked>0||!(t.feast||t.souls!==undefined&&t.mode==='grave')||distance(t,e)>this.rangeOf(t)&&!(t.mode==='grave'&&e.by===t.x+t.y*COLS))continue
@@ -3548,18 +3708,20 @@ tick(dt){
   if(!['shot','pulse','hold','cast','mine','wall','squad','grasp'].includes(t.mode))continue
   if(t.charge)t.idle=(t.idle||0)+dt
   t.cd=Math.max(0,t.cd-dt);if(t.cd>0)continue
-  this.source=t;if(this.fire(t)){if(t.boost?.ghost||t.boost?.kite)this.echo64(t);if(t.bolts)this.thunder(t);if(this.heart)this.stoke8(t);for(const m of this.towers)if(m.image?.includes(1+t.x+COLS*t.y)&&!(m.blocked>0)){const f=t.force||1,n=t.n,w=t.wet;if(m.dew)t.wet=Math.max(w||0,m.dew);t.force=f*(m.deep9||m.mirror+.1*(m.level-1));this.source=m;const ran=this.fire(t);t.force=f;t.n=n;if(w===undefined)delete t.wet;else t.wet=w;this.source=t;if(ran)this.casts.push({leap:true,el:'Water',x:t.x,y:t.y,tx:m.x,ty:m.y,r:.3,age:0})}
+  this.source=t;if(this.fire(t)){if(t.boost?.ghost||t.boost?.kite)this.echo64(t);if(this.hue==='bright'){this.light18(t);this.flare18(t)}if(t.bolts)this.thunder(t);if(this.heart)this.stoke8(t);for(const m of this.towers)if(m.image?.includes(1+t.x+COLS*t.y)&&!(m.blocked>0)){const f=t.force||1,n=t.n,w=t.wet;if(m.dew)t.wet=Math.max(w||0,m.dew);t.force=f*(m.deep9||m.mirror+.1*(m.level-1));this.source=m;const ran=this.fire(t);t.force=f;t.n=n;if(w===undefined)delete t.wet;else t.wet=w;this.source=t;if(ran)this.casts.push({leap:true,el:'Water',x:t.x,y:t.y,tx:m.x,ty:m.y,r:.3,age:0})}
    if(t.s9?.twice){t.s9.twice=false;t.s9.now=true}
    {const rep=Math.min(t.repeat||99,t.boost?.bloom||99);t.cd=t.s9?.now&&t.mode!=='cast'||t.mode!=='cast'&&rep<99&&t.n%rep===0?.12:this.rateOf(t)*(t.full?2:1)*(t.glut&&t.hits6+1>=t.glut?.5:1)}if(t.s9)t.s9.now=false;t.full=false;if(this.oaths)for(const a of this.towers)if((a.rally||a.pressure)&&a!==t&&distance(a,t)<=2.2)a.oath=(a.oath||0)+1}this.source=null
  }
  this.habits(dt);this.elements6(dt);if(this.sided)this.tick9(dt);if(this.scars.length)this.scarred(dt);if(this.legends.length)this.legendary();if(this.titles.gate)this.gatekeep();if(this.bends)this.triples8(dt)
  if(this.allies.length)this.pets(dt)
  if(this.echo)this.answer7(dt)
+ if(this.noon>0)this.noon-=dt
+ for(const q of this.sparks)if(q.wait>0)q.wait-=dt
  for(const e of this.enemies)if(e.rival&&!e.escaped&&e.hp<=e.max*fleeAt&&this.wave!==rivalWaves.at(-1))this.escape6(e)
  // A death can kill others: keep going until nobody new has fallen.
  for(let more=true;more;){more=false;for(const e of this.enemies.slice())if(!e.escaped&&e.hp<=0&&!e.fallen){e.fallen=true;more=true;this.fell(e)}}
  const rich=this.towers.reduce((n,t)=>n+(t.bounty||0),0)
- this.enemies=this.enemies.filter(e=>{if(e.escaped)return false;if(e.hp<=0){if(e.gilded>0)e.reward*=2;const by=this.towerAt(e.last);if(by?.coin)this.gold+=by.coin;if(by?.boost?.ore)this.gold+=by.boost.ore;this.gold+=e.reward;if(rich)this.gain=(this.gain||0)+e.reward*rich;this.kills++;if(by)this.deed(by,e);return false}return true})
+ this.enemies=this.enemies.filter(e=>{if(e.escaped)return false;if(e.hp<=0){if(e.gilded>0)e.reward*=2;const by=this.towerAt(e.last);if(by?.coin)this.gold+=by.coin;if(by?.boost?.tint?.includes('Jade'))this.gold++;if(by?.boost?.ore)this.gold+=by.boost.ore;this.gold+=e.reward;if(rich)this.gain=(this.gain||0)+e.reward*rich;this.kills++;if(by)this.deed(by,e);return false}return true})
  if(this.gain>=1){this.gold+=Math.floor(this.gain);this.gain%=1}
  if(this.lives<=0){this.lives=0;this.done=true;this.active=false;this.result='lost';return}
  if(this.spawnCount>=this.total&&!this.enemies.length){this.fires=[];this.bombs=[];this.storms=[];this.effects=[];this.echoes=[];this.allies=[];this.active=false;this.settle()}
@@ -3586,7 +3748,7 @@ settle(){
 const plain=g=>({...g,types:null,shields:null,zones:null,slabs:null,source:null,rules:null,statues:null,pathSet:null,routes:null,shortcut:null,barred:null,preview:null,shots:[],casts:[]})
 // Rebuilds a run from saved data. Tower numbers always come from the current roster.
 // Only what happened to a tower is kept from a save. Its abilities always come from the current roster.
-const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim spot zeroed rushed rushBy toned due dice6 feats6 title6 surged buds rime gargs gargn turn flock beat2 honed potion ancestors eaten bolts tolled shook side9 s9'.split(' '))
+const lasting=new Set('x y level spent cd n blocked feed since fresh dealt waveDamage priority lock ramped harvest idle seat risen full cheer2 oath loaded beat lucky hot alarm tempered frozen grown eye2 pulse2 salvo rampart gilt payers aim spot zeroed rushed rushBy toned due dice6 feats6 title6 surged buds rime gargs gargn turn flock beat2 honed potion ancestors eaten bolts tolled shook side9 s9 lit18'.split(' '))
 // Runs saved on the 13×9 board move to the wide one: every old column and row has a place there.
 const wideX=[0,1,3,4,5,7,8,9,11,12,13,15,16],wideY=[0,1,3,4,5,6,7,9,10]
 function widen(g){
@@ -3641,5 +3803,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={titles,reach,echo7,tall,wide,undivided,topOf,plainTower,legends,rivalWaves,rivalText,rivalName,rivalGold,vows,scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,others,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,steepness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={wanders,darkSide,hueOf,hueNames,hueRules,hueSpells,tintText,titles,reach,echo7,tall,wide,undivided,topOf,plainTower,legends,rivalWaves,rivalText,rivalName,rivalGold,vows,scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,others,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,steepness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)

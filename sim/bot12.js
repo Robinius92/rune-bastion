@@ -11,6 +11,7 @@ function spot(g,t){let best=null,bs=-1;for(let x=0;x<17;x++)for(let y=0;y<11;y++
  if(smart&&Rune.adepts&&t.element==='Stone'){const n=g.towers.filter(b=>b.element==='Stone'&&Math.hypot(b.x-x,b.y-y)<1.6);if(n.length)s=s*(Math.max(...n.map(b=>b.bastion||1))<4?1.3:1.1)+.5;if(process.env.AVOID&&n.length)s*=.3}
  if(smart&&Rune.curseAt&&t.element==='Steel'&&t.damage){let n=0;for(const k of g.pathSet){const [a,b]=k.split(',').map(Number);if(Math.hypot(a-x,b-y)<=(t.range||2)&&g.towers.some(q=>q.element==='Steel'&&q.damage&&Math.hypot(q.x-a,q.y-b)<=q.range&&(x-a)*(q.x-a)+(y-b)*(q.y-b)<=-.5*Math.hypot(x-a,y-b)*Math.hypot(q.x-a,q.y-b)))n++}s*=1+Math.min(.3,n*.05)}
  if(smart&&Rune.curseAt&&t.element==='Light'){let n=0;for(const q of g.towers)if(q.element==='Light'){const d=Math.hypot(q.x-x,q.y-y);if((q.x===x||q.y===y||Math.abs(q.x-x)===Math.abs(q.y-y))&&d>1&&d<=4.3){const u=Math.sign(x-q.x),v=Math.sign(y-q.y),m=Math.max(Math.abs(q.x-x),Math.abs(q.y-y));for(let i=1;i<m;i++)if(g.pathSet.has((q.x+u*i)+','+(q.y+v*i))){n++;break}}}s=s*(1+.2*Math.min(3,n))+n}
+ if(smart&&g.hue==='colorful'&&t.damage){const own=t.chain||[t.element],n=new Set(g.towers.filter(b=>Math.hypot(b.x-x,b.y-y)<1.6).flatMap(b=>b.chain).filter(el=>!own.includes(el))).size;s*=1+.12*Math.min(2,n)}
  if(s>bs){bs=s;best=[x,y,s]}}return best}
 // expected value of a tower against the coming waves. 6.4: gleiche Auren zählen nicht doppelt, Hallentürme so hoch wie ihr gemessener Schaden je Gold, breiter gemischt
 function worth(g,t,lvl=1){
@@ -48,7 +49,13 @@ function plan(g){return g.order}
 // PAIR="Old Dam": nur die beiden Klassen dieses Zweiers, der Bot lernt die zweite Schule und baut den Turm gern
 const PAIR=process.env.PAIR,pairKey=PAIR&&Object.keys(Rune.hybrids).find(k=>Rune.hybrids[k].name===PAIR).split(' ')
 function free(g){const a=g.gov[1],l=shuffle(g.wishList().filter(w=>w.kind==='school').map(w=>w.el)),t=shuffle(Object.keys(Rune.triples).map(k=>k.split(' ')).filter(k=>k.includes(a)))[0].filter(el=>el!==a);if(PAIR){const b=pairKey.find(x=>x!==a);return [b,...shuffle([...new Set([...t,...l])].filter(x=>x!==b)).slice(0,2)]}return [...shuffle(t),l.find(el=>!t.includes(el))]}
-function makeOrder(g){const [n,a]=g.gov,[b,c,d]=process.env.FREE?free(g):g.gov.slice(2,5),first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
+// Wanderer: HUE=dark, bright oder colorful, sonst ausgelost. Zwei Elemente und ihre Hallen zuerst, nach Möglichkeit mit einem 3er
+const wander18=g=>Rune.wanders?.(g.gov)
+function order18(g){const all=Object.keys(Rune.elements),D=Rune.darkSide,hue=process.env.HUE||['dark','bright','colorful'][Math.floor(Math.random()*3)],side=el=>D.includes(el)?'dark':'bright'
+ const fit=l=>Rune.hueOf(l)===hue,tri=shuffle(Object.keys(Rune.triples).map(k=>k.split(' ')).filter(k=>hue==='colorful'||fit(k)))[0];let l;do l=[...shuffle(tri),shuffle(all.filter(el=>!tri.includes(el)))[0]];while(!fit(l))
+ const s=x=>'school:'+x,h=x=>'hall:'+x,G=k=>k==='Fire'||k==='Stone';if(G(l[0])&&G(l[1]))[l[1],l[2]]=[l[2],l[1]]
+ return [s(l[0]),s(l[1]),h(l[0]),h(l[1]),...shuffle([s(l[2]),s(l[3]),h(l[2]),h(l[3]),'ultimate','champion','path'])]}
+function makeOrder(g){if(wander18(g))return order18(g);const [n,a]=g.gov,[b,c,d]=process.env.FREE?free(g):g.gov.slice(2,5),first=[a,b,c,d][g.plan%4],s=x=>'school:'+x,h=x=>'hall:'+x
  const rest=shuffle([...[b,c,d].filter(x=>x!==first).map(s),h(b),h(c),h(d),'ultimate','champion','path'])
  // sensible humans get the main hall early
  const G=k=>k==='Fire'||k==='Stone';if(G(a)&&process.env.RB!=='rb551'){const air=shuffle([b,c,d].filter(x=>!G(x)))[0],x=G(first)?air:first;return g.plan%2?[s(x),h(a),...rest.filter(r=>r!==s(x)&&r!==h(a))]:[h(a),s(x),...rest.filter(r=>r!==s(x)&&r!==h(a))]}
@@ -56,7 +63,7 @@ function makeOrder(g){const [n,a]=g.gov,[b,c,d]=process.env.FREE?free(g):g.gov.s
 function spend(g,used){
  while(g.cross?.length)g.walk(g.cross[Math.floor(Math.random()*g.cross.length)])
  if(g.offer.length){const i=[3,11,2,1,10,6,7,8,5,4,9,0].find(i=>g.offer.includes(i)&&(i!==2||g.lives>12))??g.offer[0];g.pick(i)}
- if(!mode.includes('nowood'))for(const id of plan(g)){if(g.wood<1)break;if(id==='ultimate'&&g.wood===1&&g.halls.includes(g.gov[1])&&!g.wishes.includes('ultimate'))break;if(g.wishError(id))continue;if(id.startsWith('hall:')){const p=shuffle(g.hallOffer(id.slice(5)).map(t=>t.id)).slice(0,2);g.wish(id,p)}else g.wish(id)}
+ if(!mode.includes('nowood'))for(const id of plan(g)){if(g.wood<1)break;if(id==='ultimate'&&g.wood===1&&(wander18(g)?g.halls.length>1:g.halls.includes(g.gov[1]))&&!g.wishes.includes('ultimate'))break;if(g.wishError(id))continue;if(id.startsWith('hall:')){const p=shuffle(g.hallOffer(id.slice(5)).map(t=>t.id)).slice(0,2);g.wish(id,p)}else g.wish(id)}
  for(let k=0;k<80;k++){
   const opts=[]
   for(const t of g.types){if(g.lockReason(t))continue;/* FEW=6: höchstens so viele Grundtürme der eigenen Schule (tall) */if(process.env.FEW&&t.element===g.gov[1]&&!t.hybrid&&!t.ultimate&&g.towers.filter(a=>a.element===t.element&&!a.hybrid&&!a.ultimate).length>=+process.env.FEW)continue;const same=g.towers.filter(a=>a.id===t.id).length;let v=worth(g,t);if(mode.includes('spam'))v=t.id===g.gov[1]+'0'?1:0;else if(!smart)v=t.damage?1/(1+same):0;else v*=1/(1+(+process.env.SAME||.5)*same);const dear=g.priceOf?g.priceOf(t)/t.cost:1;opts.push({t,cost:t.cost*dear,v:v/dear})}
@@ -75,5 +82,5 @@ for(let i=0;i<N;i++)for(let gi=0;gi<Rune.govs.length;gi++)for(let m=+(process.en
   if(g.active)throw Error('endless wave '+w)
   waves.push({w,lost:b-g.lives,th:Rune.themeFor(g,w).id,time:g.elapsed-t0,dead:g.result==='lost',gold:g.gold,pact})}
  for(const t of g.towers)dmg[t.name]=(dmg[t.name]||[0,0]).map((v,i)=>v+(i?t.spent:t.dealt||0))
- runs.push({titles:g.titles,named:g.towers.filter(t=>t.title6).map(t=>[t.title6,t.name,t.level,t.triple?3:t.hybrid?2:t.ultimate?4:1]),all:g.towers.filter(t=>t.damage||t.tox).map(t=>[t.name,Math.round(t.dealt||0),t.spent,t.level]),log:g.log,leaks:g.result==='lost'?g.leaks:null,way:g.gov[0]+g.way,deeds:(g.deeds||[]).map(i=>g.gov[0]+g.way+i),hyb:Object.fromEntries(g.towers.filter(t=>t.hybrid&&!t.triple).map(t=>[t.name,Math.round((t.dealt||0)/t.spent)])),tri:g.towers.filter(t=>t.triple).length,ult:g.towers.some(t=>t.ultimate),triD:g.towers.filter(t=>t.triple).map(t=>[t.name,Math.round(t.dealt/t.spent)]),first:g.gov[1+g.plan%4],picks:Object.values(g.picks).map(p=>p.map(x=>g.blueprint(x).name)),gi,m,w:g.wave,bought:g.bought||0,won:g.result==='won',lives:g.lives,plan:g.plan,n:g.towers.length})}
+ runs.push({hue:g.hue,schools:g.unlocked,titles:g.titles,named:g.towers.filter(t=>t.title6).map(t=>[t.title6,t.name,t.level,t.triple?3:t.hybrid?2:t.ultimate?4:1]),all:g.towers.filter(t=>t.damage||t.tox).map(t=>[t.name,Math.round(t.dealt||0),t.spent,t.level]),log:g.log,leaks:g.result==='lost'?g.leaks:null,way:g.gov[0]+g.way,deeds:(g.deeds||[]).map(i=>g.gov[0]+g.way+i),hyb:Object.fromEntries(g.towers.filter(t=>t.hybrid&&!t.triple).map(t=>[t.name,Math.round((t.dealt||0)/t.spent)])),tri:g.towers.filter(t=>t.triple).length,ult:g.towers.some(t=>t.ultimate),triD:g.towers.filter(t=>t.triple).map(t=>[t.name,Math.round(t.dealt/t.spent)]),first:g.gov[1+g.plan%4],picks:Object.values(g.picks).map(p=>p.map(x=>g.blueprint(x).name)),gi,m,w:g.wave,bought:g.bought||0,won:g.result==='won',lives:g.lives,plan:g.plan,n:g.towers.length})}
 require('fs').writeFileSync(process.argv[6],JSON.stringify(runs))

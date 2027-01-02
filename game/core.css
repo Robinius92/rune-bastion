@@ -81,9 +81,9 @@
 #loot button.way56{border-color:#ffd86a88}
 #loot button.way56 em{display:block;font-style:normal;font-size:13px;color:var(--mute,#cbbfb4);margin-top:8px}
 /* 5.7: twelve Governors */
-#choose .roster .governors{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:6px}
-@media(min-width:981px){#choose .roster .identity{padding-inline:2px}#choose .roster .identity strong{font-size:clamp(10px,.85vw,14px);letter-spacing:0}}
-@media(max-width:980px){#choose .roster .governors{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+#choose .roster .governors{grid-template-columns:repeat(13,minmax(0,1fr))!important;gap:5px}
+@media(min-width:981px){#choose .roster .identity{padding-inline:2px}#choose .roster .identity strong{font-size:clamp(9px,.74vw,13px);letter-spacing:0}}
+@media(max-width:980px){#choose .roster .governors{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
 @media(max-width:560px){#choose .roster .governors{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:560px){#choose #stage43{height:auto;min-height:0;overflow:hidden}#choose .lore43{position:relative;inset:auto;padding-top:90px}}
 /* 5.9: upgrade many towers at once */

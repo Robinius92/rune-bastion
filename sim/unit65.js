@@ -3,7 +3,7 @@ require('../game/game.js');const R=Rune,bad=[],ok=(c,l)=>c||bad.push(l)
 const mess=process.argv[2]==='mess',only=process.argv[3]
 const NEW=Object.values(R.hybrids).slice(26).map(h=>h.name),govOf=el=>R.govs.find(g=>g[1]===el)
 // Freie Wahl: jede Schule mit Zweier ist lernbar, nach drei ist Schluss, 3er öffnen sich.
-for(const gov of R.govs){
+for(const gov of R.govs.filter(v=>!R.wanders(v))){
  const g=new R.Game(gov,true);g.wood=99;const l=()=>g.wishList().filter(w=>w.kind==='school'),n=l().length
  ok(n===Object.keys(R.hybrids).filter(k=>k.split(' ').includes(gov[1])).length,gov[0]+' Zahl der Schulen');ok(gov.slice(2,5).every((el,i)=>l()[i].el===el),gov[0]+' Reihenfolge')
  const last=l().slice(-3).map(w=>w.el);for(const el of last)ok(g.wish('school:'+el),gov[0]+' lernt '+el);ok(l().length===3&&l().every(w=>w.got),gov[0]+' mehr als drei');ok(!g.wish('school:'+gov[2])||last.includes(gov[2]),gov[0]+' vierte Schule')

@@ -15,6 +15,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Spiel: `node serve.mjs`, dann http://localhost:8123 (nicht per Doppelklick auf index.html, das Spiel nutzt Module)
 - Syntax: `node --check game/game.js`
 - Mechaniken: `node sim/unit56.js`, `node sim/unit57.js`, `node sim/unit60.js`, `node sim/unit61.js`, `node sim/unit62.js`, `node sim/unit63.js`, `node sim/unit64.js` (Zielwahl), `node sim/unit65.js` (freie Elementwahl und neue Zweier), `node sim/unit66.js` (Doppelwellen, Boss-Paare, zäheres Veteran) `node sim/unit68.js` (Angriffe der Elemente), `node sim/unit69.js` (Dreier), `node sim/unit70.js` (Stufe IV und viele Wind-Türme), `node sim/unit71.js` (jeder Turm mitten in der Welle gebaut, kein ungültiger Wert), `node sim/unit78.js` (zwei Richtungen auf Stufe III), `node sim/save8.js` (Speichern mitten in der Welle und Rechenzeit mit jedem Dreier) und `node sim/unitbig.js` (große Türme), am Ende muss `bad []` stehen
+- Wanderer: `node sim/unit79.js` (ebenfalls `bad []`), Bilder (Server muss laufen): `node sim/s79.cjs <Ausgabe> [dark bright colorful]`. Bot nur mit ihm: Governor-Ziffer `12`, `HUE=dark`, `bright` oder `colorful` davor legt die Regel fest, sonst wird sie ausgelost
 - Balance: `node sim/bot12.js aim <Partien je Karte> n 0 out/a.json <Governor-Ziffern, z. B. 05> 8`, dann `node sim/rep2.js out/a.json`. `ASC=4` davor setzt die Aufstiegsstufe. Zielwert Normal: rund 70 % Siege
 - Zweier vergleichen: `node sim/unit65.js mess [Name]` (Schaden allein und mit Nachbarn, grob). `FREE=1` vor dem Bot lässt ihn die Schulen frei wählen, `FREE=1 PAIR="Old Dam"` lässt ihn einen bestimmten Zweier bauen
 - Balance schneller (4 Prozesse): `MODES="aim naiveaim" GOVS="5 8" sh sim/par.sh <Partien je Karte> <vet|n> game <Name>`. `aim` baut gezielt, `naiveaim` mischt alle Türme gleichmäßig, `spamaim` baut nur eine Sorte. Der gezielte Bot ist seit 6.1 klüger (zählt gleiche Auren nicht doppelt, schätzt Hallentürme richtig ein, baut vielfältiger). Seine Werte sind mit älteren nicht vergleichbar: 6.0 kommt mit ihm auf 72 statt 56 %
@@ -41,6 +42,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 02.01.2027: neuer Governor „Wanderer“ ohne eigenes Element, „vl mit Sonderregeln für dunkel hell oder bunt“. Gewählt: „Ja, mit allen drei Regeln“. Das Porträt hat er selbst geschickt, für Bilder keinen Connector verwenden. Weitere Vorschläge ohne Antwort: Elemente Beast, Mirage, Thorn
 - 02.01.2027: 70 % Bot-Siege auf Veteran sind ihm zu hoch, „es könnte schwieriger sein“. Neuer Richtwert: rund 40 % wie in 6.5 (Vorschlag von Claude, Robin dazu: „Passt kann live erstmal“, also vorläufig). Ältere Zielwerte von 60 und 72 % gelten nicht mehr
 - 01.01.2027: Türme sollen sich auf Stufe III spezialisieren können. Vorschlag mit allen 84 Richtungen: https://claude.ai/artifact/USZZCGUu9ENDoieAQvk9mg. Gewählt: „Gleich alle 12 Elemente“ statt einer Probe mit drei Elementen
 - 01.01.2027: die langen Wetten um 1 Holz sind „nicht interessant, kaum merkbar und Wood bekommt man genug“. Gewählt: „Ersatzlos streichen“ (statt eines Bosses, der die Seite wechselt, oder eines dunklen Turms). Holz von Bossen bleibt
@@ -79,6 +81,18 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.18, der Wanderer Vesper (gebaut am 02.01.2027, noch nicht live, private Vorschau: https://claude.ai/artifact/TTW2eRvbxiJWs8hXrKSxpm). Die zwölf anderen Governors spielen sich wie in 6.17 (je 3 Wellen alt gegen neu, gleich)
+  - `gov[1]` ist `'Wander'`, ein unsichtbarer Eintrag in `elements` (nicht aufzählbar, Listen der zwölf Elemente bleiben so). `wanders(gov)` fragt danach. Start ohne Element mit 2 Holz, vier beliebige Elemente, alle 66 Zweier und 34 Dreier, soweit die Elemente reichen. Namen der Bauteile: `hybrid-A-B`, `triple-A-B-C` (alphabetisch). Die Ultimate braucht zwei beliebige Hallen
+  - Regel folgt aus den gelernten Elementen ab dem zweiten (`hueOf`, `g.hue`, `darkSide`), mit drei und vier stärker. Dark (`souls18`): wer von zwei Elementen getroffen stirbt, schickt seine Seele weiter (20, 25, 25 % des Lebens im Umkreis von 3 Feldern, an Bossen das 6-fache (`soulBoss`), ab drei Elementen zwei Seelen, höchstens drei Sprünge). Bright (`kindle18`, `flare18`, `g.sparks`): je vier Angriffstürme ein Funke, zweiter Schlag mit 50, 65, 80 %. Colorful (`tintsOf`, `tint18`, `tintText`): Türme übernehmen eine kleine Eigenschaft von ein bis zwei berührenden Nachbarn
+  - Zauber Crossroads (`hueSpells`, `crossroads`) und Ultimate The Crossroads (`crossing6`, Modell `sculpt/wander.py`) wechseln mit. Wege: The Pilgrim (Regel 50 % stärker), The Bridge Builder (Zweier und Dreier 25 % billiger). Das Great Echo klingt bei ihm im Element des jeweiligen Turms
+  - Nach Robins erstem Spielen („light war zu stark, dark zu schwach“, gelesen als die helle und die dunkle Regel): Funken schwächer, High Noon 4 statt 6 s, die Ultimate verteilt 3 statt 5 Funken (+1 je Stufe), Seelen stärker. Dunkel verlor vorher vor allem um die Bosse in Welle 15 bis 25, darum treffen Seelen Bosse härter. Abweichung vom Vorschlag: Seelen 25 statt 15 %
+  - Balance auf Veteran, simuliert, gezielt: dark 59, bright 42 % (je 64 Partien, rund ±12, vorher 53 und 50), colorful unverändert 43 % (96). Die anderen Governors lagen in 6.17 zusammen bei 40 %, Vesper ist also eher etwas stärker. Wahllos gemischt nur mit den alten Werten (je 16, sehr grob): dark 31, bright 56, colorful 25 %
+  - Nicht gemessen: Normal, Ascension, Zusammenspiel mit dem Great Echo, Bildrate auf echter Grafikkarte, echtes Handy
+- 6.17.1, schärfere 3D-Ansicht am Handy (gebaut am 02.01.2027, noch nicht live, in der privaten Vorschau zu 6.18 enthalten). Am Spielablauf ändert sich nichts
+  - Ursache von Robins grob verpixeltem Bild (iPhone, Welle 45, 5×): die Automatik für langsame Geräte senkte die Auflösung in Schritten von 1,6 auf 0,7 und nie wieder hoch. In seinem Bild sind die Bildpunkte 4,29 Gerätepixel groß, das ist genau 3 / 0,7. Auf reduzierten Effekten („Effects −“) zählten auch die absichtlich seltenen Bilder der Pausen als Ruckeln
+  - Jetzt `pacer` und `SHARP` in `game/world.mjs`: bei Ruckeln (über 27 ms je Bild) gleich auf 1,15. Hilft das nicht mindestens 10 %, zurück auf 1,6 und erst nach 1 min (dann 2, 4, höchstens 8) neu versuchen. Läuft es wieder flüssig, steigt die Auflösung schrittweise
+  - Preis: wenn wirklich die Grafikleistung bremst, rechnet das Gerät auf der untersten Stufe rund 2,7-mal so viele Bildpunkte wie bisher, kann dort also mehr ruckeln. Bildrate auf echtem iPhone nicht gemessen
+  - Prüfung: `node sim/unit80.mjs`, am Ende `bad []`
 - 6.17, Veteran wieder schwerer (Robin: 70 % Bot-Siege seien „zu hoch“, auf seinen Wunsch „Passt kann live erstmal“ seit 02.01.2027, 12:00 live). Gilt nur für Partien, die ab 6.17 auf Veteran beginnen (`g.steep`). Normal und laufende Partien sind unverändert
   - Gegnerleben steigt von Welle 16 bis 42 zusätzlich an, am Ende auf das 2,2-fache (`STEEP` 1.2, `steepness`). Gegenüber Normal sind es jetzt das 2-fache in Welle 16, 3,5-fache in Welle 26 und 6,5-fache in Welle 50 (vorher 2, 2,4 und 2,9)
   - Warum ab der Mitte: in 6.16 verlor der Bot nach Welle 30 kaum noch Partien oder Leben (76 % erreichten Welle 30, 67 % gewannen)
@@ -264,6 +278,8 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.18: Robin, 02.01.2027: „Gut aber light war zu stark, dark zu schwach“. Beides ist angepasst, die Vorschau aktualisiert, live erst nach seinem Ja. Offen, ob es jetzt passt
+- 6.17.1: Robins Eindruck am iPhone steht aus (scharf und flüssig bei 5× in späten Wellen?), live erst nach seinem Ja
 - 6.17: Robins Eindruck beim Spielen steht aus, vor allem ob die Mitte und der Schluss zu schwer oder noch zu leicht sind
 - 6.16: Robins Eindruck beim Spielen steht aus, vor allem zu den neuen Fähigkeiten, die im Einzelvergleich eher schwach (Ice Shard, Cannon Battery, Capacitor) oder stark (Sky Harpoon, Dawn Lance, War Banner) waren
 - 6.15: Robins Eindruck beim Spielen steht aus. Das Zusammenspiel mit dem Great Echo und die Bildrate bei 5× sind nicht gemessen

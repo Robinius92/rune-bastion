@@ -7,9 +7,10 @@ const TRIM={power:'#ff8b38',mastery:'#6deaff',special:'#c98bff'}
 export const INK={
  Steel:['#3b424c','#6f7a88','#ffcf8a'],Fire:['#3a3338','#5b3a34','#ff5a14'],Frost:['#3c4c5a','#6f8ba0','#7fd4ff'],Storm:['#332f48','#4d4570','#a276ff'],
  Venom:['#33382a','#4c5a34','#a6ff3c'],Arcane:['#3a2e44','#6a4c7c','#e08cff'],Stone:['#453c34','#8a775f','#ffb14a'],Light:['#5a5040','#cfc2a4','#ffe89a'],
+ Wander:['#3a3444','#5a4e6c','#d9c39a'],
  Shadow:['#322840','#4a3860','#c46bff'],Wind:['#2f4644','#5f8f88','#9dfff0'],Water:['#2c4452','#5f7f8e','#5fd8ff'],Jade:['#33443a','#7f8f80','#6dffa8']}
 export const size=t=>[.86,1,1.14,1.24][(t.level||1)-1]*(t.big?1.16:1)*(t.ultimate?1.3:1)
-const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Stone:1.2,Light:1.66,Shadow:1.2,Wind:1.36,Water:1.2,Jade:1.2}
+const HIGH={Steel:1.28,Fire:.98,Frost:1.4,Storm:1.62,Venom:1.02,Arcane:1.34,Stone:1.2,Light:1.66,Shadow:1.2,Wind:1.36,Water:1.2,Jade:1.2,Wander:1.4}
 /* Towers with a body of their own. y muzzle height, out its reach forward, aim: the body turns to its target,
    kick: how hard a shot shakes it, glow: light on the ground, at: what burns, drips or drifts, [kind, x, y, z, spread, per second],
    dry: a machine without magic, no light gathers before the shot. */
@@ -73,6 +74,7 @@ export const OWN={
  "Alchemist's Furnace":{m:'AlchemistsFurnace',y:1.12,kick:.7,glow:'#ffb030',at:[['fire',0,.12,0,.18,6],['gold',0,1.1,0,.12,5]]},
  'Gate of Mercy':{m:'GateofMercy',y:.55,out:.1,kick:.3,glow:'#7fffd8',at:[['gold',0,.5,.05,.25,2]],beat:['#8dffe0',.52,0,.16]},
  'Sun Emperor':{m:'SunEmperor',y:1,kick:.3,glow:'#ffc040',at:[['gold',0,1,-.15,.4,6]]},
+ 'The Crossroads':{m:'TheCrossroads',y:1.24,out:.35,aim:1,kick:.4,glow:'#d9c39a',at:[['gold',0,1.06,-.2,.4,3]]},
  'Celestial Dragon':{m:'CelestialDragon',y:1.35,out:.45,aim:1,kick:.6,glow:'#5fffa0',at:[['gold',0,.8,0,.45,4],['cloud',0,.25,0,.4,2]]},
  'Crossbow Post':{m:'CrossbowPost',dry:1,y:.88,out:.5,aim:1,kick:.7,glow:'#ffc070'},
  'Barracks Gate':{m:'BarracksGate',dry:1,y:.8,out:.2,kick:.3,glow:'#ff9a40',at:[['fire',.21,.72,.17,.01,4],['fire',-.21,.72,.17,.01,4]]},
@@ -283,6 +285,8 @@ export function createTowers(G){
  function raven(x,y,z,ry,s,k){const f=Math.sin(k)*.7,u=Math.cos(ry),v=-Math.sin(ry);put('hide','orb',x,y,z,.09*s,.09*s,.24*s,'#23202e',{ry});for(const d of [-1,1])put('hide','box',x+u*d*.12*s,y+Math.abs(f)*.02+f*.05*s,z+v*d*.12*s,.22*s,.015,.12*s,'#34304a',{ord:'YXZ',ry,rz:d*f})}
  // Moving parts that show what a fusion has stored.
  const EXTRA={
+  // Vesper: four lights for the road taken, violet, gold, or one for each element learned
+  'The Crossroads'(t,ry,s,k){const h=t.hue18||'',u=t.learned18||[],c=i=>h==='dark'?['#8a40f0','#c878ff'][i%2]:h==='bright'?['#ffe9a0','#ffc040'][i%2]:INK[u[i%Math.max(1,u.length)]]?.[2]||'#d9c39a';for(let i=0;i<4;i++){const a=k*.8+i*1.571,x=t.x+Math.cos(a)*.62*s,z=t.y+Math.sin(a)*.62*s,y=(.75+.12*Math.sin(k*2+i*1.6))*s;put('glow','orb',x,y,z,.11,.13,.11,c(i),{k:2.6});ribbon([t.x+Math.cos(a-.5)*.62*s,y,t.y+Math.sin(a-.5)*.62*s],[x,y,z],.035,.7,0,0,c(i))}put('glow','hair',t.x,.1,t.y,1.3,1.3,2,c(0),{rx:PI/2,k:1})},
   // The last 17 pairs
   'Rising Pagoda'(t,ry,s,k){const n=t.floors||1;let y=.5*s+.1,w=s;for(let i=0;i<n;i++){G.model('ownPagodaStorey',t.x,y,t.y,w,{ry});y+=.37*w;w*=.9}},
   'Hammer Mill'(t,ry,s,k){const n=Math.min(12,t.loaded||0);for(let i=0;i<n;i++){const a=k*(1.2+.12*n)+i/n*TAU;put('glow','orb',t.x+Math.cos(a)*.66,.16,t.y+Math.sin(a)*.66,.07,.05,.07,'#8fe4ff',{k:2.2})}if(n)put('glow','hair',t.x,.08,t.y,1.4,1.4,1.5+.2*n,'#5fd8ff',{rx:PI/2,k:.6+.06*n})},

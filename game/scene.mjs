@@ -117,7 +117,7 @@ export function createScene(G,scene,lights){
  // 6.12: color and strength of each school's ground, four samples per tile, smoothed by the texture filter.
  const SW=68,SH=44,soilPx=new Uint8Array(SW*SH*4),soil=new T.DataTexture(soilPx,SW,SH,T.RGBAFormat)
  soil.minFilter=soil.magFilter=T.LinearFilter;soil.colorSpace=T.SRGBColorSpace;soil.needsUpdate=true
- const SOIL={Steel:[92,96,104],Fire:[38,20,12],Frost:[190,222,240],Venom:[74,104,18],Storm:[62,56,98],Arcane:[104,46,128],Light:[196,164,84],Shadow:[30,20,42],Stone:[122,104,82],Jade:[20,128,88],Wind:[128,168,150],Water:[22,72,96]}
+ const SOIL={Wander:[126,108,78],Steel:[92,96,104],Fire:[38,20,12],Frost:[190,222,240],Venom:[74,104,18],Storm:[62,56,98],Arcane:[104,46,128],Light:[196,164,84],Shadow:[30,20,42],Stone:[122,104,82],Jade:[20,128,88],Wind:[128,168,150],Water:[22,72,96]}
  let soilKey=''
  function paint(g){
   const key=g.towers.map(t=>[t.id,t.x,t.y,t.spent].join()).join('|');if(key===soilKey)return;soilKey=key
@@ -250,7 +250,7 @@ export function createScene(G,scene,lights){
  function live(g,dt){
   for(const f of g.fields){
    const {x,y:z}=f,b=1+.18*Math.sin(G.clock*2+x)
-   if(f.kind==='rune'){const c=Rune.elements[f.el].color;put('glow','ring',x,.062,z,.84,.84,.12,c,{rx:Math.PI/2,k:1.3*b});for(let i=0;i<4;i++){const a=i*Math.PI/2+.785;put('glow','box',x+Math.cos(a)*.445,.16,z+Math.sin(a)*.445,.014,.14,.03,c,{ry:-a,k:1.6*b})}pooled(x,z,.7,c,.4*b)
+   if(f.kind==='rune'){const c=Rune.elements[f.el||'Wander'].color;put('glow','ring',x,.062,z,.84,.84,.12,c,{rx:Math.PI/2,k:1.3*b});for(let i=0;i<4;i++){const a=i*Math.PI/2+.785;put('glow','box',x+Math.cos(a)*.445,.16,z+Math.sin(a)*.445,.014,.14,.03,c,{ry:-a,k:1.6*b})}pooled(x,z,.7,c,.4*b)
     if(!g.towers.some(t=>t.x===x&&t.y===z))put('glow','shard',x,.42+.04*Math.sin(G.clock*1.7),z,.16,.36,.16,c,{ry:G.clock,k:1.5})}
    else if(f.kind==='spring'){put('ice','tube',x,.03,z,.82,.03,.82,'#4fa8c0');pooled(x,z,.75,'#58d8ff',.5*b);if(!G.quiet&&Math.random()<dt*3)spark(x+R(.3),.08,z+R(.3),0,R(.4,.2),0,1.1,.07,.02,'#a8f0ff',2.4)}
   }
