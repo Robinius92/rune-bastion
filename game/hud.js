@@ -90,7 +90,7 @@ const hud43=(()=>{
   [stats[0],'Gold\nBuilds and upgrades towers. Comes from kills and cleared waves.'],[stats[1],'Wood\nOpens schools, halls, the ultimate and more. One after every fifth wave.'],
   [stats[2],'Lives\nEvery enemy that gets through costs one, a boss five. The last boss ends the run.'],[wave,'Wave\nTap to see what is coming.'],
   [$('researchTab'),'Wood\nSpend it on schools, halls, your ultimate or a champion.'],[$('overviewTab'),'Overview\nYour way and relics, armor table, enemies and battle report.'],[$('prefs'),'Settings\nSound, view, save and restart.'],
-  [$('hardMode'),'Veteran\nEnemies have up to 70% more health by wave 26 and over twice the health at wave 50. Bosses come in drawn pairs from wave 15, and every wave from 26 on carries a second trait.'],[$('train'),'Training\nTry towers with 20 wood and plenty of gold. Your save stays untouched.'],
+  [$('hardMode'),'Veteran\nEnemies have twice the health of Normal at wave 16, 3.5 times at wave 26 and over 6 times at wave 50. Bosses come in drawn pairs from wave 15, and every wave from 26 on carries a second trait.'],[$('train'),'Training\nTry towers with 20 wood and plenty of gold. Your save stays untouched.'],
   [$('trial').parentElement,'Challenge\nAn extra limit for this run: 12 combat towers at most, or a single life.'],[$('adventure').parentElement,'Boss relics\nAfter every boss you choose one of three relics. Enemies are a little tougher.'],[$('infinite').parentElement,'Endless\nThe run goes on after wave '+Rune.last+'.']
  ])n.dataset.tip=text
  const bubble=el('div','tip62','<b></b><span></span>');bubble.setAttribute('role','tooltip');document.body.append(bubble)

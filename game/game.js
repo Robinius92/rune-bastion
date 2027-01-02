@@ -53,7 +53,10 @@ const isStern=g=>!!(g?.stern&&g.veteran&&!g.classic)
 const STERN=[.33,.35] // more health, growing until wave 26, and again on the way from wave 34 to 50
 const HUNT=.46 // in place of STERN[0] in runs with the rival: scars make the road easier
 const sternness=(w,hunt)=>(1+(hunt?HUNT:STERN[0])*Math.min(1,w/26))*(1+STERN[1]*Math.min(1,Math.max(0,(w-34)/16)))
-const mettle=(g,w)=>(g.veteran?1+.35*Math.min(1,w/20):1)*(isStern(g)?sternness(w,g.hunt):1)
+// 6.17: the abilities added since 6.5 had made Veteran easy again, mostly past wave 30. Runs begun since then (steep) get steadily tougher troops from wave 16 to 42.
+const STEEP=1.2
+const steepness=w=>1+STEEP*Math.min(1,Math.max(0,(w-16)/26))
+const mettle=(g,w)=>(g.veteran?1+.35*Math.min(1,w/20):1)*(isStern(g)?sternness(w,g.hunt)*(g.steep?steepness(w):1):1)
 function pressure20(g,w){return basePressure(g,w)*swell(g,w)*relief(w)*mettle(g,w)}
 function basePressure(g,w){
  const i=curve20.findIndex(p=>p[0]>=w)
@@ -1397,7 +1400,7 @@ const echoText={Steel:'echoes count for Crossfire',Fire:'echoes heat the road',F
 const echo7={cost:echoCost,text:echoText}
 class Game{
 constructor(gov,veteran=false){
- Object.assign(this,{gov,veteran,stern:!!veteran,hunt:true,rival:{scars:[],fled:0},vow:null,vowsTaken:0,titles:{},sides:{},seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],scars:[],legends:[],elapsed:0,endless:false,echo:false,
+ Object.assign(this,{gov,veteran,stern:!!veteran,hunt:true,steep:true,rival:{scars:[],fled:0},vow:null,vowsTaken:0,titles:{},sides:{},seed:Math.floor(Math.random()*4294967296),pact:'',next:'',pactsWon:0,rushes:0,trophies:0,waits:{},casts:[],blocks:[],effects:[],blessing:0,way:'',deeds:[],cross:[],echoes:[],caps:[],wisps:[],later:[],graves:{},halos:[],beams:[],foci:[],embers:{},clock:0,trickle:0,bombs:[],allies:[],mana:50,relics:[],offer:[],scars:[],legends:[],elapsed:0,endless:false,echo:false,
   gold:260,wood:1,unlocked:[gov[1]],halls:[],picks:{},mines:[],wishes:[],lives:25,cols:COLS,wave:0,kills:0,startKills:0,towers:[],enemies:[],fires:[],shots:[],active:false,done:false,id:0,spawnCount:0,spawnTimer:0,total:0,message:'',leaks:{}})
  this.types=catalogFor(gov);setupMap(this)
 }
@@ -3607,6 +3610,7 @@ function revive(data){
  g.stern=!!data.stern // runs from before 6.5 keep their waves
  if(data.work>=5)g.echo=true;else if(data.work)g.gold+=1000*data.work;delete g.work // an early preview sold the echo in five parts
  g.hunt=!!data.hunt // and those from before 6.12 have no rival
+ g.steep=!!data.steep // and those from before 6.17 keep their enemies' health
  g.types=catalogFor(data.gov);setupMap(g,data.map,data.land||1);g.shots=[];g.casts=[];if(data.cols!==COLS)widen(g)
  // Things on the way that triples of before 6.8 had sent.
  g.effects=g.effects.filter(q=>!['front','roam','gas'].includes(q.kind)||g.towers.some(t=>t.x+COLS*t.y===q.from&&(t.roam||t.gas)))
@@ -3637,5 +3641,5 @@ function simulate(game){
  for(let i=0;copy.active&&i<5000;i++)copy.tick(.05)
  return copy.active?null:outcome(game,copy)
 }
-root.Rune={titles,reach,echo7,tall,wide,undivided,topOf,plainTower,legends,rivalWaves,rivalText,rivalName,rivalGold,vows,scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,others,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
+root.Rune={titles,reach,echo7,tall,wide,undivided,topOf,plainTower,legends,rivalWaves,rivalText,rivalName,rivalGold,vows,scarKinds,scarHint,soilGold,limits:{cold:coldAt,volts:voltsAt,volt:voltForce,shatter:shatterAt,potency},roleOf,shortWay,barredOn,barriers,fjord,shipsIn,jumps,curseAt,adepts,agents,natures,ways,masteries,growthOf,fieldsOf,fieldKinds,ascents,triples,others,bossWave,bossesAt,bossName,bossNo,lastWave,cols:COLS,rows:ROWS,last:LAST,classicWaves,traits,schoolRules,themes,themeFor,seconds,sternness,steepness,pacts,strikes,elements,govs,roster,hybrids,halls,champions,ultimateNames,armorTable,growth,maps,regions,mapLevel,bosses,roles,roleFor,routeFor,waveInfo,formation,squad,relics,spells,setupMap,path,pathSet,copyPlan,revive,plain,practice,simulate,outcome,soldier,poisoned,Game}
 })(typeof window==='undefined'?globalThis:window)

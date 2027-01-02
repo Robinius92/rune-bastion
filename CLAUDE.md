@@ -41,6 +41,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Vorher prüfen, ob dort inzwischen eine neuere Version liegt. Eingeladene Gäste sehen neue Versionen ebenfalls
 
 ## Entscheidungen des Nutzers
+- 02.01.2027: 70 % Bot-Siege auf Veteran sind ihm zu hoch, „es könnte schwieriger sein“. Neuer Richtwert (Vorschlag von Claude, noch nicht bestätigt): rund 40 % wie in 6.5. Ältere Zielwerte von 60 und 72 % gelten nicht mehr
 - 01.01.2027: Türme sollen sich auf Stufe III spezialisieren können. Vorschlag mit allen 84 Richtungen: https://claude.ai/artifact/USZZCGUu9ENDoieAQvk9mg. Gewählt: „Gleich alle 12 Elemente“ statt einer Probe mit drei Elementen
 - 01.01.2027: die langen Wetten um 1 Holz sind „nicht interessant, kaum merkbar und Wood bekommt man genug“. Gewählt: „Ersatzlos streichen“ (statt eines Bosses, der die Seite wechselt, oder eines dunklen Turms). Holz von Bossen bleibt
 - 01.01.2027: Echo und 6.12 sind „ok“, aber „5000 auf einmal ausgeben ist besser“ als fünf Raten
@@ -78,6 +79,12 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - 6.2, am 28.12.2026: jedes Element soll mit jedem verbindbar sein. 3er nur für manche Elemente, damit es nicht zu viel wird, also bleiben es die 34 vorhandenen. Die 23 neuen Zweier und die freie Elementwahl für alle Klassen hat er freigegeben
 
 ## Stand
+- 6.17, Veteran wieder schwerer (gebaut am 02.01.2027 auf Robins Wunsch, 70 % Bot-Siege seien „zu hoch“, NICHT live, in der Vorschau). Gilt nur für Partien, die ab 6.17 auf Veteran beginnen (`g.steep`). Normal und laufende Partien sind unverändert
+  - Gegnerleben steigt von Welle 16 bis 42 zusätzlich an, am Ende auf das 2,2-fache (`STEEP` 1.2, `steepness`). Gegenüber Normal sind es jetzt das 2-fache in Welle 16, 3,5-fache in Welle 26 und 6,5-fache in Welle 50 (vorher 2, 2,4 und 2,9)
+  - Warum ab der Mitte: in 6.16 verlor der Bot nach Welle 30 kaum noch Partien oder Leben (76 % erreichten Welle 30, 67 % gewannen)
+  - Ursache des Anstiegs: 6.5 kommt mit dem heutigen Bot auf 40 % (48 Partien, rund ±14), mit dem damaligen auf 41 %. Leichter wurde also das Spiel durch die Fähigkeiten seit 6.7, nicht der Bot besser
+  - Balance, simuliert, `FREE=1`: gezielt 40 % (192 Partien, rund ±7), 6.16 67 % (96, rund ±9). Ascension 1 30 % (96). Wahllos gemischt 15 % (48, nur Karten 0, 2, 5, 7). Andere Werte: `STEEP` 1 bis Welle 36 50 % (48), 1.5 bis Welle 42 30 % (96)
+  - Nicht gemessen: Great Echo mit dem neuen Gegnerleben, Ascension über 1. `mapWins` nicht nachgezogen, je Karte nur 24 Partien
 - 6.16, zwei Richtungen auf Stufe III (auf Robins Wunsch „Ja, live stellen“ seit 02.01.2027, 10:25 live). Gilt auch für laufende Partien
   - Jeder der 84 Grundtürme wählt beim Ausbau auf III zwischen der heutigen Fähigkeit (`masteries`) und einer neuen (`others`). Gleicher Preis, endgültig. 2er, 3er und Ultimates haben keine Wahl, Stufe IV ist für beide gleich. Türme, die in laufenden Partien schon auf III sind, behalten ihre Fähigkeit
   - Turm: `side9` (1 = neue Richtung), `s9` (Zähler, leer bei Wellenbeginn), `t.master` zeigt immer die gewählte Richtung, `t.other` die neue. `forks(t)` sagt, ob gewählt werden muss, `upgrade(t, Richtung)`. Eigenschaften der neuen Richtung enden auf 9
@@ -257,6 +264,7 @@ Antworten an den Nutzer auf Deutsch, Texte im Spiel auf Englisch.
 - Gelernt: Weniger Gift allein und ein schwächerer Heldenzauber allein bremsen Neressa kaum. Werte aus unter 100 Partien schwanken stark
 
 ## Offen
+- 6.17: wartet auf Robins Ansehen und sein Ja, danach live
 - 6.16: Robins Eindruck beim Spielen steht aus, vor allem zu den neuen Fähigkeiten, die im Einzelvergleich eher schwach (Ice Shard, Cannon Battery, Capacitor) oder stark (Sky Harpoon, Dawn Lance, War Banner) waren
 - 6.15: Robins Eindruck beim Spielen steht aus. Das Zusammenspiel mit dem Great Echo und die Bildrate bei 5× sind nicht gemessen
 - 6.14: Robins Eindruck beim Spielen steht aus, vor allem ob Shadow, Jade und Stone am Anfang zu schwach sind und ob sich Stone mit wenigen Türmen lohnt
