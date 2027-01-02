@@ -39,6 +39,7 @@ const SHOT={
  "Alchemist's Furnace":{arc:1,life:.32,look:'gold',hit:'gold'},
  'Gate of Mercy':{arc:0,life:.3,look:'halo',hit:'mercy'},
  'Sun Emperor':{beam:'sun',hit:'sun'},
+ 'The Crossroads':{arc:.5,life:.24,look:'mote',hit:'glyph'},
  'Celestial Dragon':{arc:.5,life:.3,look:'spirit',hit:'jade2'},
  'Crossbow Post':{arc:.05,life:.1,look:'bolts',hit:'bolt'},
  'Barracks Gate':{arc:.3,life:.18,look:'spear',hit:'spear'},
@@ -138,11 +139,12 @@ export function createFx(G,towers){
  const stain=(x,z,r,life,c,k)=>{pools.push({x,z,r,life,c,k,born:G.clock});if(pools.length>60)pools.shift()}
  const n=(a,b)=>G.quiet?b:a
  const burst=(x,y,z,m,v,up,life,s0,s1,c,k,kind,drag,grav)=>{for(let i=0;i<m;i++){const a=R(PI),q=R(v,v*.3);spark(x,y,z,Math.cos(a)*q,R(up,up*.2),Math.sin(a)*q,R(life,life*.5),s0,s1,c,k,kind,drag,grav)}}
- // One signature impact per element. k scales with tower tier.
+ // One signature impact per element. Wander: the rule's own colour. k scales with tower tier.
  const HIT={
   Fire(x,z,k){flash(x,.7,z,'#ff7a2a',15*k,.32);wave(x,z,1.15*k,.4,'#ff7a26',2.1);stain(x,z,.75*k,1.5,'#ff4a10',.85);burst(x,.3,z,n(13,5),1.9*k,1.5,.5,.58*k,.2,'#ff9130',1.6,1,3.2,.6);burst(x,.35,z,n(12,4),3.4,3.6,.7,.085,.03,'#ffc060',6,0,1.4,-7);if(!G.quiet)for(let i=0;i<3;i++)spark(x+R(.2),.45,z+R(.2),R(.25),R(.8,.4),R(.25),R(1.2,.8),.45,1.05,'#1d1517',1,2,1)},
   Storm(x,z,k){flash(x,.8,z,'#9a78ff',15*k,.2);wave(x,z,.7*k,.26,'#8f62ff',1.8);burst(x,.42,z,n(12,4),3.2,2.6,.4,.09,.03,'#c5b0ff',7,0,2,-6)},
   Frost(x,z,k){flash(x,.6,z,'#58c4ff',10*k,.24);wave(x,z,.95*k,.42,'#53bdff',1.5);stain(x,z,.6*k,1.1,'#3aa8f0',.5);burst(x,.4,z,n(11,4),2.5,2.3,.6,.24,.14,'#8fdcff',1.5,3,1.7,-6);if(!G.quiet)for(let i=0;i<4;i++)spark(x+R(.2),.25,z+R(.2),R(.6),R(.25,.05),R(.6),R(.9,.5),.4,.9,'#69b9e6',.22,0,2)},
+  Wander(x,z,k,c='#d9c39a'){flash(x,.7,z,c,11*k,.24);wave(x,z,.8*k,.38,c,1.6);burst(x,.45,z,n(9,3),1.5,1.8,.6,.11,.02,c,3.6,0,2,.4)},
   Steel(x,z,k){flash(x,.6,z,'#ffd08a',7*k,.12);burst(x,.5,z,n(9,3),3.6,2.4,.26,.075,.02,'#ffdca0',6,0,3,-8);burst(x,.5,z,n(3,1),1.8,2,.5,.16,.1,'#c0ccd8',.8,3,1,-9)},
   Venom(x,z,k){flash(x,.5,z,'#8cff30',8*k,.3);wave(x,z,.85*k,.45,'#8ce020',1.1);stain(x,z,.7*k,2.2,'#6cd010',.6);burst(x,.3,z,n(10,4),1.6,2,.6,.16,.06,'#b0ff40',2.6,0,1.6,-6);if(!G.quiet)for(let i=0;i<5;i++)spark(x+R(.25),.3,z+R(.25),R(.35),R(.45,.1),R(.35),R(1.5,.9),.45,.95,i%2?'#3a5c16':'#243a10',.8,2,1.2)},
   Arcane(x,z,k,c){flash(x,.7,z,c,12*k,.22);wave(x,z,.75*k,.4,c,1.9);wave(x,z,.45*k,.55,c,1.6);burst(x,.45,z,n(9,3),1.5,1.7,.6,.11,.02,c,4.5,0,2.4,.6)},
@@ -252,6 +254,10 @@ export function createFx(G,towers){
  CIRCLE['Eel Pit']=(x,z,r)=>{wave(x,z,r,.4,'#a8ff40',.9);wave(x,z,r*.6,.3,'#c8b0ff',.9);const m=n(6,3);for(let i=0;i<m;i++){const a=i*2*PI/m+R(.4);beams.push({a:[x+Math.cos(a)*.3,.55,z+Math.sin(a)*.3],b:[x+Math.cos(a)*r*.95,.1,z+Math.sin(a)*r*.95],w:.05,c:i%2?'#c8ff60':'#b090ff',life:R(.3,.16),born:G.clock,p:1.3,jag:.8,seed:R(99)})}burst(x,.3,z,n(8,3),1.4,2,.6,.13,.05,'#b8ff40',2.4,0,1.2,-6)}
  const ray8=(x,y,z,u,v,w,c,life,k=1.3,jag)=>beams.push({a:[x,y,z],b:[u,v,w],w:jag?.07:.1,c,life,born:G.clock,p:k,...(jag?{jag,seed:R(99)}:{})})
  const FX6={
+  // The Wanderer: a soul leaps, a spark strikes, a new rule begins
+  soul18(c){const dx=c.x-c.tx,dz=c.y-c.ty,m=n(9,4);beams.push({a:[c.tx,.6,c.ty],b:[c.x,.6,c.y],w:.16,c:'#8a40f0',life:.42,born:G.clock,p:1.2});beams.push({a:[c.tx,.7,c.ty],b:[c.x,.65,c.y],w:.05,c:'#e8d0ff',life:.3,born:G.clock,p:1.4});for(let i=0;i<m;i++){const f=i/m;spark(c.tx+dx*f,.55+.3*Math.sin(f*PI),c.ty+dz*f,dx*.8,R(.5,.2),dz*.8,R(.6,.35),.22,.04,i%2?'#c8a0ff':'#7a30e0',2,1,1.2)}wave(c.x,c.y,.6,.35,'#a060ff',1.7);flash(c.x,.7,c.y,'#9a50ff',11,.25)},
+  spark18(c){if(c.tx!==undefined)beams.push({a:[c.tx,1.2,c.ty],b:[c.x,.9,c.y],w:.05,c:'#ffe08a',life:.3,born:G.clock,p:1.3});flash(c.x,1.1,c.y,'#ffe08a',9,.18);burst(c.x,1,c.y,n(7,2),1.4,1.5,.4,.09,.02,'#fff0b0',5,0,2,.4)},
+  hue18(c){const ink=c.hue==='dark'?'#a060ff':c.hue==='bright'?'#ffdc7a':'#7fe0c0';wave(8,5,11,1.1,ink,1.8);flash(8,3,5,ink,50,.8);if(c.hue==='colorful')['#ff7a26','#4fb8ff','#a6ff3c','#ffe89a'].forEach((q,i)=>wave(8,5,8-1.5*i,1+.1*i,q,1.4))},
   // 6.16
   hurry9(c){const ink=(Rune.elements[c.el]||{}).color||'#ffe0a0';wave(c.x,c.y,c.r,.45,ink,1.3);for(let i=0;i<n(6,3);i++){const a=R(PI),v=c.r*.7;spark(c.x+Math.cos(a)*v,.3,c.y+Math.sin(a)*v,0,R(2.6,1.4),0,.5,.12,.03,ink,2.4)}},
   first9(c){HIT.Steel(c.x,c.y,1);flash(c.x,.8,c.y,'#fff0c8',16,.25);wave(c.x,c.y,.8,.25,'#ffe6b0',1.6)},
@@ -404,6 +410,20 @@ export function createFx(G,towers){
     pooled(x,z,1.1,'#ff6a20',.6*b);if(!G.quiet&&R1()<dt*8)spark(x+R(r),y+.1,z+R(r),R(.1),R(.8,.3),R(.1),1.1,.09,.02,'#ffae50',4)
    }
   }
+ }
+ // The Wanderer: sparks over their towers or on the way, souls around those hit by two elements, touches at the tower's foot.
+ function roaming(g,dt){
+  if(!g.hue)return
+  const c=G.clock
+  for(const t of g.towers)if(t.crossing6){t.hue18=g.hue;t.learned18=g.unlocked}
+  if(g.hue==='bright'){
+   const at=k=>{const t=g.towers.find(t=>1+t.x+17*t.y===k);return t?[t.x,muzzle(t)+.45,t.y]:null}
+   const glow=(x,y,z,k=1)=>{const b=1+.15*Math.sin(c*6+x);put('glow','orb',x,y,z,.17*b*k,.17*b*k,.17*b*k,'#fff2c0',{k:3.4});put('glow','hair',x,y,z,.42*k,.42*k,1.5,'#ffd25a',{rx:PI/2+.5*Math.sin(c*1.7),ry:.5*Math.cos(c*1.3),k:1.8});pooled(x,z,.9*k,'#ffd870',.5);if(!G.quiet&&Math.random()<dt*18)spark(x,y,z,R(.25),R(.3),R(.25),.5,.1,.02,'#ffe9a0',3.4)}
+   for(const q of g.sparks){const b=at(q.at);if(!b)continue;const a=at(q.from),p=q.wait>0&&a?1-q.wait/q.time:1;p<1?glow(a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p+.7*Math.sin(p*PI),a[2]+(b[2]-a[2])*p):glow(...b)}
+   for(const t of g.towers)if(t.lit18||g.noon>0&&g.sparky(t)){const b=at(1+t.x+17*t.y);glow(...b,.6)}
+  }else if(g.hue==='dark'){
+   let m=0;for(const e of g.enemies)if(e.hp>0&&e.haunts?.length>1&&e.kind!=='boss'&&!e.minion&&m++<40)for(let i=0;i<2;i++){const a=c*2.6+i*PI+e.id;put('glow','orb',e.x+Math.cos(a)*.3,.75+.1*Math.sin(c*3+i),e.y+Math.sin(a)*.3,.07,.1,.07,i?'#c878ff':'#7a30e0',{k:2.2})}
+  }else for(const t of g.towers)(t.ultimate?[]:t.boost?.tint||[]).forEach((el,i)=>{const a=c*.7+i*PI+t.x;put('glow','orb',t.x+Math.cos(a)*.5,.16,t.y+Math.sin(a)*.5,.09,.09,.09,INK[el][2],{k:2.4});put('glow','ring',t.x,.06+.01*i,t.y,.98-.12*i,.98-.12*i,.16,INK[el][2],{rx:PI/2,k:.9})})
  }
  // The Great Echo above the castle: five rings around a core.
  function echoed(g){
@@ -919,9 +939,9 @@ for(let i=0;i<long;i++){const [u,h,v]=pt(i),f=(i<5?.75+.07*i:1.08-.043*(i-4))*s;
     else if(c.el==='Steel')beams.push({a:[x-.7,4.5,z-.4],b:[x,.1,z],w:.045,c:'#ffe0a8',life:R(.4,.18),born:G.clock,p:1.3})
     else HIT[c.el](x,z,.5,ink)}
   }
-  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);titled(g);forked(g,dt);echoed(g);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
+  flying=flying.filter(carry);props=props.filter(w=>stand(w,dt));bonds(g);cursed(g,dt);scarred(g,dt);legendary(g,dt);roaming(g,dt);titled(g);forked(g,dt);echoed(g);rays(g,dt);for(const b of g.rocks||[])barrier(b,g)
   if(g.casted&&!cast){ // Governor spell: the element strikes everywhere
-   const el=g.gov[1];for(const e of g.enemies.slice(0,24))HIT[el](e.x,e.y,1.5,INK[el][2]);wave(8,5,12,1,INK[el][2],1.6);flash(8,3,5,INK[el][2],60,.7)
+   const roam=g.gov[1]==='Wander',u=roam?g.unlocked:[g.gov[1]],c=roam?{dark:'#a060ff',bright:'#ffdc7a',colorful:'#7fe0c0'}[g.hue]||'#d9c39a':INK[g.gov[1]][2];if(u.length&&g.hue!=='bright')g.enemies.slice(0,24).forEach((e,i)=>{const el=u[i%u.length];HIT[el](e.x,e.y,1.5,INK[el][2])});if(g.hue==='bright')for(const t of g.towers)FX6.spark18({x:t.x,y:t.y});wave(8,5,12,1,c,1.6);flash(8,3,5,c,60,.7)
   }
   cast=!!g.casted
   beams=beams.filter(b=>{const p=(G.clock-b.born)/b.life;if(p>=1)return false

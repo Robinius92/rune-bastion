@@ -81,12 +81,12 @@ async function startWorld(){
  if(loading)return
  loading=true
  try{
- const lib=await import('./world.mjs?v=743')
+ const lib=await import('./world.mjs?v=744')
  if(!engine)engine=lib.createWorld($('world'),onTile)
  if(typeof hud43!=='undefined')hud43.measure()
  if(g){$('shop').dataset.mode='';delete $('detail').dataset.content;setTimeout(()=>{if(g)update()},0)}
  if(g&&want){toggleView(true);engine.move('home');engine.draw(g,selected,buy,clock,true)}
- }catch{want=false;toggleView(false);note('3D is unavailable. Continuing in 2D.')}
+ }catch(e){console.error(e);want=false;toggleView(false);note('3D is unavailable. Continuing in 2D.')}
  finally{loading=false}
 }
 function show3D(){return visible&&!!engine}
@@ -228,9 +228,9 @@ function scout(w){
  if($('scouts').dataset.key!==html){$('scouts').dataset.key=html;$('scouts').innerHTML=html}
 }
 function council(){
- const [name,desc]=Rune.spells[g.gov[1]],ready=g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length
+ const [name,desc]=g.magic,ready=g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length
  $('invoke').textContent=name;$('invoke').disabled=!ready
- const about='<h3>'+g.gov[0]+' · '+g.gov[1]+'</h3><p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.echo?'<p><b>Great Echo</b> · every hit strikes twice, '+Rune.echo7.text[g.gov[1]]+'.</p>':'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+titleBook()+legendBook()
+ const about='<h3>'+g.gov[0]+' · '+(Rune.wanders(g.gov)?Rune.hueNames[g.hue]||'Wanderer':g.gov[1])+'</h3>'+(g.hue?'<p>'+g.hueText()+'</p>':'')+'<p><b>'+name+'</b> · '+desc+' 50 mana, once per wave.</p>'+(g.perks.length?'<h3>Your way</h3>'+g.perks.map((p,i)=>'<p><b>'+p.name+'</b> · '+p.text+(p.price?' <span class="minus56">'+p.price+'</span>':'')+'</p>').join(''):'')+(g.echo?'<p><b>Great Echo</b> · every hit strikes twice, '+Rune.echo7.text[g.gov[1]]+'.</p>':'')+(g.relics.length?'<h3>Relics</h3>'+g.relics.map(i=>'<p><b>'+Rune.relics[i][0]+'</b> · '+Rune.relics[i][1]+'</p>').join(''):'')+(g.trophies?'<p><b>Trophies</b> · +'+g.trophies*3+'% damage</p>':'')+titleBook()+legendBook()
  if($('spell').dataset.key!==about){$('spell').dataset.key=about;$('spell').innerHTML=about}
  $('loot').classList.toggle('hidden',!g.waiting)
  const cross=!g.offer.length&&g.cross.length,first=g.way===''
@@ -241,7 +241,7 @@ function council(){
  if(g.offer.length)$('lootChoices').innerHTML=g.offer.map(i=>'<button class="branch" data-loot="'+i+'"><strong>'+Rune.relics[i][0]+'</strong><small>'+Rune.relics[i][1]+'</small></button>').join('')
 }
 $('lootChoices').onclick=e=>{const w=e.target.closest('[data-way]');if(w){if(g.walk(+w.dataset.way)){checkpoint();update();if(!g.waiting&&typeof deck!=='undefined')deck.close()}return}const b=e.target.closest('[data-loot]');if(b&&g.pick(+b.dataset.loot)){checkpoint();update();if(!g.waiting&&typeof deck!=='undefined')deck.close()}}
-$('invoke').onclick=()=>{if(!paused&&g.cast()){note(Rune.spells[g.gov[1]][0]+' activated');update()}}
+$('invoke').onclick=()=>{if(!paused&&g.cast()){note(g.magic[0]+' activated');update()}}
 const gateInsignia='<svg class="mapMark" viewBox="0 0 40 40"><path fill="#342036" stroke="#29192c" stroke-width="3" d="M5 38V19Q20 -8 35 19V38Z"/><path fill="#e55433" stroke="#ffb448" stroke-width="3" d="M12 37V20Q20 5 28 20V37Z"/><path d="M3 10H12V38H3ZM28 10H37V38H28Z" fill="#604357" stroke="#342036" stroke-width="2"/><path fill="#ffdb7c" d="M20 2L25 8 20 14 15 8ZM15 25L20 19 25 25 20 33Z"/></svg>'
 const keepInsignia='<svg class="mapMark" viewBox="0 0 40 40"><path fill="#efd4a3" stroke="#513f48" stroke-width="2" d="M3 37V17H13V9H27V17H37V37Z"/><path fill="#26579b" stroke="#142d57" d="M1 18L8 7 15 18ZM11 10L20 1 29 10ZM25 18L32 7 39 18Z"/><path fill="#47324a" d="M14 37V28Q20 17 26 28V37ZM7 22H10V28H7ZM30 22H33V28H30ZM18 13H22V19H18Z"/></svg>'
 function paintRoutes(){

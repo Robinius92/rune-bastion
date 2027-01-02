@@ -14,7 +14,7 @@ const hud43=(()=>{
  go.append($('next'),$('pause'),$('speed'))
  dock.append(hero,deck.panes.shop,go);field.append(dock)
  $('strip').after(dock)
- hero.onclick=()=>{if(!$('invoke').disabled)$('invoke').click();else note(Rune.spells[g.gov[1]][0]+' · '+Rune.spells[g.gov[1]][1]+' 50 mana, once per wave.')}
+ hero.onclick=()=>{if(!$('invoke').disabled)$('invoke').click();else note(g.magic[0]+' · '+g.magic[1]+' 50 mana, once per wave.')}
 
  /* ---------- lobby ---------- */
  const stage=el('div','stage43','<div class="big43"></div><div class="lore43"><small></small><h2></h2><p class="trait43"></p><p class="spell43"></p></div>')
@@ -26,8 +26,8 @@ const hud43=(()=>{
   const types=new Rune.Game(selectedGov).types,word=(name,text)=>'<i tabindex="0"'+tip62(name,text)+'>'+name+'</i>',list=f=>types.filter(f).map(t=>word(t.name,(t.ultimate?'':t.chain.join(' + ')+'\n')+t.text.join(' '))).join(', ')
   document.documentElement.style.setProperty('--school',elements[e].color)
   q('.big43').innerHTML=q('.face43').innerHTML=face(i)
-  q('.lore43 small').textContent=e+' · '+elements[e].desc;q('.lore43 h2').textContent=selectedGov[0]
-  q('.trait43').innerHTML=Rune.traits[e]+'<details class="fuse62"><summary>Rule, schools and towers</summary><span>'+Rune.schoolRules[e]+'</span><span>Learns any three of '+more.map(k=>word(k,Rune.traits[k]+'\n'+Rune.schoolRules[k])).join(', ')+'. Ultimate: '+list(t=>t.ultimate)+'. After wave 10: '+Rune.ways[selectedGov[0]].map(w=>word(w.name,w.text+'\n− '+w.price)).join(' or ')+'.</span><span><b>Hybrids:</b> '+list(t=>t.hybrid&&!t.triple)+'.</span><span><b>Triples:</b> '+list(t=>t.triple)+'.</span></details>';q('.spell43').innerHTML='<b>'+s[0]+'</b> '+s[1]
+  q('.lore43 small').textContent=(Rune.wanders(selectedGov)?'Wanderer':e)+' · '+elements[e].desc;q('.lore43 h2').textContent=selectedGov[0]
+  q('.trait43').innerHTML=Rune.traits[e]+'<details class="fuse62"><summary>Rule, schools and towers</summary><span>'+Rune.schoolRules[e]+'</span><span>Learns any '+(Rune.wanders(selectedGov)?'four':'three')+' of '+more.map(k=>word(k,Rune.traits[k]+'\n'+Rune.schoolRules[k])).join(', ')+'. Ultimate: '+list(t=>t.ultimate)+'. After wave 10: '+Rune.ways[selectedGov[0]].map(w=>word(w.name,w.text+'\n− '+w.price)).join(' or ')+'.</span>'+(Rune.wanders(selectedGov)?'<span><b>Hybrids and triples:</b> all 66 hybrids and all 34 triples, as far as the four elements allow.</span>':'<span><b>Hybrids:</b> '+list(t=>t.hybrid&&!t.triple)+'.</span><span><b>Triples:</b> '+list(t=>t.triple)+'.</span>')+'</details>';q('.spell43').innerHTML='<b>'+s[0]+'</b> '+s[1]
  }
  $('govs').addEventListener('click',show)
  $('resume').addEventListener('click',show)
@@ -77,8 +77,8 @@ const hud43=(()=>{
   const ready=!!(g.active&&!paused&&!g.casted&&g.pact!=='silence'&&g.mana>=50&&g.enemies.length)
   $('invoke').disabled=!ready
   hero.classList.toggle('ready43',ready)
-  set(q('b',hero),Rune.spells[g.gov[1]][0]);set(q('small',hero),g.casted&&g.active?'Used this wave':ready?'Tap to cast':g.mana<50?Math.floor(g.mana)+' / 50 mana':'Ready in battle')
-  about(hero,Rune.spells[g.gov[1]][0]+'\n'+Rune.spells[g.gov[1]][1]+'\n50 mana, once per wave')
+  set(q('b',hero),g.magic[0]);set(q('small',hero),g.casted&&g.active?'Used this wave':ready?'Tap to cast':g.mana<50?Math.floor(g.mana)+' / 50 mana':'Ready in battle')
+  about(hero,g.magic[0]+'\n'+g.magic[1]+'\n50 mana, once per wave')
   set($('next43'),Rune.waveInfo(g.wave+(g.active?0:1),g))
   $('pause').dataset.paused=paused;$('next').classList.toggle('busy43',g.active)
   stats[2].classList.toggle('low43',g.lives<=5)

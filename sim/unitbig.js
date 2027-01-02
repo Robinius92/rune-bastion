@@ -1,7 +1,7 @@
 // Große Türme: kein Aufschlag für Hybride, Triples und Ultimates, ein Triple braucht drei Schulen und zwei beliebige Hallen.
 require('../game/game.js');const R=Rune,bad=[],ok=(c,l)=>c||bad.push(l)
 const spots=g=>{const r=[];for(let y=0;y<11;y++)for(let x=0;x<17;x++)if(!g.pathSet.has(x+','+y))r.push([x,y]);return r}
-for(const gov of R.govs)for(const tri of new R.Game(gov,true).types.filter(t=>t.triple)){
+for(const gov of R.govs.filter(v=>!R.wanders(v)))for(const tri of new R.Game(gov,true).types.filter(t=>t.triple)){
  for(const skip of tri.chain){const g=new R.Game(gov,true),l=gov[0]+' '+tri.name+' ohne Halle '+skip;R.setupMap(g,0);g.gold=1e6;g.wood=4
   const raise=el=>g.wish('hall:'+el,g.hallOffer(el).slice(0,2).map(t=>t.id)),t=g.blueprint(tri.id),two=tri.chain.filter(el=>el!==skip)
   ok(g.lockReason(t)&&!g.build(t.id,...spots(g)[0]),l+': am Anfang offen')
