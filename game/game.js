@@ -23,8 +23,8 @@ const darkSide=['Shadow','Venom','Arcane','Stone','Fire','Storm']
 const hueOf=list=>list.length<2?'':list.every(el=>darkSide.includes(el))?'dark':list.some(el=>darkSide.includes(el))?'colorful':'bright'
 const hueNames={dark:'Dark',bright:'Bright',colorful:'Colorful'}
 // By number of elements learned: share of health and number of souls, force of the second strike, traits taken on and their strength.
-const soulShare=[0,0,.12,.17,.17],soulCount=[0,0,1,1,2],soulReach=2.5,soulChain=3
-const sparkForce=[0,0,.6,.8,1],sparkPer=3
+const soulShare=[0,0,.2,.25,.25],soulCount=[0,0,1,2,2],soulReach=3,soulChain=3,soulBoss=6
+const sparkForce=[0,0,.5,.65,.8],sparkPer=4
 const tintCount=[0,0,1,2,2],tintForce=[0,0,1,1,1.3]
 const govs=[
 ['Aldren','Steel','Frost','Light','Stone','Affordable towers and sturdy defenses.'],
@@ -358,7 +358,7 @@ const spells={
 const hueSpells={
  '':['Crossroads','Gives every enemy the touch of the element you know.'],
  dark:['All Souls','Takes 25% of their full health from enemies hit by two of your elements, 10% from all others. Bosses lose a quarter of that.'],
- bright:['High Noon','For 6 s every tower strikes as if it held a spark.'],
+ bright:['High Noon','For 4 s every tower strikes as if it held a spark.'],
  colorful:['Crossroads','Gives every enemy the touch of each of your elements, far stronger than from a tower.']
 }
 /* ---------- roster: three towers per school plus four behind its hall (choose two), ultimates, 21 hybrids ---------- */
@@ -833,7 +833,7 @@ const traits=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<span c
 const schoolRules=Object.fromEntries(Object.entries(natures).map(([k,n])=>[k,'<b>'+n.rule[0]+'.</b> '+n.rule[1]]))
 traits.Wander='<span class="plus56">+ learns any four elements and may build every hybrid and triple between them, starts with 2 wood.</span> <span class="minus56">− no element at the start, and every hybrid still needs both halls.</span>'
 const hueRules={
- dark:(n,k=1)=>'<b>Dark.</b> When an enemy hit by two of your elements dies, its soul leaps to '+(soulCount[n]>1?'the two nearest enemies':'the nearest enemy')+' within '+soulReach+' tiles: '+pc6(soulShare[n]*k)+' of its full health as damage, and half of its poison goes along. Whoever dies of that sends a soul as well, up to '+soulChain+' in a row.',
+ dark:(n,k=1)=>'<b>Dark.</b> When an enemy hit by two of your elements dies, its soul leaps to '+(soulCount[n]>1?'the two nearest enemies':'the nearest enemy')+' within '+soulReach+' tiles: '+pc6(soulShare[n]*k)+' of its full health as damage, '+soulBoss+' times that on bosses, and half of its poison goes along. Whoever dies of that sends a soul as well, up to '+soulChain+' in a row.',
  bright:(n,k=1)=>'<b>Bright.</b> Sparks wander between your attack towers, one for every '+sparkPer+'. A tower with a spark strikes a second time'+(sparkForce[n]*k!==1?' for '+pc6(sparkForce[n]*k)+' damage':'')+' and passes it on to a tower of another element. The closer that one stands, the sooner.',
  colorful:n=>'<b>Colorful.</b> Towers take on a touch of the elements next to them, corners included: '+(tintCount[n]>1?'up to two each':'one each')+'. The neighbor that cost the most comes first.'
 }
@@ -972,7 +972,7 @@ function describe(t,now={slow:.45,mark:.25}){
  say('charged',v=>'If a victim dies within 3 s, it bursts into ball lightning: '+v[0]+' neighbors take '+pc(v[1])+' damage and are charged as well.')
  say('rail',v=>'Hits everyone on its line across the whole map, '+pc(v)+' harder with each victim.')
  say('fear',v=>'Regular enemies below '+pc(v[0])+' health run back toward the gate for '+v[1]+' s.')
- say('crossing6',v=>'Follows your rule. Dark: after every '+v[0]+' deaths its souls strike the '+(v[1]+2*L)+' toughest enemies'+per('+2')+' for '+pc(v[2])+' damage. Bright: every third attack lights a spark in the '+(v[1]+2*L)+' nearest towers'+per('+2')+'. Colorful: it has the touch of all your elements.')
+ say('crossing6',v=>'Follows your rule. Dark: after every '+v[0]+' deaths its souls strike the '+(v[1]+2*L)+' toughest enemies'+per('+2')+' for '+pc(v[2])+' damage. Bright: every third attack lights a spark in the '+(3+L)+' nearest towers'+per('+1')+'. Colorful: it has the touch of all your elements.')
  say('sink',v=>'Regular enemies sink after '+(v-L)+' hits'+per('−1')+', champions after twice as many.')
  say('verdict',v=>v[0]+' s after its hit the enemy takes '+pc(v[1]+.1*L)+per('+10 points')+' of all damage it suffered since then once more.')
  say('reap',v=>'Every '+nth(v[0])+' enemy that dies in its range becomes a bolt at the toughest enemy on the map for '+pc(v[1])+' damage.')
@@ -1868,11 +1868,11 @@ souls18(e){
   this.casts.push({fx6:'soul18',el:'Shadow',x:a.x,y:a.y,tx:e.x,ty:e.y,r:.5,age:0})
   a.haunts=[...new Set([...(a.haunts||[]),...e.haunts])]
   if(e.tox>0&&!a.mech)infect(a,Math.min(a.max*.3,e.tox*.5),e.toxBy)
-  this.hurt(a,d);if(a.hp<=0)a.soulHop=hop+1
+  this.hurt(a,d*(a.kind==='boss'?soulBoss:1));if(a.hp<=0)a.soulHop=hop+1
  }
  this.source=had
 }
-// Bright: sparks, one for every three attack towers.
+// Bright: sparks, one for every four attack towers.
 sparky(t){return t.damage>0&&['shot','pulse','cast'].includes(t.mode)}
 kindle18(){
  if(this.hue!=='bright'){this.sparks=[];return}
@@ -1915,7 +1915,7 @@ tint18(t,e,d,main){
 }
 // His spell: one of three, or the touch of every element.
 crossroads(){
- if(this.hue==='bright'){this.noon=6;return}
+ if(this.hue==='bright'){this.noon=4;return}
  const dark=this.hue==='dark'
  for(const e of this.enemies.slice()){
   const boss=e.kind==='boss',hit=n=>this.hurt(e,e.max*n*(boss?.25:1))
@@ -1946,7 +1946,7 @@ gather18(e){
 // Bright: every third attack lights towers around it. The sparks go out once used.
 light18(t){
  if(!t.crossing6||this.hue!=='bright'||t.n%3)return
- for(const b of this.towers.filter(b=>b!==t&&this.sparky(b)&&!b.lit18).sort((a,b)=>distance(a,t)-distance(b,t)).slice(0,t.crossing6[1]+2*(t.level-1))){b.lit18=true;this.casts.push({fx6:'spark18',el:'Light',x:b.x,y:b.y,tx:t.x,ty:t.y,r:.4,age:0})}
+ for(const b of this.towers.filter(b=>b!==t&&this.sparky(b)&&!b.lit18).sort((a,b)=>distance(a,t)-distance(b,t)).slice(0,2+t.level)){b.lit18=true;this.casts.push({fx6:'spark18',el:'Light',x:b.x,y:b.y,tx:t.x,ty:t.y,r:.4,age:0})}
 }
 /* ---------- 6.13: the Great Echo, bought once for gold ---------- */
 // Towers that follow the rule of an element: its own, and with the echo every tower that attacks.

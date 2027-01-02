@@ -13,7 +13,7 @@ ok(new Set(R.govs.flatMap(v=>new R.Game(v).types.map(()=>0))).size===1,'Kataloge
 ok(make(['Fire','Storm']).hue==='dark'&&make(['Light','Steel','Jade']).hue==='bright'&&make(['Light']).hue==='','Farben')
 // Dunkel
 {const g=make(['Shadow','Venom','Storm','Arcane']),A=(g.build('Shadow0',6,2),g.towers[0]),B=(g.build('Venom0',7,2),g.towers[1]),put=wave(g);let [e,a,b,c]=put(4)
- g.strike(A,e,1);ok(e.haunts.length===1,'ein Element');g.strike(B,e,1);ok(e.haunts.length===2,'zwei');e.last=0;e.hp=0;g.tick(.0001);ok(near(a.hp,1e4-1700)&&a.haunts.length===2,'Seele '+a.hp);ok(near(b.hp,1e4-1700)&&c.hp>9900,'zwei Seelen '+b.hp+' '+c.hp)
+ g.strike(A,e,1);ok(e.haunts.length===1,'ein Element');g.strike(B,e,1);ok(e.haunts.length===2,'zwei');e.last=0;e.hp=0;g.tick(.0001);ok(near(a.hp,1e4-2500)&&a.haunts.length===2,'Seele '+a.hp);ok(near(b.hp,1e4-2500)&&c.hp>9900,'zwei Seelen '+b.hp+' '+c.hp)
  const l=put(30);for(const q of l)q.hp=100;l[0].haunts=['Shadow','Venom'];l[0].hp=0;g.tick(.0001);ok(g.enemies.length>=15&&g.enemies.length<29,'Kette endet '+g.enemies.length)}
 // Hell
 {const g=make(['Light','Water','Jade','Steel']);const ids=['Light0','Water0','Jade0','Steel0','Light0','Water0','Jade0','Steel0'];ids.forEach((t,i)=>ok(g.build(t,4+i,2),'Bau '+t));ok(g.sparks.length===2,'Funken '+g.sparks.length)
